@@ -9,7 +9,7 @@ choreography are unchanged.
 
 | Dance | Exact recording | Selected seconds | Complete cycles | Timing |
 | --- | --- | --- | --- | --- |
-| Cercle | [Beat Bouet Trio: Ça Dégénère](https://www.youtube.com/watch?v=eEArcahXX8g) | 10.930–285.216 | 10 | 140 BPM |
+| Cercle | [Beat Bouet Trio: Ça Dégénère](https://www.youtube.com/watch?v=eEArcahXX8g) | 14.359–261.216 | 9 | 140 BPM |
 | Cercle | [Lyradanz: Un salto nel vuoto / Desgarbuglies!](https://www.youtube.com/watch?v=STbN-opaqfE) | 1.813–205.449 | 7 | 132 BPM |
 | Noirmoutier | [Ciac Boum: Suite de Bransles](https://www.youtube.com/watch?v=A5haP6-bPRE) | 2.220–179.080 | 12 | Measured; nominal 130 BPM |
 | Noirmoutier | [Arbadétorne: Les gens qui sont riches](https://www.youtube.com/watch?v=H_6dl1q4OvY) | 14.550–237.159 | 16 | 138 BPM |
@@ -41,8 +41,16 @@ through by a human reviewer.
   Noirmoutier variant.
 - Ça Dégénère is explicitly labelled cercle by the artist's release. It has a
   particularly strong 16-count musical motif, so the 64-count dance spans four
-  such units. The entry is a supported bar boundary after the irregular opening;
-  there is no claim that each arrangement change prescribes a dance figure.
+  such units. The entry is the phrase start at 14.36 s, where the full band
+  comes in. The earlier entry at 10.93 s was a bar boundary eight counts into a
+  phrase, so every figure began mid-phrase. From 14.36 s the tune runs in
+  32-count parts. Six of the nine dance cycles open on the same part; the other
+  three fall in a bridge and the closing section. Seven of the eight largest
+  changes in timbre and harmony fall within one count of the start or middle of
+  the 64-count dance. The ninth cycle ends at 261.22 s; about 25 seconds of
+  music remain, less than one more cycle. This placement rests
+  on an audio comparison, not on a listening review, and there is no claim that
+  each arrangement change prescribes a dance figure.
 - The waltz uses three counts per bar and six per full turn. Both models have
   unresolved gaps in the earlier passage. The selected later passage provides
   over three minutes of continuous, mutually supported counts, following the
