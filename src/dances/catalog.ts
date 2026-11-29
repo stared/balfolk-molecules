@@ -11,7 +11,7 @@ import { anDroFrame, hanterDroFrame, chainContacts } from './chains.ts';
 
 const catalog: Dance[] = [
   {
-    id: 'bourree', category: 'set', title: 'Bourrée bancale', origin: 'France', description: 'Six dancers, changing lines and crossing four sides.', duration,
+    id: 'bourree', category: 'set', title: 'Bourrée for six (La Bancale)', origin: 'France', description: 'Six dancers, changing lines and crossing four sides.', duration,
     millisecondsPerPhrase: 5000, beatsPerPhrase: 8, sections,
     contacts: [0,0.25,0.5,1,1.25,1.5,2,2.25,2.5,3,3.25,3.5],
     phrases: ['Approach, change, retreat', 'Approach, change, retreat', 'Approach, change, retreat', 'Approach, change, retreat', 'Approach, meet, pass, turn', 'Approach, meet, pass, turn', 'Approach, meet, pass, turn', 'Approach, meet, pass, turn'],
@@ -79,7 +79,7 @@ const catalog: Dance[] = [
     frame:tzadikFrame,
   },
   {
-    id:'drumul-dracului',category:'circle',title:'Drumul Dracului',origin:'Moldavia, Romania (Hungarian Csángó tradition)',description:'A closed circle travels right and left, stamps, then crosses and opens with a hip twist.',duration:16,
+    id:'drumul-dracului',category:'circle',title:'Drumul Dracului (Ördög útja)',origin:'Moldavia, Romania (Hungarian Csángó tradition)',description:'A closed circle travels right and left, stamps, then crosses and opens with a hip twist.',duration:16,
     millisecondsPerPhrase:1500,tempoNote:'Fixed practice tempo; recordings often accelerate.',
     sections:[{name:'Travel',start:0,duration:8,detail:'Five side/close steps, two stamps, hold; mirror left. Repeat.'},{name:'Crossing',start:8,duration:8,detail:'Cross right in front, recover; open right to the side/back, recover. Three times, then three stamps and hold. Repeat.'}],
     phrases:drumulPhrases,guides:'<circle class="guide" r="145"/>',
