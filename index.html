@@ -20,7 +20,9 @@
   <body>
     <aside id="sidebar" aria-label="Dance library">
       <div class="sidebar-header">
-        <button id="sidebar-toggle" type="button" aria-controls="dance-navigation" aria-expanded="true" aria-label="Collapse dance list"><span aria-hidden="true">☰</span></button>
+        <button id="sidebar-toggle" type="button" aria-controls="dance-navigation" aria-expanded="true" aria-label="Collapse dance list">
+          <svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
         <span id="sidebar-label">Dances</span>
       </div>
       <nav id="dance-navigation" aria-label="Choose a dance"></nav>
@@ -71,7 +73,12 @@
         </div>
         <span class="tempo-readout"><output id="tempo-value">90</output><span>BPM</span></span>
         <div class="view-settings">
-          <button id="settings-toggle" type="button" aria-expanded="false" aria-controls="settings-panel" aria-label="Settings" title="Settings">⚙</button>
+          <button id="settings-toggle" type="button" aria-expanded="false" aria-controls="settings-panel" aria-label="Settings" title="Settings">
+            <svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 7h5m6 0h7M3 17h11m6 0h1"/>
+              <circle cx="11" cy="7" r="3"/><circle cx="17" cy="17" r="3"/>
+            </svg>
+          </button>
           <div id="settings-panel" hidden>
             <label class="tempo-setting" for="tempo">Tempo<input id="tempo" type="range" min="0" max="1000" step="1" aria-label="Tempo" /><span class="settings-tempo-readout"><output id="settings-tempo-value" for="tempo">90</output> BPM</span></label>
             <label><input id="letters" type="checkbox" /> Dancer labels</label>
