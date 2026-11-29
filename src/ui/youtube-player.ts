@@ -36,7 +36,7 @@ function loadAPI(): Promise<YouTubeAPI> {
     document.head.append(script);
   });
 }
-export function createYouTubePlayer(container: HTMLElement, changed: () => void, failed: (message: string, needsTap?: boolean) => void) {
+export function createYouTubePlayer(container: HTMLElement, changed: () => void, failed: (message: string) => void) {
   let player: YouTubePlayer | undefined;
   let ready = false;
   let loading = false;
@@ -52,21 +52,12 @@ export function createYouTubePlayer(container: HTMLElement, changed: () => void,
   let heldTime: number | undefined;
   let lastTime = 0;
   let generation = 0;
-  // Phones may refuse a play command sent into the frame, sometimes without
-  // any event. Either way the listener must tap the video itself once.
-  let watchdog: ReturnType<typeof setTimeout> | undefined;
-  const needsTap = () => {
-    clearTimeout(watchdog);
-    pending = undefined; active = false;
-    failed('Tap the video to start.', true);
-    changed();
-  };
   return {
     async load(videoId: string, startSeconds = 0) {
       if (videoId === currentId && (ready || loading)) return;
       const request = ++generation;
       ready = false; loading = true; pending = undefined; active = false; pausedByApp = false;
-      heldTime = undefined; lastTime = startSeconds; clearTimeout(watchdog);
+      heldTime = undefined; lastTime = startSeconds;
       player?.destroy(); player = undefined;
       currentId = videoId;
       try {
@@ -88,7 +79,6 @@ export function createYouTubePlayer(container: HTMLElement, changed: () => void,
                 // The visible embedded controls can still explicitly start it.
                 player?.pauseVideo();
               } else if (state === 1) {
-                clearTimeout(watchdog);
                 heldTime = undefined; pausedByApp = false;
                 active = true; pending = undefined;
               } else if ([0,2,5].includes(state) && pending !== true) {
@@ -102,7 +92,9 @@ export function createYouTubePlayer(container: HTMLElement, changed: () => void,
             },
             onAutoplayBlocked() {
               if (request !== generation) return;
-              needsTap();
+              pending = undefined; active = false;
+              failed('Playback was blocked. Press Play in the video player.');
+              changed();
             },
             onError(event) {
               if (request !== generation) return;
@@ -131,16 +123,10 @@ export function createYouTubePlayer(container: HTMLElement, changed: () => void,
       pending = pending === false || player!.getPlayerState() !== 1 ? true : undefined;
       active = true;
       player!.playVideo();
-      const request = generation;
-      clearTimeout(watchdog);
-      watchdog = setTimeout(() => {
-        // Buffering counts as started; anything else means the command was ignored.
-        if (request === generation && pending === true && ![1,3].includes(player!.getPlayerState())) needsTap();
-      }, 3000);
     },
     pause() {
       if (!ready) return;
-      pausedByApp = true; clearTimeout(watchdog);
+      pausedByApp = true;
       heldTime = lastTime;
       // Pausing an already stopped player may emit no acknowledgement. Do not
       // leave a stale cancellation that would block its own embedded controls.
