@@ -19,6 +19,8 @@ export interface Recording {
 // shipped. YouTube remains the media source; no audio is bundled or proxied.
 const grid = (start: number, bpm: number, count: number) =>
   Array.from({length: count + 1}, (_, beat) => start + beat * 60 / bpm);
+/** Moves a map measured on one audio encoding onto the stream the player decodes. */
+const earlier = (beats: readonly number[], seconds: number) => beats.map(time => time - seconds);
 export const bourreeRecordings: readonly Recording[] = [
   {videoId:'AE2tuIaFmTA',title:'Allez, bourrés',artist:'Accordzéâm',bpm:135,
     beats:grid(40.54,135,384)},
@@ -63,7 +65,9 @@ export const recordingsByDance: Readonly<Record<string, readonly Recording[]>> =
   'congo-de-captieux': [
     {videoId:'Rhf-BfRGURE',title:'Pris entre Captieux',artist:'Bargainatt',...repertoireMaps['congo-bargainatt']},
     {videoId:'iROwlBHoAyU',title:'Congò de M. Lagardère',artist:'Trencadit',...repertoireMaps['congo-trencadit-album']},
-    {videoId:'FqqQUn081W0',title:'Congo de Captieux (Eurre 2012)',artist:'Duo Brotto Lopez',...repertoireMaps['congo-brotto-lopez']},
+    // Measured on this upload's AAC file. Its Opus stream, which Chrome plays, runs 35 ms ahead.
+    {videoId:'FqqQUn081W0',title:'Congo de Captieux (Eurre 2012)',artist:'Duo Brotto Lopez',...repertoireMaps['congo-brotto-lopez'],
+      beats:earlier(repertoireMaps['congo-brotto-lopez'].beats,0.035)},
   ],
   chapelloise: [
     {videoId:'NqeNjJuqVLQ',title:'Jsem já synek',artist:'ba.fnu feat. Beat Bouet Trio',...repertoireMaps.synek},
