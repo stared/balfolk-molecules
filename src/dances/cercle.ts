@@ -59,6 +59,8 @@ export function cercleFrame(time:number,cycle=0,pairCount=defaultPairCount) {
       const initial=base*degrees-(follower?90:270);
       angle=turn(initial,heading(swingStart,center),blend((count-28)/4));
       if(follower && count<30)weight=0;
+      // Arrive on the pivot foot by the first swing count instead of mid-transfer.
+      if(count>31.5)weight=walkingWeight(count+0.11);
     } else if(count<48){
       const sweep=3.5*Math.PI*stepTravel(count-32,16,2,0.3,0);
       const offset=polar(orbit,startOrbit+sweep);
@@ -68,6 +70,8 @@ export function cercleFrame(time:number,cycle=0,pairCount=defaultPairCount) {
       weight=1-0.3*Math.sin(Math.PI*((count-32)%2)/2)**2;
     } else {
       const u=travel(count-48,16),open=blend((count-62)/2);
+      // The pivot foot already carries the weight; do not repeat its transfer.
+      if(count<48.5)weight=1;
       const theta=centerAngle-spacing*u+(follower?-1:1)*spacing/4*open;
       const radius=centerRadius+(follower?orbit:-orbit);
       pose=polar(radius+(ring-radius)*open,theta);

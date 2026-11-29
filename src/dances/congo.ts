@@ -69,9 +69,10 @@ function poseAt(path: readonly Pose[], time: number): {x:number;y:number;angle:n
 export const congoContacts = [0,2,2.5,3] as const;
 export function congoFrame(time: number): LiveFrame {
   const t=Math.max(0,Math.min(16,time)), count=(t%1)*4;
-  const contact=count<2?0:count<2.5?1:count<3?2:3;
   const weight=countedSupport(count,congoContacts,4,0.22,-1);
-  const sink=0.45*(1-blend((count-congoContacts[contact]!)/0.65));
+  // Lower into each contact and release after it, also across the step seam.
+  const pulse=(at:number)=>{const d=((count-at+2)%4+4)%4-2;return d<0?blend(1+d/0.2):1-blend(d/0.65);};
+  const sink=0.45*Math.max(...congoContacts.map(pulse));
   const dancers: Dancer[] = [leader,follower,leader,follower].map((path,i)=>{
     const p=poseAt(path,t), opposite=i>=2;
     return {...p,x:p.x*(opposite?-1:1),y:p.y*(opposite?-1:1),angle:p.angle+(opposite?180:0),
