@@ -400,6 +400,8 @@ main { padding: 0 28px 24px; }
 #music-preview { position: relative; order: 2; flex: none; width: 100%; }
 #music-panel.opens-up #music-preview { order: 0; }
 #music-preview #music-status { position: absolute; top: auto; bottom: 0; left: 0; right: 0; height: auto; min-height: 0; max-height: 100%; background: #fafaf8; white-space: normal; }
+/* When the listener must tap the video, the note goes below it instead of over it. */
+#music-panel.needs-tap #music-preview #music-status { position: static; }
 
 /* Conventional dropdown: fixed button, menu attached to its lower/upper edge. */
 #music-panel { top: calc(100% - 1px); bottom: auto; border-radius: 0 0 4px 4px; }

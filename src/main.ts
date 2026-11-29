@@ -27,7 +27,16 @@ let musicError = '';
 let musicEnded = false;
 let awaitingMusicRestart = false;
 let loadingRecording = false;
-const youtube = createYouTubePlayer($('#youtube-player'), musicChanged, message => { musicError = message; });
+let videoShownForTap = false;
+const youtube = createYouTubePlayer($('#youtube-player'), musicChanged, (message, needsTap) => {
+  musicError = message;
+  // The video and this message live in the music panel: open it, or the tap has nowhere to go.
+  if (needsTap && withMusic()) {
+    closeSettings(); musicPanel.hidden = false; musicToggle.setAttribute('aria-expanded', 'true');
+    musicPanel.classList.add('needs-tap'); updateMusicToggleLabel(); positionMusicPanel(); videoShownForTap = true;
+    $('#youtube-player').scrollIntoView({ block: 'nearest' });
+  }
+});
 let musicEnabled = true;
 let musicDance = '';
 function setMusicLabel(element: HTMLElement, title: string, artist = '') {
@@ -99,6 +108,8 @@ function musicChanged() {
     playing = youtube.playing && youtube.state === 1;
     if (playing && musicEnded && youtube.time >= recording.beats.at(-1)!) restartMusicClock();
     if (playing) { musicEnded = false; musicError = ''; }
+    if (playing) musicPanel.classList.remove('needs-tap');
+    if (playing && videoShownForTap) { videoShownForTap = false; closeMusic(); }
     followMusic(); render();
   } else if (rearrangement) {
     render();
