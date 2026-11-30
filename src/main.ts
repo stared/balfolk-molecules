@@ -17,6 +17,7 @@ import { CircleLive } from './engine/circle-live.ts';
 import type { Dance, LiveFrame } from './model.ts';
 import { FormationChange } from './engine/formation-change.ts';
 import { DancerAssignment } from './engine/dancer-assignment.ts';
+import { Trails, trailLength } from './engine/trails.ts';
 const scrub = $<HTMLInputElement>('#scrub');
 const tempoSlider = $<HTMLInputElement>('#tempo');
 const tempos = new Map<string, number>();
@@ -187,6 +188,9 @@ let previousTime: number | undefined;
 let rearrangement: FormationChange | undefined;
 let displayed: LiveFrame | undefined;
 const identities=new DancerAssignment();
+// Off unless asked for: the paths behind the dancers, as in the link previews.
+const trails = new Trails();
+const trailSlider = $<HTMLInputElement>('#trail-length');
 function rawDanceFrame(): LiveFrame {
   const improvised = dance.id === 'bourree' ? chaos.frame(progress, cycle) : undefined;
   return improvised ? {...improvised,weight:improvised.rhythm.weight} : variablePairs(dance) ? live.frame(progress, cycle) : dance.frame(progress, cycle);
@@ -198,7 +202,9 @@ function render() {
   $('#dance-status').hidden = !rearrangement;
   scrub.disabled=!!rearrangement;
   for(const button of document.querySelectorAll<HTMLButtonElement>('#sections button'))button.disabled=!!rearrangement;
-  renderFloor(state, dance.id, !rearrangement);
+  if (!rearrangement) trails.record(cycle * dance.duration + progress, state.dancers.map(d => ({ id: d.id, x: d.x, y: d.y, follower: d.role === 'follower' || d.front === 1 })));
+  else trails.clear();
+  renderFloor(state, dance.id, !rearrangement, trails.discs());
   structure.render(progress, !!rearrangement);
   $('#timeline').style.setProperty('--progress', `${progress / dance.duration * 100}%`);
   scrub.value = String(progress);
@@ -302,6 +308,13 @@ document.addEventListener('keydown', event => {
 });
 $('#show-steps').addEventListener('change', event => {
   $('#dancers').classList.toggle('hide-support', !(event.target as HTMLInputElement).checked);
+});
+trailSlider.addEventListener('input', () => {
+  trails.length = trailLength(Number(trailSlider.value) / Number(trailSlider.max));
+  const phrases = trails.length < 1 ? trails.length.toFixed(2) : trails.length.toFixed(1);
+  $('#trail-value').textContent = trails.length ? `${phrases} ${trails.length === 1 ? 'phrase' : 'phrases'}` : 'Off';
+  trailSlider.setAttribute('aria-valuetext', $('#trail-value').textContent);
+  render();
 });
 $('#show-structure').addEventListener('change', event => {
   document.body.classList.toggle('hide-structure', !(event.target as HTMLInputElement).checked);

@@ -3,6 +3,7 @@ import { handPaths } from './hand-paths.ts';
 import { itemAt } from '../utils/indexed.ts';
 import type { Dancer } from '../model.ts';
 import type { LiveFrame } from '../model.ts';
+import type { TrailDisc } from '../engine/trails.ts';
 
 const arms: SVGPathElement[] = [];
 interface DancerElement {
@@ -29,7 +30,22 @@ function syncDancers(poses: Dancer[]): void {
     dancers.set(d.id,{group,body,feet,lean,eyes,left,right});
   }
 }
-export function renderFloor(state: LiveFrame, danceId: string, showContacts = true): void {
+const trail: SVGCircleElement[] = [];
+function renderTrails(discs: readonly TrailDisc[]): void {
+  while (trail.length > discs.length) trail.pop()!.remove();
+  while (trail.length < discs.length) {
+    const disc = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    $('#trails').append(disc); trail.push(disc);
+  }
+  discs.forEach((disc, i) => {
+    const element = trail[i]!;
+    element.setAttribute('class', disc.follower ? 'follower' : '');
+    element.setAttribute('cx', disc.x.toFixed(1)); element.setAttribute('cy', disc.y.toFixed(1));
+    element.setAttribute('r', disc.radius.toFixed(1)); element.setAttribute('fill-opacity', disc.opacity.toFixed(3));
+  });
+}
+export function renderFloor(state: LiveFrame, danceId: string, showContacts = true, trails: readonly TrailDisc[] = []): void {
+  renderTrails(trails);
   syncDancers(state.dancers);
   state.dancers.forEach(d => {
     const element = dancers.get(d.id);

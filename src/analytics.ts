@@ -94,6 +94,7 @@ export function initAnalytics(current: () => AnalyticsContext): void {
     if (!(input instanceof HTMLInputElement)) return;
     if (input.id === 'scrub') track('timeline_seek', { via: 'scrub', position: Math.round(Number(input.value) / Number(input.max) * 100) / 100 });
     else if (input.id === 'tempo') track('tempo_changed', { bpm: Number(document.querySelector('#tempo-value')?.textContent) });
+    else if (input.id === 'trail-length') track('trails_changed', { position: Number(input.value) / Number(input.max) });
     else if (input.id === 'chaos') track('chaos_changed', { percent: Number(input.value) });
     else if (input.type === 'checkbox') track('setting_changed', { setting: input.id, on: input.checked });
   });

@@ -47,6 +47,8 @@ p { font-size: 13px; line-height: 1.6; margin: 0; }
 .role-key.leader { background: #237c80; }
 .role-key.follower { background: #b36735; margin-left: 12px; }
 .dancer .silhouette { fill: currentColor; stroke: none; }
+#trails circle { fill: #237c80; pointer-events: none; }
+#trails circle.follower { fill: #b36735; }
 .dancer .eyes { fill: #fff; stroke: none; }
 .dancer .pupil { fill: #171b1b; }
 .dancer .support { fill: #111; stroke: none; }
@@ -313,7 +315,8 @@ main { padding: 0 28px 24px; }
 .tempo-readout { display: inline-flex; align-items: baseline; justify-content: center; flex-wrap: nowrap; gap: 4px; width: 70px; font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 #settings-panel { width: 240px; max-width: calc(100vw - 32px); }
 #settings-panel .tempo-setting { display: flex; gap: 8px; border: 0; }
-#settings-panel #tempo { flex: 1; min-width: 60px; width: auto; height: 18px; }
+#settings-panel #tempo, #settings-panel #trail-length { flex: 1; min-width: 60px; width: auto; height: 18px; }
+#trail-value { flex: none; width: 10ch; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .tempo-readout #tempo-value { display: block; flex: none; }
 .tempo-readout > span { display: block; flex: none; white-space: nowrap; }

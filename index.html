@@ -40,6 +40,7 @@
       <svg id="dance-floor" viewBox="-210 -200 420 400" role="img" aria-label="Six dancers approach in lines and change chains during each approach. Then edge dancers pass each other around a square while the two middle dancers advance, turn right and retreat.">
         <g id="guides"></g>
         <path class="center" d="M -5 0 H 5 M 0 -5 V 5" />
+        <g id="trails"></g>
         <g id="hands"></g>
         <g id="dancers" class="hide-letters"></g>
       </svg>
@@ -82,6 +83,7 @@
           </button>
           <div id="settings-panel" hidden>
             <label class="tempo-setting" for="tempo">Tempo<input id="tempo" type="range" min="0" max="1000" step="1" aria-label="Tempo" /><span class="settings-tempo-readout"><output id="settings-tempo-value" for="tempo">90</output> BPM</span></label>
+            <label class="trail-setting" for="trail-length">Trails<input id="trail-length" type="range" min="0" max="100" step="1" value="0" aria-label="Trail length" aria-valuetext="Off" /><output id="trail-value" for="trail-length">Off</output></label>
             <label><input id="letters" type="checkbox" /> Dancer labels</label>
             <label><input id="show-steps" type="checkbox" checked /> Step marks</label>
             <label><input id="show-structure" type="checkbox" checked /> Phrase detail</label>

@@ -11,6 +11,7 @@ import { dances } from '../src/dances/catalog.ts';
 import { handPaths } from '../src/ui/hand-paths.ts';
 import { phraseBeats, phraseSpans } from '../src/engine/phrase-structure.ts';
 import { timelineTicks } from '../src/engine/timeline.ts';
+import { trailDisc, trailPhrases } from '../src/engine/trails.ts';
 import type { Dance, Dancer } from '../src/model.ts';
 
 /** The moment pictured for each dance, in phrases from the start of its cycle:
@@ -61,13 +62,8 @@ export function previewSvg(dance: Dance, time: number, headline: 'site' | 'dance
   const at = (moment: number) => moment < 0 ? dance.frame(moment + dance.duration, cycle - 1) : dance.frame(moment, cycle);
   const state = at(time);
 
-  // Trails: the path each dancer took over most of the last phrase (short
-  // enough that a swinging couple leaves arcs, not closed rings), as
-  // overlapping discs that grow and darken toward the present position. Each
-  // disc's opacity is scaled by the distance travelled since the previous one,
-  // so the tint depends on the age of the trail and not on how fast the dancer
-  // moved, and standing still leaves no dark blob.
-  const trailPhrases = 0.8;
+  // Trails: the path each dancer took over most of the last phrase, as
+  // overlapping discs that grow and darken toward the present position.
   const trails = state.dancers.map(dancer => {
     const sample = (samples: number) => Array.from({ length: samples + 1 }, (_, i) => {
       const pose = at(time - trailPhrases * (1 - i / samples)).dancers.find(d => d.id === dancer.id);
@@ -79,8 +75,7 @@ export function previewSvg(dance: Dance, time: number, headline: 'site' | 'dance
     const samples = Math.max(38, Math.ceil(travelled / 3)), path = sample(samples);
     return path.slice(1).map((pose, i) => {
       const age = (i + 1) / samples, previous = path[i]!;
-      const radius = 2 + 10 * age ** 1.5, tint = 0.04 + 0.5 * age ** 2;
-      const opacity = 1 - (1 - tint) ** (Math.hypot(pose.x - previous.x, pose.y - previous.y) / (2 * radius));
+      const { radius, opacity } = trailDisc(age, Math.hypot(pose.x - previous.x, pose.y - previous.y));
       return opacity < 0.01 ? '' : `<circle cx="${round(pose.x)}" cy="${round(pose.y)}" r="${round(radius)}" fill="${colorOf(dancer)}" fill-opacity="${round(opacity)}"/>`;
     }).join('');
   }).join('\n');
