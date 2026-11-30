@@ -22,7 +22,10 @@ export interface Dancer extends Position {
   front?: 0 | 1;
 }
 export interface DanceSection { name: string; start: number; duration: number; detail: string }
-export interface HandReach { dancers: [number, number]; reach: number; arch?: number; shoulderHold?: number }
+export interface HandReach { dancers: [number, number]; reach: number; arch?: number; shoulderHold?: number;
+  /** A swing hold, right sides together: each right hand on the partner's
+   * right shoulder, each left hand on the partner's waist. */
+  swing?: boolean }
 
 export interface LiveFrame { dancers: Dancer[]; hands: HandReach[]; weight: number; section: number }
 export interface Dance {

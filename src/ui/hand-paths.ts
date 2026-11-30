@@ -20,6 +20,17 @@ export function handPaths(from:Dancer,to:Dancer,hand:HandReach):[string,string] 
     };
     return [curve(right,elbow(from,right),joined,hand.reach),curve(left,elbow(to,left),joined,hand.reach)];
   }
+  if(hand.swing) {
+    // Four arms: each right arm goes straight to the back of the partner's
+    // near (right) shoulder; each left arm reaches across in front of its own
+    // body to the partner's waist, passing under the right arms.
+    const hold=(d:Dancer,partner:Dancer)=>{
+      const right=local(d,12,0),shoulder=local(partner,10,5);
+      const left=local(d,-12,0),waist=local(partner,5,-12);
+      return `${curve(right,lerp(right,shoulder,0.5),shoulder,hand.reach)} ${curve(left,local(d,-3,-17),waist,hand.reach)}`;
+    };
+    return [hold(from,to),hold(to,from)];
+  }
   const distance=Math.hypot(to.x-from.x,to.y-from.y)||1,arch=hand.arch??0;
   const control={x:(from.x+to.x)/2-(to.y-from.y)/distance*arch,y:(from.y+to.y)/2+(to.x-from.x)/distance*arch};
   return [curve(from,control,to,hand.reach/2),curve(to,control,from,hand.reach/2)];

@@ -107,3 +107,21 @@ test('promenade drives each walking step and swing pushes every other count',()=
     assert.ok(speed(count+1,true)>0);
   }
 });
+
+test('the swing is held shoulder and waist, right sides together, and only during the swing', () => {
+  for (const time of [8.5, 10, 11.5]) {
+    const state = frame(time, 0, 5), holds = state.hands.filter(hand => hand.swing);
+    assert.equal(holds.length, 5);
+    assert.ok(state.hands.every(hand => hand.swing || hand.reach === 0), 'No other connection while swinging');
+    for (const hold of holds) {
+      assert.equal(hold.reach, 1);
+      const [a, b] = hold.dancers.map(i => state.dancers[i]!) as [Dancer, Dancer];
+      // The partner is ahead and to the right: about 45 degrees right of the facing.
+      for (const [d, partner] of [[a, b], [b, a]] as const) {
+        const bearing = Math.atan2(partner.x - d.x, d.y - partner.y) * 180 / Math.PI;
+        assert.ok(Math.abs(((bearing - d.angle + 540) % 360) - 180 - 45) < 1);
+      }
+    }
+  }
+  for (const time of [0, 3, 6, 7.4, 12.2, 14, 15.9]) assert.ok(frame(time, 0, 5).hands.every(hand => !hand.swing), `time ${time}`);
+});

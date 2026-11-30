@@ -14,6 +14,10 @@ const polar = (r:number,a:number):Position => ({x:r*Math.cos(a),y:r*Math.sin(a)}
 const mix = (a:Position,b:Position,u:number):Position => ({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u});
 const turn = (a:number,b:number,u:number) => a+(((b-a)%360+540)%360-180)*u;
 const heading = (a:Position,b:Position) => Math.atan2(b.x-a.x,a.y-b.y)*degrees;
+// Swing hold from AccroFolk (accrofolk.net/danses-folks/cercle-circassien):
+// right hand on the partner's right shoulder, left hand at the waist. Partners
+// stand right side to right side, so each is turned left of facing the other.
+const swingStance = 45;
 
 // Walking advances on each support; a swing gets a push every other count.
 const travel = (count: number, length: number) => stepTravel(count, length, 1, 0.45, 0);
@@ -57,7 +61,7 @@ export function cercleFrame(time:number,cycle=0,pairCount=defaultPairCount) {
       const u=travel(count-(follower?30:28),follower?2:4);
       pose=mix(start,swingStart,u);
       const initial=base*degrees-(follower?90:270);
-      angle=turn(initial,heading(swingStart,center),blend((count-28)/4));
+      angle=turn(initial,heading(swingStart,center)-swingStance,blend((count-28)/4));
       if(follower && count<30)weight=0;
       // Arrive on the pivot foot by the first swing count instead of mid-transfer.
       if(count>31.5)weight=walkingWeight(count+0.11);
@@ -65,7 +69,7 @@ export function cercleFrame(time:number,cycle=0,pairCount=defaultPairCount) {
       const sweep=3.5*Math.PI*stepTravel(count-32,16,2,0.3,0);
       const offset=polar(orbit,startOrbit+sweep);
       pose={x:center.x+offset.x,y:center.y+offset.y};
-      angle=heading(pose,center);
+      angle=heading(pose,center)-swingStance;
       // The right foot remains the pivot; the left pushes every other beat.
       weight=1-0.3*Math.sin(Math.PI*((count-32)%2)/2)**2;
     } else {
@@ -76,22 +80,27 @@ export function cercleFrame(time:number,cycle=0,pairCount=defaultPairCount) {
       const radius=centerRadius+(follower?orbit:-orbit);
       pose=polar(radius+(ring-radius)*open,theta);
       const tangent=(centerAngle-spacing*u)*degrees;
-      angle=turn(tangent+(follower?-90:90),tangent,blend(count-48));
+      angle=turn(tangent+(follower?-90:90)-swingStance,tangent,blend(count-48));
       angle=turn(angle,theta*degrees-90,open);
     }
     dancers.push({...pose,angle,weight,slot:pair,id:String.fromCharCode(65+identity),role:follower?'follower':'leader'});
   }
   const connections=new Map<string,HandReach>();
-  const connect=(leader:number,follower:number,reach:number)=>{
+  const connect=(leader:number,follower:number,reach:number,swing=false)=>{
     const key=`${leader}:${follower}`,old=connections.get(key);
     if(old)old.reach=Math.max(old.reach,reach);
-    else connections.set(key,{dancers:[leader,follower],reach});
+    else connections.set(key,swing?{dancers:[leader,follower],reach,swing}:{dancers:[leader,follower],reach});
   };
+  // The swing hold is taken on the way in and let go for the promenade, where
+  // one line again joins the couple.
+  const swinging=count>=30&&count<48.25;
+  const partnerReach=count<30?0:swinging?blend((count-30)/2)*(1-blend((count-47.5)/0.75)):blend((count-48.25)/0.75);
   for(let leader=0;leader<pairCount;leader++) {
     const right=mod(leader+cycle)*2+1,left=mod(leader+1+cycle)*2+1;
     const circleReach=1-blend(count-15);
     connect(leader*2,right,circleReach);
-    connect(leader*2,left,Math.max(circleReach,blend((count-30)/2)));
+    if(swinging)connect(leader*2,left,partnerReach,true);
+    else connect(leader*2,left,Math.max(circleReach,partnerReach));
     // The swing partner becomes the right neighbour; reach to the new left.
     connect(leader*2,mod(leader+2+cycle)*2+1,blend(count-63));
   }

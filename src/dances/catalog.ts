@@ -45,7 +45,7 @@ const catalog: Dance[] = [
     phrases: ['All in','All out','All in','All out','Followers in','Followers out','Leaders in + turn','Meet next partner','Swing','Swing','Swing','Swing','Promenade','Promenade','Promenade','Open the circle'],
     guides: '<circle class="guide" r="170"/>',
     note: '64 counts · Four counts per phrase · New partner each cycle.',
-    sources: '<a href="https://dansetrad.fr/fiches/fiches_pdf/Cercle_circassien.pdf" target="_blank" rel="noreferrer">Steps: Olivier Pécheux</a> · Four-step walking variant. Swing with the neighbour on the left; promenade anticlockwise, follower outside. Travel distance and number of swing turns are schematic. Hand lines show connection, not the full swing hold; claps and optional final underarm turns are omitted.',
+    sources: '<a href="https://dansetrad.fr/fiches/fiches_pdf/Cercle_circassien.pdf" target="_blank" rel="noreferrer">Steps: Olivier Pécheux</a> · Four-step walking variant. Swing with the neighbour on the left; promenade anticlockwise, follower outside. Travel distance and number of swing turns are schematic. <a href="https://www.accrofolk.net/danses-folks/cercle-circassien" target="_blank" rel="noreferrer">Swing hold: AccroFolk</a> · Right hand on the partner’s right shoulder, left hand at the waist, right sides together; the promenade shows connection only. Claps and optional final underarm turns are omitted.',
     frame: cercleFrame,
   },
   noirmoutierDance,
