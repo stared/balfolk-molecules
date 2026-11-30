@@ -79,6 +79,16 @@ export const danceStructures: Record<string, Phrase> = {
   'an-dro': cycle(repeat(4,sequence('Basic step',
     ...lateral('Left','Left','Right'),...lateral('In place','Right','Left')))),
   'tzadik-katamar': cycle(repeat(2,tzadikWalk),repeat(2,tzadikFigure)),
+  repasseado: cycle(
+    sequence('Ring',action('Claps',4,'Three claps toward the centre; open out on four.'),
+      repeat(3,sequence('Greetings',action('Partner',4,'Arms up, snap and hop to your partner on one; turn to the other neighbour.'),
+        action('Neighbour',4,'Greet the other neighbour on one; turn back to your partner.'))),
+      action('Partner',4,'A last greeting to your partner.')),
+    sequence('Crossings',repeat(2,sequence('There and back',
+      action('Leaders inside',4,'Change places with the other neighbour on three steps; leaders pass through the middle.'),
+      action('On the spot',4,'Step on the spot facing your partner, arms up.'),
+      action('Followers inside',4,'Change back; followers pass through the middle.'),
+      action('On the spot',4,'Step on the spot facing your partner, arms up.'))))),
   'drumul-dracului': cycle(
     repeat(2,sequence('Travel',...drumulSide('Right'),...drumulSide('Left'))),
     repeat(2,sequence('Crossing',repeat(3,drumulHip),drumulStamps()))),

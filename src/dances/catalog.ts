@@ -4,6 +4,7 @@ import { noirmoutierDance } from './noirmoutier.ts';
 import { coupleDances } from './couples.ts';
 import { tzadikFrame, drumulFrame, tzadikPhrases, drumulPhrases } from './folk-circles.ts';
 import { frame, sections, duration } from './bourree.ts';
+import { repasseadoDance } from './repasseado.ts';
 import type { Dance } from '../model.ts';
 import { chapelloiseFrame } from './chapelloise.ts';
 import { cercleFrame } from './cercle.ts';
@@ -89,6 +90,7 @@ const catalog: Dance[] = [
     frame:drumulFrame,
   },
   congoDance,
+  repasseadoDance,
 ];
 
 export const dances: Dance[] = catalog.map(dance => {

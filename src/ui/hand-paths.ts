@@ -24,3 +24,12 @@ export function handPaths(from:Dancer,to:Dancer,hand:HandReach):[string,string] 
   const control={x:(from.x+to.x)/2-(to.y-from.y)/distance*arch,y:(from.y+to.y)/2+(to.x-from.x)/distance*arch};
   return [curve(from,control,to,hand.reach/2),curve(to,control,from,hand.reach/2)];
 }
+/** The two arms of a dancer who holds nobody, in the same line style as a
+ * hold: each leaves the body sideways and bends toward its hand. */
+export function freeArmPaths(d:Dancer):string[] {
+  if(!d.arms)return [];
+  return [d.arms.left,d.arms.right].map((hand,i)=>{
+    const elbow=local(d,(i?1:-1)*16,hand.y/4),end=local(d,hand.x,hand.y);
+    return `M ${d.x} ${d.y} Q ${elbow.x} ${elbow.y} ${end.x} ${end.y}`;
+  });
+}

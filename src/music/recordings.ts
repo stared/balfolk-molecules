@@ -99,6 +99,11 @@ export const recordingsByDance: Readonly<Record<string, readonly Recording[]>> =
     {videoId:'OkT2h14eO6A',title:'Mazurská',artist:'ba.fnu',...repertoireMaps.mazurska},
     {videoId:'DLb8aH3CSAY',title:'Šapito perdu',artist:'Folk Knock',...repertoireMaps['folk-mazurka']},
   ],
+  // Omiri's track, on the stream Chrome plays. A 32-count introduction, then
+  // seven full dances; the grid sits within 8 ms of the onsets in every one.
+  repasseado: [
+    {videoId:'QFTd2lbAD7o',title:'Repasseado',artist:'Omiri',bpm:155,beats:grid(15.633,154.99,448)},
+  ],
   'tzadik-katamar': [
     {videoId:'DkSRycdK1b8',title:'Tzadik Katamar (live)',artist:'Muscat',...repertoireMaps['tzadik-muscat-live']},
     {videoId:'xQsk9nYWm64',title:'Tzadik Katamar',artist:'Cobla La Mitja Lluna',...repertoireMaps['tzadik-cobla']},

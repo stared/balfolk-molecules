@@ -221,3 +221,15 @@ python score_phase.py --track congo-trencadit-album --track congo-brotto-lopez -
 These scripts live in `research/music-analysis/sync-2026-10`. Their results are retained in `congo-structure.json` and `score-phase.json`. Models were downloaded from `oulianov/beat_this`: final0 SHA-256 `8c328b45f59d8dd3dff219253ff6a8d6482be57d0133a29140e2febbf8eb8331`, final1 `365b553f43750717c907f32fbc42910f3b264d616654583df6e44472c93ead80`. Analysis media and Python dependencies remain outside the app.
 
 **Playback verification.** All three selected uploads reached the playing state in the actual iframe. For each, app Pause froze both pose and progress, Restart returned to the mapped start, and four native seeks (including a backward seek) agreed with the animation clock. Opening/closing the selector preserved control and floor geometry at 1440, 390 and 320 px; the video remained visible, without page overflow. Results are in `congo-browser.json`. Screenshots also covered the choreography at 1440×900, 768×1024, 390×844, 320×568 and 844×390. The full suite passes 140 tests and the production build passes.
+
+## Repasseado
+
+| Recording | Video | Pulse | Selected start | Selected end | Dance cycles |
+| --- | --- | --- | --- | --- | --- |
+| Omiri — Repasseado | QFTd2lbAD7o | 154.99 BPM, constant | 15.633 s | 189.06 s | 7 |
+
+Measured on the Opus stream (itag 251), the one Chrome plays. A constant grid was fitted to the onset envelope over the whole track; fitted again inside each of the seven 64-count cycles, the best local offset stays between −8 and +2 ms.
+
+The cycle origin comes from dancers, not from the melody alone. The Trad Mad Dublin film (mlELdda0XNE) uses the same track, starting 10.942 s into it (cross-correlation of the two onset envelopes). In the film the three claps that open the dance fall on the first three counts of every 64-count cycle, eight times in a row; the first is at 4.691 s of the film, which is 15.633 s of the track. The 32 counts before it (from 3.245 s) are treated as an introduction and are not danced. The track continues for about one more partial cycle after 189.06 s; it is left out.
+
+Not measured: other browsers' streams, and whether the introduction is itself a first playing of the ring tune.

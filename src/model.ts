@@ -16,6 +16,9 @@ export interface Dancer extends Position {
   stampLeft?: number;
   stampRight?: number;
   role?: 'leader' | 'follower';
+  /** Where each hand is when the arms hold nobody (raised, clapping), in the
+   * dancer's own axes: right is +x, forward is -y. Drawn as two arm lines. */
+  arms?: { left: Position; right: Position };
   front?: 0 | 1;
 }
 export interface DanceSection { name: string; start: number; duration: number; detail: string }

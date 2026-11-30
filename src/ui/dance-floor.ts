@@ -1,5 +1,5 @@
 import { $ } from './dom.ts';
-import { handPaths } from './hand-paths.ts';
+import { handPaths, freeArmPaths } from './hand-paths.ts';
 import { itemAt } from '../utils/indexed.ts';
 import type { Dancer } from '../model.ts';
 import type { LiveFrame } from '../model.ts';
@@ -67,7 +67,8 @@ export function renderFloor(state: LiveFrame, danceId: string, showContacts = tr
     element.left.style.opacity = String(showContacts ? 0.5 * Math.max(0, Math.min(1, d.stampLeft ?? 0)) : 0);
     element.right.style.opacity = String(showContacts ? 0.5 * Math.max(0, Math.min(1, d.stampRight ?? 0)) : 0);
   });
-  const armCount = state.hands.length * 2;
+  const free = state.dancers.flatMap(dancer => freeArmPaths(dancer).map(d => ({ dancer, d })));
+  const armCount = state.hands.length * 2 + free.length;
   while (arms.length > armCount) arms.pop()!.remove();
   while (arms.length < armCount) {
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -82,5 +83,10 @@ export function renderFloor(state: LiveFrame, danceId: string, showContacts = tr
       path.setAttribute('class', `arm ${dancer.role === 'follower' || dancer.front === 1 ? 'follower' : ''}`);
       path.setAttribute('d', paths[side]!);
     }
+  });
+  free.forEach(({ dancer, d }, i) => {
+    const path = arms[state.hands.length * 2 + i]!;
+    path.setAttribute('class', `arm ${dancer.role === 'follower' || dancer.front === 1 ? 'follower' : ''}`);
+    path.setAttribute('d', d);
   });
 }

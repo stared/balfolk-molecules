@@ -18,6 +18,7 @@ const expected = {
   'an-dro': {beats:16, starts:[0,4,8,12]},
   'tzadik-katamar': {beats:48, starts:[0,8,16,32]},
   'drumul-dracului': {beats:64, starts:[0,16,32,48]},
+  repasseado: {beats:64, starts:[0,32]},
 };
 for (const dance of dances) test(`${dance.title}: audited duration and phrase boundaries`,()=>{
   assert.ok(dance.structure, 'Every catalog entry must have a structure');

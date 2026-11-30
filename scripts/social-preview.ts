@@ -8,7 +8,7 @@ import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { Resvg } from '@resvg/resvg-js';
 import { dances } from '../src/dances/catalog.ts';
-import { handPaths } from '../src/ui/hand-paths.ts';
+import { handPaths, freeArmPaths } from '../src/ui/hand-paths.ts';
 import { phraseBeats, phraseSpans } from '../src/engine/phrase-structure.ts';
 import { timelineTicks } from '../src/engine/timeline.ts';
 import { trailDisc, trailPhrases } from '../src/engine/trails.ts';
@@ -29,6 +29,7 @@ export const previewMoments: Record<string, number> = {
   'tzadik-katamar': 6.5,
   'drumul-dracului': 2.5,
   'congo-de-captieux': 5.5,
+  'repasseado': 3.05,
 };
 export const siteName = 'Balfolk Molecules';
 export const tagline = 'an interactive visualization of European folk dances';
@@ -84,7 +85,7 @@ export function previewSvg(dance: Dance, time: number, headline: 'site' | 'dance
     const from = state.dancers[hand.dancers[0]]!, to = state.dancers[hand.dancers[1]]!;
     const paths = handPaths(from, to, hand);
     return [from, to].map((dancer, side) => `<path d="${paths[side]}" stroke="${colorOf(dancer)}"/>`).join('');
-  }).join('\n');
+  }).join('\n') + state.dancers.flatMap(dancer => freeArmPaths(dancer).map(d => `<path d="${d}" stroke="${colorOf(dancer)}"/>`)).join('');
 
   const bodies = state.dancers.map(d => `<g transform="translate(${round(d.x)} ${round(d.y)}) rotate(${round(d.angle)})">
   <circle r="14" fill="${colorOf(d)}"/>
