@@ -77,18 +77,13 @@ export function frame(time: number, cycle = 0): DanceFrame {
       p[0] -= v[1] / length * passing;
       p[1] += v[0] / length * passing;
       const nextHeading = step === 3 ? rowAngle(slot) : heading([next[0] - end[0], next[1] - end[1]]);
-      // At the encounter, turn toward the other dancer (tord), then unwind
-      // clockwise (détord) and finish facing the next person to cross.
+      // Corner dancers only ever turn to the right. They keep their line of
+      // travel through the meeting, then turn clockwise while passing until
+      // they face the next person to cross: a quarter-turn for those going
+      // clockwise round the square, three quarters for the others.
       const incoming = heading(v);
-      if (t < 0.5) {
-        angle = incoming - 90 * blend(distance / 0.46);
-      } else {
-        const meeting = incoming - 90;
-        const unwound = incoming + 180;
-        angle = t < 0.75
-          ? meeting + 270 * stepTravel((t - 0.5) * 4)
-          : lerpAngle(unwound, nextHeading, stepTravel((t - 0.75) * 4));
-      }
+      const turn = mod(nextHeading - incoming, 360);
+      angle = t < 0.5 ? incoming : incoming + turn * stepTravel((t - 0.5) * 2);
     }
     return { x: p[0], y: p[1], angle, slot };
   }).map((d, i) => {

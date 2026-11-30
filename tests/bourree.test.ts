@@ -28,19 +28,32 @@ test('large and small steps join with continuous velocity', () => {
   }
 });
 
-test('edge dancers meet with a small second step and face each other', () => {
+test('edge dancers meet with a small second step', () => {
   const edges = frame(4).dancers.map((d, i) => d.slot !== 1 && d.slot !== 4 ? i : -1).filter(i => i >= 0);
   for (const i of edges) {
     const a = itemAt(frame(4).dancers, i);
     const b = itemAt(frame(4.25).dancers, i);
     const c = itemAt(frame(4.5).dancers, i);
     assert.ok(distance(a, b) > 8 * distance(b, c));
-    const d = itemAt(frame(4.375).dancers, i);
-    const partner = edges.filter(j => j !== i).map(j => itemAt(frame(4.375).dancers, j)).sort((a, b) => distance(a, d) - distance(b, d))[0];
-    assert.ok(partner);
-    const angle = d.angle * Math.PI / 180;
-    const alignment = ((partner.x - d.x) * Math.sin(angle) - (partner.y - d.y) * Math.cos(angle)) / distance(d, partner);
-    assert.ok(alignment > 0.95);
+  }
+});
+
+test('edge dancers only turn to the right during the crossings', () => {
+  const turned = (from: number, to: number) => ((to - from + 540) % 360) - 180;
+  for (let cycle = 0; cycle < 3; cycle++) {
+    const edges = frame(4, cycle).dancers.map((d, i) => d.slot !== 1 && d.slot !== 4 ? i : -1).filter(i => i >= 0);
+    assert.equal(edges.length, 4);
+    for (const i of edges) {
+      let total = 0;
+      for (let time = 4.002; time <= 8; time += 0.002) {
+        const delta = turned(itemAt(frame(time - 0.002, cycle).dancers, i).angle, itemAt(frame(time, cycle).dancers, i).angle);
+        assert.ok(delta > -1e-6, 'No anticlockwise rotation');
+        assert.ok(delta < 5, 'No jump in facing');
+        total += delta;
+      }
+      // Four right turns bring each dancer home facing their own line again.
+      assert.ok([360, 1080].some(expected => Math.abs(total - expected) < 0.01));
+    }
   }
 });
 
