@@ -8,21 +8,26 @@ main { min-width: 0; padding: 0 32px 24px; }
 .player-header { gap: 16px; }
 .floor-area { position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; }
 .playback { padding: 20px 0 12px; }
-#sidebar { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; background: #f0f2ee; border-right: 1px solid #dfe2de; overflow-y: auto; }
+#sidebar { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; background: #f5f6f3; border-right: 1px solid #e6e9e5; overflow-y: auto; }
 .sidebar-header { display: flex; align-items: center; gap: 10px; min-height: var(--header-row-height); padding: 0 10px; flex-shrink: 0; }
-#sidebar-toggle { border: 0; font-size: 19px; width: 36px; height: 36px; padding: 0; flex-shrink: 0; }
+/* Open: the site's name leads and the toggle sits at the far edge. Collapsed, the toggle keeps its place at the left. */
+body:not(.sidebar-collapsed) .sidebar-header { flex-direction: row-reverse; justify-content: space-between; padding: 0 12px 0 22px; }
+#sidebar-toggle { border: 0; font-size: 19px; width: 36px; height: 36px; padding: 0; flex-shrink: 0; color: #626b65; }
+#sidebar-toggle:hover { background: #eaede8; color: #292d32; }
 #sidebar-toggle, #settings-toggle { display: grid; place-items: center; }
 .control-icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-#sidebar-label { font-size: 14px; font-weight: 600; }
-#dance-navigation { padding: 0 12px 24px; min-height: 0; overflow-y: auto; }
-.sidebar-footer { margin-top: auto; padding: 0 22px max(20px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-start; gap: 6px; color: #626b65; font-size: 12px; line-height: 1.5; flex-shrink: 0; }
+#sidebar-label { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+#dance-navigation { padding: 8px 12px 24px; min-height: 0; overflow-y: auto; }
+.sidebar-footer { margin-top: auto; padding: 14px 22px max(18px, env(safe-area-inset-bottom)); border-top: 1px solid #e6e9e5; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; color: #626b65; font-size: 12px; line-height: 1.5; flex-shrink: 0; }
+.sidebar-footer a { text-decoration-color: #b9c1ba; }
 body.sidebar-collapsed .sidebar-footer { display: none; }
-#dance-navigation section + section { margin-top: 24px; }
-#dance-navigation h2 { color: #717b74; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin: 0 10px 8px; }
+#dance-navigation section + section { margin-top: 22px; }
+#dance-navigation h2 { color: #7d867f; font-size: 12px; font-weight: 500; margin: 0 10px 6px; }
 #dance-navigation ul { list-style: none; padding: 0; margin: 0; }
-#dance-navigation a { display: block; padding: 10px; font-size: 13px; line-height: 1.4; border-radius: 5px; text-decoration: none; }
-#dance-navigation a:hover { background: #e4e9e2; }
-#dance-navigation a[aria-current] { background: #dce8e2; color: #1c6468; font-weight: 600; }
+#dance-navigation li + li { margin-top: 2px; }
+#dance-navigation a { display: block; padding: 6px 10px; font-size: 13px; line-height: 1.45; border-radius: 6px; text-decoration: none; }
+#dance-navigation a:hover { background: #eaede8; }
+#dance-navigation a[aria-current] { background: #e1ece7; color: #1c6468; font-weight: 600; }
 .notation { max-width: 1000px; margin-left: auto; margin-right: auto; }
 h1 { font-size: 19px; font-weight: 600; margin: 0; }
 h1 span { color: #777d83; font-weight: 400; }
