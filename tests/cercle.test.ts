@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cercleFrame as frame } from '../src/dances/cercle.ts';
+import { handPaths } from '../src/ui/hand-paths.ts';
 import { CircleLive } from '../src/engine/circle-live.ts';
 import { itemAt } from '../src/utils/indexed.ts';
 import type { Dancer } from '../src/model.ts';
@@ -124,4 +125,40 @@ test('the swing is held shoulder and waist, right sides together, and only durin
     }
   }
   for (const time of [0, 3, 6, 7.4, 12.2, 14, 15.9]) assert.ok(frame(time, 0, 5).hands.every(hand => !hand.swing), `time ${time}`);
+});
+
+test('the promenade is walked arm behind the back and hand on the shoulder, then opens into the ring', () => {
+  const end = (path: string) => { const n = path.match(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/g)!.map(Number); assert.equal(n.length, 6); return [n[4]!, n[5]!] as const; };
+  // A point in a dancer's own axes: right and forward of the body's centre.
+  const seen = (d: Dancer, [x, y]: readonly [number, number]) => {
+    const a = d.angle * Math.PI / 180, dx = x - d.x, dy = y - d.y;
+    return { right: dx * Math.cos(a) + dy * Math.sin(a), forward: dx * Math.sin(a) - dy * Math.cos(a) };
+  };
+  for (const time of [12.5, 14, 15.4]) {
+    const state = frame(time, 0, 5), holds = state.hands.filter(hand => hand.promenade);
+    assert.equal(holds.length, 5);
+    for (const hold of holds) {
+      assert.equal(hold.reach, 1); assert.equal(hold.promenade, 1);
+      const [leader, follower] = hold.dancers.map(i => state.dancers[i]!) as [Dancer, Dancer];
+      assert.ok(seen(leader, [follower.x, follower.y]).right > 40, 'The follower walks on the leader\'s right');
+      const [onBack, onShoulder] = handPaths(leader, follower, hold).map(end) as [readonly [number, number], readonly [number, number]];
+      // His hand is behind her, past the middle of her back.
+      const back = seen(follower, onBack);
+      assert.ok(back.forward < -10 && back.right > 0 && Math.hypot(back.right, back.forward) < 16);
+      // Her hand is on the back of his right shoulder.
+      const shoulder = seen(leader, onShoulder);
+      assert.ok(shoulder.forward < -5 && shoulder.right > 5 && Math.hypot(shoulder.right, shoulder.forward) < 14);
+    }
+  }
+  for (const time of [0, 3, 7.4, 10, 12]) assert.ok(frame(time, 0, 5).hands.every(hand => !hand.promenade), `time ${time}`);
+  // Opening: the arms move without a jump into the plain hold of the next cycle.
+  const drawn = (time: number, cycle: number) => { const s = frame(time, cycle, 5), h = s.hands.find(hand => hand.dancers[0] === 0 && hand.reach === 1)!; return handPaths(s.dancers[h.dancers[0]]!, s.dancers[h.dancers[1]]!, h).flatMap(p => [...end(p)]); };
+  let before = drawn(15.4, 0);
+  for (let time = 15.41; time < 16; time += 0.01) {
+    const now = drawn(time, 0);
+    now.forEach((n, i) => assert.ok(Math.abs(n - before[i]!) < 4, `time ${time}`));
+    before = now;
+  }
+  drawn(0, 1).forEach((n, i) => assert.ok(Math.abs(n - before[i]!) < 4, 'into the next cycle'));
+  assert.ok(frame(16, 0, 5).hands.every(hand => !hand.promenade) && frame(0, 1, 5).hands.every(hand => !hand.promenade));
 });

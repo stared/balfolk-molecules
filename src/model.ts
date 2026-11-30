@@ -25,7 +25,12 @@ export interface DanceSection { name: string; start: number; duration: number; d
 export interface HandReach { dancers: [number, number]; reach: number; arch?: number; shoulderHold?: number;
   /** A swing hold, right sides together: each right hand on the partner's
    * right shoulder, each left hand on the partner's waist. */
-  swing?: boolean }
+  swing?: boolean;
+  /** A promenade hold, side by side: the first dancer's near hand on the
+   * partner's lower back, the partner's near hand on the first dancer's
+   * shoulder; the outer arms hang free. 1 is the full hold; toward 0 it
+   * opens into the single line of a plain hold. */
+  promenade?: number }
 
 export interface LiveFrame { dancers: Dancer[]; hands: HandReach[]; weight: number; section: number }
 export interface Dance {

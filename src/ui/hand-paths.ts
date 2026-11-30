@@ -31,6 +31,21 @@ export function handPaths(from:Dancer,to:Dancer,hand:HandReach):[string,string] 
     };
     return [hold(from,to),hold(to,from)];
   }
+  if(hand.promenade) {
+    // Two arms behind the couple: the first dancer's reaches round the
+    // partner's back to the far side of the waist, the partner's rests on the
+    // first dancer's near shoulder from behind. Opening the hold slides both
+    // back to the one line of a plain hold.
+    const p=hand.promenade,middle=lerp(from,to,0.5);
+    const angle=from.angle*Math.PI/180;
+    const side=(to.x-from.x)*Math.cos(angle)+(to.y-from.y)*Math.sin(angle)<0?-1:1;
+    const arm=(d:Dancer,shoulder:Position,elbow:Position,rest:Position)=>{
+      const start=lerp(d,shoulder,p),end=lerp(middle,rest,p);
+      return curve(start,lerp(lerp(start,end,0.5),elbow,p),end,hand.reach);
+    };
+    return [arm(from,local(from,side*12,0),local(to,-side*6,24),local(to,side*7,13)),
+      arm(to,local(to,-side*12,0),local(from,side*20,16),local(from,side*7,11))];
+  }
   const distance=Math.hypot(to.x-from.x,to.y-from.y)||1,arch=hand.arch??0;
   const control={x:(from.x+to.x)/2-(to.y-from.y)/distance*arch,y:(from.y+to.y)/2+(to.x-from.x)/distance*arch};
   return [curve(from,control,to,hand.reach/2),curve(to,control,from,hand.reach/2)];

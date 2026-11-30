@@ -86,21 +86,25 @@ export function cercleFrame(time:number,cycle=0,pairCount=defaultPairCount) {
     dancers.push({...pose,angle,weight,slot:pair,id:String.fromCharCode(65+identity),role:follower?'follower':'leader'});
   }
   const connections=new Map<string,HandReach>();
-  const connect=(leader:number,follower:number,reach:number,swing=false)=>{
+  const connect=(leader:number,follower:number,reach:number,hold:Pick<HandReach,'swing'|'promenade'>={})=>{
     const key=`${leader}:${follower}`,old=connections.get(key);
     if(old)old.reach=Math.max(old.reach,reach);
-    else connections.set(key,swing?{dancers:[leader,follower],reach,swing}:{dancers:[leader,follower],reach});
+    else connections.set(key,{dancers:[leader,follower],reach,...hold});
   };
-  // The swing hold is taken on the way in and let go for the promenade, where
-  // one line again joins the couple.
+  // The swing hold is taken on the way in and let go for the promenade, which
+  // is walked in Pécheux's "position danse sociale": the leader's right hand
+  // on the follower's lower back, her left hand on his shoulder, outer arms
+  // free. That hold opens into the ring's single line as the circle re-forms
+  // on the last two counts.
   const swinging=count>=30&&count<48.25;
+  const crossed=count<48.25?0:1-blend((count-62)/1.5);
   const partnerReach=count<30?0:swinging?blend((count-30)/2)*(1-blend((count-47.5)/0.75)):blend((count-48.25)/0.75);
   for(let leader=0;leader<pairCount;leader++) {
     const right=mod(leader+cycle)*2+1,left=mod(leader+1+cycle)*2+1;
     const circleReach=1-blend(count-15);
     connect(leader*2,right,circleReach);
-    if(swinging)connect(leader*2,left,partnerReach,true);
-    else connect(leader*2,left,Math.max(circleReach,partnerReach));
+    if(swinging)connect(leader*2,left,partnerReach,{swing:true});
+    else connect(leader*2,left,Math.max(circleReach,partnerReach),crossed>0?{promenade:crossed}:{});
     // The swing partner becomes the right neighbour; reach to the new left.
     connect(leader*2,mod(leader+2+cycle)*2+1,blend(count-63));
   }
