@@ -106,7 +106,7 @@ browser console instead.
 `src/analytics.ts` records which dance is opened and how (landing, list,
 Back/Forward), time spent on each dance, play/pause/restart, seeking by
 scrubber or structure, recording and tempo choices, display settings, pair
-count, sharing, and outgoing links. It stores nothing in the browser, creates
+count, and outgoing links. It stores nothing in the browser, creates
 no person profiles, honours Do Not Track and does not record sessions.
 
 The custom domain is inherited from the account's GitHub Pages user site. This

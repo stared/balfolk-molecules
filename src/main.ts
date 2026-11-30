@@ -7,7 +7,7 @@ import { bpmAtPosition, positionAtBpm, defaultBpm } from './engine/tempo.ts';
 import { $ } from './ui/dom.ts';
 import { createDanceNavigation } from './ui/dance-navigation.ts';
 import { danceIdAt, dancePath } from './engine/routes.ts';
-import { danceOpened, initAnalytics, track } from './analytics.ts';
+import { danceOpened, initAnalytics } from './analytics.ts';
 import { renderFloor } from './ui/dance-floor.ts';
 import { itemAt } from './utils/indexed.ts';
 import { dances } from './dances/catalog.ts';
@@ -400,7 +400,7 @@ function changePairs(action:'add'|'remove'): void {
   history.replaceState(null, '', danceAddress());
   render();
 }
-/** The shareable address of what is on screen: the dance's own page, plus
+/** The address of what is on screen: the dance's own page, plus
  * the number of pairs only when it differs from the default. */
 function danceAddress(): string {
   const url = new URL(dancePath(base, dance.id), location.origin);
@@ -410,21 +410,6 @@ function danceAddress(): string {
 window.addEventListener('popstate', () => selectDance(danceAtLocation() ?? frontPageDance, false));
 // Links from before dances had their own pages: show the current address.
 if (new URLSearchParams(location.search).has('dance')) history.replaceState(null, '', danceAddress());
-const share = $<HTMLButtonElement>('#share');
-let shareNotice: number | undefined;
-share.addEventListener('click', async () => {
-  const url = danceAddress();
-  // Phones get their own share sheet; elsewhere copying the link is quicker.
-  if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
-    try { await navigator.share({ title: document.title, url }); track('share', { method: 'sheet', completed: true }); }
-    catch { track('share', { method: 'sheet', completed: false }); /* Dismissing the sheet is not an error. */ }
-    return;
-  }
-  try { await navigator.clipboard.writeText(url); $('#share-status').textContent = 'Link copied'; track('share', { method: 'copy', completed: true }); }
-  catch { $('#share-status').textContent = url; track('share', { method: 'copy', completed: false }); }
-  window.clearTimeout(shareNotice);
-  shareNotice = window.setTimeout(() => { $('#share-status').textContent = ''; }, 2500);
-});
 $('#add-pair').addEventListener('click',()=>changePairs('add'));
 $('#remove-pair').addEventListener('click',()=>changePairs('remove'));
 setup();
