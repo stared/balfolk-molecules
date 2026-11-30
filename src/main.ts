@@ -6,6 +6,8 @@ import { createPhraseStructure } from './ui/phrase-structure.ts';
 import { bpmAtPosition, positionAtBpm, defaultBpm } from './engine/tempo.ts';
 import { $ } from './ui/dom.ts';
 import { createDanceNavigation } from './ui/dance-navigation.ts';
+import { danceIdAt, dancePath } from './engine/routes.ts';
+import { danceOpened, initAnalytics, track } from './analytics.ts';
 import { renderFloor } from './ui/dance-floor.ts';
 import { itemAt } from './utils/indexed.ts';
 import { dances } from './dances/catalog.ts';
@@ -130,14 +132,18 @@ function seekDance(time: number) {
 }
 
 const letters = $<HTMLInputElement>('#letters');
-const navigation = createDanceNavigation(dances, selectDance);
+const base = import.meta.env.BASE_URL;
+const danceIds = dances.map(d => d.id);
+const danceAtLocation = () => danceIdAt(base, location.pathname, location.search, danceIds);
+const navigation = createDanceNavigation(dances, id => dancePath(base, id), id => selectDance(id));
 const structure = createPhraseStructure(time => seekDance(time));
 const chaos = new BourreeChaos();
 const chaosControl = $<HTMLInputElement>('#chaos');
 const pairParameter = new URLSearchParams(location.search).get('pairs');
 const requestedPairs = pairParameter === null ? NaN : Number(pairParameter);
 const initialPairCount = Number.isInteger(requestedPairs) && requestedPairs > 0 && requestedPairs <= maxPairCount ? requestedPairs : defaultPairCount;
-let dance = dances.find(d => d.id === new URLSearchParams(location.search).get('dance')) ?? dances.find(d => d.id === 'chapelloise')!;
+const frontPageDance = 'chapelloise';
+let dance = dances.find(d => d.id === (danceAtLocation() ?? frontPageDance))!;
 const variablePairs = (dance: Dance) => !!dance.roles && dance.category !== 'set';
 const circles = new Map(dances.filter(variablePairs).map(d=>[d.id,new CircleLive(initialPairCount,d.frame,d.progression)]));
 function activeCircle(): CircleLive {
@@ -156,7 +162,7 @@ function setup() {
   $('#dance-title').textContent = dance.title;
   $('#pairs-control').hidden = !variablePairs(dance);
   $('#chaos-control').hidden = dance.id !== 'bourree';
-  document.title = dance.title;
+  document.title = `Balfolk Molecules: ${dance.title}`;
   $('#dance-floor').setAttribute('aria-label', dance.description);
   $('#dance-floor').setAttribute('viewBox', dance.viewBox ?? '-210 -200 420 400');
   tempoSlider.value = String(positionAtBpm(tempos.get(dance.id) ?? defaultBpm(dance)));
@@ -366,7 +372,8 @@ function animate(time: number) {
   previousTime = time;
   requestAnimationFrame(animate);
 }
-function selectDance(id: string): void {
+/** `record` adds a history entry; Back and Forward restore one instead. */
+function selectDance(id: string, record = true): void {
   if (id === dance.id) return;
   youtube.pause();
   const from=displayed ?? danceFrame();
@@ -381,25 +388,47 @@ function selectDance(id: string): void {
     : identities.rearrange(from,rawDanceFrame());
   rearrangement=new FormationChange(from,target);
   playing=true;
-  const url = new URL(location.href); url.searchParams.set('dance', dance.id);
-  if(variablePairs(dance))url.searchParams.set('pairs',String(live.count));
-  else url.searchParams.delete('pairs');
-  history.replaceState(null, '', url);
+  if (record) history.pushState(null, '', danceAddress());
   setup(); render();
+  danceOpened(dance.id, record ? 'list' : 'history');
 }
 function changePairs(action:'add'|'remove'): void {
   if(!variablePairs(dance))return;
   const from=displayed ?? danceFrame();
   if(!live.change(action,cycle,progress))return;
   if(rearrangement){live.restart();rearrangement=new FormationChange(from,danceFrame());}
-  const url = new URL(location.href);
-  url.searchParams.set('dance', dance.id);
-  url.searchParams.set('pairs', String(live.count));
-  history.replaceState(null, '', url);
+  history.replaceState(null, '', danceAddress());
   render();
 }
+/** The shareable address of what is on screen: the dance's own page, plus
+ * the number of pairs only when it differs from the default. */
+function danceAddress(): string {
+  const url = new URL(dancePath(base, dance.id), location.origin);
+  if (variablePairs(dance) && live.count !== defaultPairCount) url.searchParams.set('pairs', String(live.count));
+  return url.href;
+}
+window.addEventListener('popstate', () => selectDance(danceAtLocation() ?? frontPageDance, false));
+// Links from before dances had their own pages: show the current address.
+if (new URLSearchParams(location.search).has('dance')) history.replaceState(null, '', danceAddress());
+const share = $<HTMLButtonElement>('#share');
+let shareNotice: number | undefined;
+share.addEventListener('click', async () => {
+  const url = danceAddress();
+  // Phones get their own share sheet; elsewhere copying the link is quicker.
+  if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+    try { await navigator.share({ title: document.title, url }); track('share', { method: 'sheet', completed: true }); }
+    catch { track('share', { method: 'sheet', completed: false }); /* Dismissing the sheet is not an error. */ }
+    return;
+  }
+  try { await navigator.clipboard.writeText(url); $('#share-status').textContent = 'Link copied'; track('share', { method: 'copy', completed: true }); }
+  catch { $('#share-status').textContent = url; track('share', { method: 'copy', completed: false }); }
+  window.clearTimeout(shareNotice);
+  shareNotice = window.setTimeout(() => { $('#share-status').textContent = ''; }, 2500);
+});
 $('#add-pair').addEventListener('click',()=>changePairs('add'));
 $('#remove-pair').addEventListener('click',()=>changePairs('remove'));
 setup();
 render();
+initAnalytics(() => ({ dance: dance.id, category: dance.category, with_music: withMusic(), recording: withMusic() ? `${recording.title} (${recording.artist})` : undefined }));
+danceOpened(dance.id, 'landing');
 requestAnimationFrame(animate);

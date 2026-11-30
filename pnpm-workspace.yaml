@@ -1,2 +1,4 @@
 allowBuilds:
+  # Its install script only prints a funding notice.
+  core-js: false
   esbuild: true

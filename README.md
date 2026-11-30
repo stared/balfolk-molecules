@@ -44,7 +44,7 @@ The development app runs at `http://127.0.0.1:5199/`. Port 5199 is reserved for 
 ```sh
 pnpm test       # choreography, timing, spacing, and transition checks
 pnpm typecheck
-pnpm build     # typecheck and production bundle
+pnpm build     # typecheck, production bundle, a page and link preview per dance
 pnpm preview   # http://localhost:4173/balfolk-molecules/
 ```
 
@@ -74,6 +74,40 @@ Pull requests run the same tests and production build without deploying.
 
 `vite.config.ts` sets `/balfolk-molecules/` as the production and preview base path,
 while development stays at `/`. All generated asset URLs use that project prefix.
+
+### A page per dance
+
+Every dance has its own address, such as `/balfolk-molecules/cercle/`, so a
+shared link shows that dance's title and picture. Link previews are read by
+crawlers that do not run scripts, so after `vite build` the script
+`scripts/build-pages.ts` writes `dist/<dance>/index.html` (the same app with
+its own title, description and canonical address) and `dist/<dance>/preview.png`,
+plus the front page's `social-preview.png`. Older `?dance=<id>` links still open
+their dance.
+
+The pictures are drawn by `scripts/social-preview.ts` and rasterized with
+`@resvg/resvg-js` in the bundled Inter font, so they look the same on any
+machine. The moment pictured for each dance is set in `previewMoments` there.
+To try another one:
+
+```sh
+node scripts/social-preview.ts cercle 11 /tmp/cercle.png
+```
+
+### Analytics
+
+Usage is measured with [PostHog](https://posthog.com/) only when the build is
+given a project key. Set the repository variable `POSTHOG_KEY` under
+**Settings → Secrets and variables → Actions → Variables**; `POSTHOG_HOST` is
+optional and defaults to the EU cloud. Without the key (local development,
+forks) nothing is loaded or sent. In development every event is printed to the
+browser console instead.
+
+`src/analytics.ts` records which dance is opened and how (landing, list,
+Back/Forward), time spent on each dance, play/pause/restart, seeking by
+scrubber or structure, recording and tempo choices, display settings, pair
+count, sharing, and outgoing links. It stores nothing in the browser, creates
+no person profiles, honours Do Not Track and does not record sessions.
 
 The custom domain is inherited from the account's GitHub Pages user site. This
 repository intentionally has **no CNAME file** and should not claim `p.migdal.pl`

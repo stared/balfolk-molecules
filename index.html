@@ -4,16 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="google" content="notranslate">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Balfolk Molecules - an interactive visualization of folk dances</title>
+    <title>Balfolk Molecules - an interactive visualization of European folk dances</title>
     <meta name="description" content="Explore the steps of Chapelloise, cercle circassien, An dro, mazurka, Drumul Dracului, and other European neo-folk dances.">
+    <link rel="canonical" href="https://p.migdal.pl/balfolk-molecules/">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://p.migdal.pl/balfolk-molecules/">
-    <meta property="og:title" content="Balfolk Molecules - an interactive visualization of folk dances">
+    <meta property="og:title" content="Balfolk Molecules - an interactive visualization of European folk dances">
     <meta property="og:description" content="Explore the steps of Chapelloise, cercle circassien, An dro, mazurka, Drumul Dracului, and other European neo-folk dances.">
     <meta property="og:image" content="https://p.migdal.pl/balfolk-molecules/social-preview.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Balfolk Molecules, an interactive visualization of European folk dances. Five couples seen from above promenade round a Cercle circassien, each dancer trailing their path, above the dance's structure: Circle, Followers, Leaders, Partners.">
+    <meta property="og:image:alt" content="Balfolk Molecules, an interactive visualization of European folk dances. Five couples seen from above swing in a Cercle circassien, each dancer trailing their path, above the dance's structure: Circle, Followers, Leaders, Partners.">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="/src/ui/styles.css" />
   </head>
@@ -34,7 +35,7 @@
     <button id="navigation-backdrop" type="button" aria-label="Close dance list" hidden></button>
     <main>
       <section class="player" aria-labelledby="dance-title">
-      <header class="player-header"><h1 id="dance-title"></h1><div class="formation-controls"><p id="roles" hidden><span class="role-key leader"></span> Leader <span class="role-key follower"></span> Follower</p><div id="pairs-control" hidden><button id="remove-pair" type="button" aria-label="Remove pair">−</button><span><output id="pair-count">5</output> pairs</span><button id="add-pair" type="button" aria-label="Add pair">+</button></div></div></header>
+      <header class="player-header"><div class="title-row"><h1 id="dance-title"></h1><button id="share" type="button" aria-label="Share this dance" title="Share this dance"><svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v7h14v-7"/></svg></button><span id="share-status" role="status"></span></div><div class="formation-controls"><p id="roles" hidden><span class="role-key leader"></span> Leader <span class="role-key follower"></span> Follower</p><div id="pairs-control" hidden><button id="remove-pair" type="button" aria-label="Remove pair">−</button><span><output id="pair-count">5</output> pairs</span><button id="add-pair" type="button" aria-label="Add pair">+</button></div></div></header>
       <div class="floor-area">
       <svg id="dance-floor" viewBox="-210 -200 420 400" role="img" aria-label="Six dancers approach in lines and change chains during each approach. Then edge dancers pass each other around a square while the two middle dancers advance, turn right and retreat.">
         <g id="guides"></g>

@@ -20,12 +20,16 @@ body.sidebar-collapsed .sidebar-footer { display: none; }
 #dance-navigation section + section { margin-top: 24px; }
 #dance-navigation h2 { color: #717b74; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin: 0 10px 8px; }
 #dance-navigation ul { list-style: none; padding: 0; margin: 0; }
-#dance-navigation button { display: block; width: 100%; border: 0; text-align: left; padding: 10px; font-size: 13px; line-height: 1.4; border-radius: 5px; }
-#dance-navigation button:hover { background: #e4e9e2; }
-#dance-navigation button[aria-current] { background: #dce8e2; color: #1c6468; font-weight: 600; }
+#dance-navigation a { display: block; padding: 10px; font-size: 13px; line-height: 1.4; border-radius: 5px; text-decoration: none; }
+#dance-navigation a:hover { background: #e4e9e2; }
+#dance-navigation a[aria-current] { background: #dce8e2; color: #1c6468; font-weight: 600; }
 .notation { max-width: 1000px; margin-left: auto; margin-right: auto; }
 h1 { font-size: 19px; font-weight: 600; margin: 0; }
 h1 span { color: #777d83; font-weight: 400; }
+.title-row { display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; flex-shrink: 0; }
+#share { display: grid; place-items: center; flex: none; width: 30px; height: 30px; padding: 0; border: 0; color: #626b65; }
+#share:hover { background: #ededf2; color: #292d32; }
+#share-status { color: #626b65; font-size: 12px; white-space: nowrap; }
 header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 #pairs-control { display: flex; align-items: center; gap: 4px; font-size: 12px; white-space: nowrap; }
 #pairs-control button { padding: 0; width: 30px; font-size: 16px; }

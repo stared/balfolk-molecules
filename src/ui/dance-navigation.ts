@@ -2,12 +2,12 @@ import type { Dance } from '../model.ts';
 import { $ } from './dom.ts';
 
 /** Navigation owns its presentation; the player owns dance state. */
-export function createDanceNavigation(dances: readonly Dance[], onSelect: (id: string) => void) {
+export function createDanceNavigation(dances: readonly Dance[], href: (id: string) => string, onSelect: (id: string) => void) {
   const sidebar = $('#sidebar');
   const nav = $('#dance-navigation');
   const toggle = $<HTMLButtonElement>('#sidebar-toggle');
   const narrow = window.matchMedia('(max-width: 900px), (max-height: 500px)');
-  const buttons = new Map<string, HTMLButtonElement>();
+  const links = new Map<string, HTMLAnchorElement>();
   const groups = [['chain', 'Chain & line'], ['circle', 'Circle'], ['set', 'Set'], ['couple', 'Couple']] as const;
   for (const [category, title] of groups) {
     const section = document.createElement('section');
@@ -18,17 +18,21 @@ export function createDanceNavigation(dances: readonly Dance[], onSelect: (id: s
     const list = document.createElement('ul');
     for (const dance of dances.filter(d => d.category === category)) {
       const item = document.createElement('li');
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = dance.title;
-      button.dataset.dance = dance.id;
-      button.addEventListener('click', () => {
+      // Real links, so a dance can be opened in a new tab or its address
+      // copied; a plain click changes dance in place, keeping the transition.
+      const link = document.createElement('a');
+      link.href = href(dance.id);
+      link.textContent = dance.title;
+      link.dataset.dance = dance.id;
+      link.addEventListener('click', event => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
         onSelect(dance.id);
         if (narrow.matches) { setExpanded(false); toggle.focus(); }
       });
-      item.append(button);
+      item.append(link);
       list.append(item);
-      buttons.set(dance.id, button);
+      links.set(dance.id, link);
     }
     section.append(heading, list);
     nav.append(section);
@@ -51,9 +55,9 @@ export function createDanceNavigation(dances: readonly Dance[], onSelect: (id: s
   setExpanded(!narrow.matches);
   return {
     setActive(id: string) {
-      for (const [danceId, button] of buttons) {
-        if (danceId === id) button.setAttribute('aria-current', 'true');
-        else button.removeAttribute('aria-current');
+      for (const [danceId, link] of links) {
+        if (danceId === id) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
       }
     },
   };
