@@ -9,6 +9,7 @@ import { createDanceNavigation } from './ui/dance-navigation.ts';
 import { danceIdAt, dancePath } from './engine/routes.ts';
 import { danceOpened, initAnalytics } from './analytics.ts';
 import { renderFloor } from './ui/dance-floor.ts';
+import { PointerGaze } from './ui/gaze.ts';
 import { itemAt } from './utils/indexed.ts';
 import { dances } from './dances/catalog.ts';
 import { defaultPairCount, maxPairCount } from './dances/chapelloise.ts';
@@ -204,7 +205,7 @@ function render() {
   for(const button of document.querySelectorAll<HTMLButtonElement>('#sections button'))button.disabled=!!rearrangement;
   if (!rearrangement) trails.record(cycle * dance.duration + progress, state.dancers.map(d => ({ id: d.id, x: d.x, y: d.y, follower: d.role === 'follower' || d.front === 1 })));
   else trails.clear();
-  renderFloor(state, dance.id, !rearrangement, trails.discs());
+  renderFloor(state, dance.id, !rearrangement, trails.discs(), id => gaze.look(id));
   structure.render(progress, !!rearrangement);
   $('#timeline').style.setProperty('--progress', `${progress / dance.duration * 100}%`);
   scrub.value = String(progress);
@@ -346,7 +347,25 @@ tempoSlider.addEventListener('input', () => {
   tempos.set(dance.id, bpmAtPosition(Number(tempoSlider.value)));
   showTempo();
 });
+// Paused dancers glance toward the mouse while it is over the page. A touch
+// has no resting position to look at, and reduced motion means none of this.
+const gaze = new PointerGaze();
+const stillness = window.matchMedia('(prefers-reduced-motion: reduce)');
+let pointer: { x: number; y: number } | undefined;
+let gazeTime: number | undefined;
+window.addEventListener('pointermove', event => { pointer = event.pointerType === 'mouse' ? { x: event.clientX, y: event.clientY } : undefined; });
+document.documentElement.addEventListener('pointerleave', () => { pointer = undefined; });
+window.addEventListener('blur', () => { pointer = undefined; });
+/** Returns whether heads are still turning, so a paused floor is redrawn. */
+function followPointer(time: number): boolean {
+  const elapsed = gazeTime === undefined ? 0 : time - gazeTime;
+  gazeTime = time;
+  const matrix = pointer && !playing && !rearrangement && !stillness.matches ? $<SVGSVGElement>('#dance-floor').getScreenCTM()?.inverse() : undefined;
+  const target = matrix && pointer ? new DOMPoint(pointer.x, pointer.y).matrixTransform(matrix) : undefined;
+  return gaze.advance(displayed?.dancers ?? [], target, elapsed);
+}
 function animate(time: number) {
+  const glancing = followPointer(time);
   if (withMusic() && !rearrangement) {
     playing = youtube.playing && youtube.state === 1;
     if (youtube.ready) {
@@ -361,6 +380,7 @@ function animate(time: number) {
     return;
   }
   if (!playing) {
+    if (glancing && displayed) renderFloor(displayed, dance.id, !rearrangement, trails.discs(), id => gaze.look(id));
     previousTime = time;
     requestAnimationFrame(animate);
     return;
