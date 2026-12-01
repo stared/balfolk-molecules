@@ -2,6 +2,7 @@ import { zniwaDrumulBeats, staryOlsaDrumulBeats } from './drumul-beats.ts';
 import { anDroBeats } from './andro-beats.ts';
 import { hanterPianoBeats } from './hanter-piano-beats.ts';
 import { repertoireMaps } from './repertoire-beats.ts';
+import { bottinesMadisonBeats, briavalMadisonBeats, tenBalMadisonBeats } from './madison-beats.ts';
 export interface Recording {
   videoId: string;
   title: string;
@@ -101,6 +102,17 @@ export const recordingsByDance: Readonly<Record<string, readonly Recording[]>> =
   ],
   // Omiri's track, on the stream Chrome plays. A 32-count introduction, then
   // seven full dances; the grid sits within 8 ms of the onsets in every one.
+  // No take keeps a strict tempo, so every map follows the pulse beat by beat.
+  // Duo t'en Bal is filmed at a ball and starts where its dancers start a
+  // cycle. Les Bottines Artistiques speed up with each repetition of the tune,
+  // as madisons at balls usually do; the cycle is the tune's phrase, which the
+  // filmed dancers follow. Briaval's studio take starts on its first downbeat,
+  // after two pickup beats.
+  madison: [
+    {videoId:'Kmh3_-Z_vkU',title:'Madison (Gennetines 2024)',artist:"Duo t'en Bal",bpm:127,variableTempo:true,beats:tenBalMadisonBeats},
+    {videoId:'u14Rk787qdA',title:'Madison (Bal Digital)',artist:'Les Bottines Artistiques',bpm:120,variableTempo:true,beats:bottinesMadisonBeats},
+    {videoId:'ASQrlagt00Y',title:'Folk Madison',artist:'Coco Briaval',bpm:136,variableTempo:true,beats:briavalMadisonBeats},
+  ],
   repasseado: [
     {videoId:'QFTd2lbAD7o',title:'Repasseado',artist:'Omiri',bpm:155,beats:grid(15.633,154.99,448)},
   ],

@@ -233,3 +233,47 @@ Measured on the Opus stream (itag 251), the one Chrome plays. A constant grid wa
 The cycle origin comes from dancers, not from the melody alone. The Trad Mad Dublin film (mlELdda0XNE) uses the same track, starting 10.942 s into it (cross-correlation of the two onset envelopes). In the film the three claps that open the dance fall on the first three counts of every 64-count cycle, eight times in a row; the first is at 4.691 s of the film, which is 15.633 s of the track. The 32 counts before it (from 3.245 s) are treated as an introduction and are not danced. The track continues for about one more partial cycle after 189.06 s; it is left out.
 
 Not measured: other browsers' streams, and whether the introduction is itself a first playing of the ring tune.
+
+## Madison
+
+| Recording | Video | Pulse | Selected start | Selected end | Dance cycles |
+| --- | --- | --- | --- | --- | --- |
+| Duo t'en Bal — Madison, Grand Bal de l'Europe, Gennetines, 29 July 2024 | Kmh3_-Z_vkU | about 127 BPM, wandering between 125.3 and 128.6 from one 16-count cycle to the next | 7.145 s | 135.569 s | 17 |
+| Les Bottines Artistiques — Madison, Frisse Folk Bal Digital | u14Rk787qdA | accelerating: 82 counts a minute in the first mapped cycle, 178 in the last | 23.550 s | 241.240 s | 26 |
+| Coco Briaval — Folk Madison | ASQrlagt00Y | about 136 BPM, wandering between 134.4 and 137.9 from one 16-count cycle to the next | 1.189 s | 135.037 s | 19 |
+
+### Duo t'en Bal
+
+A ball recording filmed from the floor, measured on the Opus stream (itag 251) by the method described for Briaval below. Beat This (`final0`) found 303 beats with one irregular interval, at the end and outside the passage; the detections sit 12.6 ms (RMS) from the smoothed line. Cycle by cycle over the eighteen 16-count blocks from the first downbeat, the onset envelope peaks between 13 ms before and 16 ms after the map, 2 ms before it overall, so no shift was applied; `small0` lies between 2 ms before and 21 ms after. Onsets on the mapped counts are twice as strong as halfway between them. Both models put a downbeat on every fourth mapped count (75 of 77).
+
+The cycle origin comes from the dancers in the film. One frame was taken at every mapped count for the first 64 counts. Counting beats from zero at the first downbeat: a man in a blue shirt has his back to the camera at beats 8 to 10 and faces it from beat 11; a woman in red turns at beats 26 to 27; a woman in a floral dress faces the camera at beats 40 and 41 and has her back to it from beat 43. The turn that ends a cycle therefore finishes about twelve beats after the first downbeat and every sixteen beats from there, and the map starts at that point, leaving seventeen full cycles.
+
+Limits: the camera is hand-held and pans, each turn is located only to within about a count, and the crowd does not turn in perfect unison. Later cycles were not checked against the film.
+
+### Les Bottines Artistiques
+
+Madisons at balls usually speed up, and this one does, so it needs a map that follows the acceleration and a check that no count is gained or lost on the way. Measured on the Opus stream (itag 251).
+
+**Pulse.** The two Beat This models switch between the beat and its half or double through this recording, so neither can be used alone. A pulse was followed from 3.24 s at 0.73 s a beat, taking the nearest detection of either model within a fifth of the local period, which gives 449 counts from 0.18 s to 241.24 s.
+
+**Count continuity, from the melody.** The tune is 64 beats long: beat-synchronous chroma repeats best at a lag of 64 (similarity 0.907, against 0.822 at 16 and 0.727 at 32). Each 64-beat block was compared with later blocks at shifts of −4 to +4 beats. For twelve pairs, including those that straddle every tempo step (counts 112 against 176, 128 against 192, 64 against 256, 128 against 384), the best shift is zero, with similarity 0.91 to 0.96 against at most 0.82 one beat either side. No count is gained or lost up to count 448. From there the comparison shows no peak at any shift, so the passage ends at 448.
+
+**The tempo step near 125 s.** Here fewer than half the counts had a detection and the first map interpolated a gradual acceleration. Tracking the onset envelope between trusted counts 168 and 200 with a fixed number of beats scores 0.412 a beat for 32 beats, 0.394 for 31 and 0.365 for 33, agreeing with the melody. It also shows the tempo holding at about 0.645 s a beat until count 190 and then stepping to 0.56 s, so the first map was up to 300 ms early at counts 183 to 193. The whole map was therefore rebuilt this way: 35 segments between counts where both models agree with the pulse to 25 ms, each tracked on the onset envelope with its beat count fixed, then each count moved onto the model detections within 60 ms of it.
+
+**Result.** Of the 449 counts, 393 rest on both models, 27 on one and 29 on onsets alone, 17 of those in the quiet first two cycles, which are left out. The tempo steps fall at counts 128, 192, 256, 320 and 384, each the start of a repetition of the tune. In the 26 mapped cycles the onset envelope peaks between 30 ms before and 2 ms after the map, 10 ms before it overall; no shift was applied.
+
+**Cycle origin.** The film shows only the musicians until count 26, so the dancers' first step is not seen. The origin is taken as the start of the tune's 16-beat phrases and checked against the dancers: ten frames were taken across the last 2.6 counts before counts 48, 64, 80, 96, 112, 128, 144 and 160. Two windows show only the musicians. In each of the other six a dancer turns to a new facing in the second half of the window, which is where a cycle aligned with the phrases ends.
+
+Limits: the turns were judged by eye in a multi-camera edit of two dancers who improvise freely, and no window after 112 s was checked. The map starts 32 beats into the tune, at the first cycle whose beats are regular.
+
+### Coco Briaval
+
+Measured on the Opus stream (itag 251), the one Chrome plays. A single constant grid does not fit: fitted to the onset envelope at 136.204 BPM, it runs up to 80 ms away from the onsets in the middle of the track. The map therefore follows the pulse beat by beat. Beat This (`final0`) found 313 beats with one irregular interval, at the final chord, which lies after the selected passage. Each mapped count is a local straight-line fit through the detections within six beats of it; the detections sit 8.9 ms (RMS) from that smoothed line.
+
+Two independent checks, cycle by cycle. The second model (`small0`) lies between 12 ms before and 5 ms after the smoothed line in every one of the nineteen cycles. The onset envelope peaks 21 to 47 ms before it in every cycle, 35 ms over the whole passage, so the map is moved 35 ms earlier to sit on the onsets; what remains is within about 14 ms either way. Onsets on the mapped counts are 9.8 times stronger than halfway between them, so the map is on the beat and not the offbeat.
+
+The cycle starts on the first downbeat, after two pickup beats. Both models put a downbeat on every fourth mapped count from there (78 of 79). Madison steps are one to a beat, so 136 counts a minute is the dance tempo.
+
+Not measured: whether the tune is built in 16-beat phrases, so the choice of this downbeat over the one four, eight or twelve beats later rests on it being the first; no film of dancers on this recording was found. Other browsers' streams were not measured for either recording.
+
+Rejected, all from balfolk events: Les Bottines Artistiques at FEST-i-BALL (x4LnN1kaN3k), Duo Absynthe at Zeist (2fOHZ2wmUfI) and Nijmegen (I8OgT1XQ5hA), Parasol at La Motte 2014 (WlM4jnuldZ0), a FEST-i-BALL jam (TstZPlPirQE) and Bal Folk Illkirch 2023 (l5zsims0z2E). All speed up and were only screened with one beat model, whose tempo readings jump between metrical levels; none was taken through the melody and onset checks used for the Bal Digital take, so they are unmeasured, not shown to be unusable. The tune in the instruction film, "L'Arc-en-ciel" by Corinne Renaud and Gérard Godon, was not found as a recording on YouTube.

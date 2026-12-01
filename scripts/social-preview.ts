@@ -30,6 +30,7 @@ export const previewMoments: Record<string, number> = {
   'drumul-dracului': 2.5,
   'congo-de-captieux': 5.5,
   'repasseado': 3.05,
+  'madison': 0.8,
 };
 export const siteName = 'Balfolk Molecules';
 export const tagline = 'an interactive visualization of European folk dances';

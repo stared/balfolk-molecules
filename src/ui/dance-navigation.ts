@@ -8,7 +8,7 @@ export function createDanceNavigation(dances: readonly Dance[], href: (id: strin
   const toggle = $<HTMLButtonElement>('#sidebar-toggle');
   const narrow = window.matchMedia('(max-width: 900px), (max-height: 500px)');
   const links = new Map<string, HTMLAnchorElement>();
-  const groups = [['chain', 'Chain & line'], ['circle', 'Circle'], ['set', 'Set'], ['couple', 'Couple']] as const;
+  const groups = [['chain', 'Chain & line'], ['circle', 'Circle'], ['set', 'Set'], ['couple', 'Couple'], ['solo', 'Solo']] as const;
   for (const [category, title] of groups) {
     const section = document.createElement('section');
     const heading = document.createElement('h2');

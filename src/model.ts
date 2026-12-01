@@ -36,7 +36,7 @@ export interface LiveFrame { dancers: Dancer[]; hands: HandReach[]; weight: numb
 export interface Dance {
   id: string;
   title: string;
-  category: 'chain' | 'circle' | 'couple' | 'set';
+  category: 'chain' | 'circle' | 'couple' | 'set' | 'solo';
   aliases?: readonly string[];
   origin?: string;
   materials?: readonly { name: string; url: string }[];
