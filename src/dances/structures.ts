@@ -84,8 +84,8 @@ export const danceStructures: Record<string, Phrase> = {
       action('Left',4,'Left, right, left to the left; swing the free leg across on four.')),
     sequence('Back',action('Steps',3,'Right, left, right backwards.'),action('Lift',1,'Lift the free foot.')),
     sequence('Forward and turn',action('Forward',2,'Left forward, tap right.'),
-      action('Prep',1,'Preparation: step right, winding the body up to the right.'),
-      action('Turn',1,'Switch feet on the spot, turning three quarters to the left to face the wall that was on the right.'))),
+      action('Prep',1,'Step right. For the big turn, wind up to the right.'),
+      action('Turn',1,'Switch feet and turn 90° right, or 270° left with Big turn.'))),
   repasseado: cycle(
     sequence('Ring',action('Claps',4,'Three claps toward the centre; open out on four.'),
       repeat(3,sequence('Greetings',action('Partner',4,'Arms up, snap and hop to your partner on one; turn to the other neighbour.'),

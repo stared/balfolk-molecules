@@ -30,6 +30,12 @@ individual dances and interpretation choices are recorded in the
 Recording choices and animation checks: [shortlist](docs/recording-shortlist.md),
 [movement review](docs/movement-review.md), and [audio analysis](research/music-analysis/README.md).
 
+## Teaching videos
+
+The **Videos** button beside a dance title opens a short selection of demonstrations, lessons and social footage. Choosing a link pauses playback and opens YouTube in a new tab.
+
+To add a clip, copy a row in [videos.ts](src/dances/videos.ts) under the dance ID. Paste a YouTube link copied at the desired time, name the source and give one visible movement to follow. Use separate entries for different moments when useful. An empty or missing list hides the button. The player’s music and the broader research collection are independent.
+
 ## Development
 
 Use Node.js 24.12 or newer and the pnpm version pinned in `package.json`.

@@ -30,13 +30,17 @@ const wings = { x: 26, y: -8 };
 const lowered = { x: 17, y: 4 };
 /** Both hands in front of the chest, a little apart, between claps. */
 const clapping = { x: 7, y: -26 };
-/** A short pulse just after a count: a clap, a finger snap or a hop. */
+/** A short pulse just after a count: a finger snap or a hop. */
 const pulse = (sinceCount: number, length = 0.45) =>
   sinceCount < 0 || sinceCount > length ? 0 : Math.sin(Math.PI * sinceCount / length) ** 2;
 
 export function repasseadoFrame(time: number): LiveFrame {
   const count = Math.max(0, Math.min(64, time * 4));
   const weight = countedSupport(count, [0, 1], 2, 0.22, 1);
+  // Trad Mad Dublin: hands arrive on the beat. Begin the first clap
+  // during the last gathering step so contact spans the loop boundary.
+  const distanceToClap = Math.min(count, Math.abs(count - 1), Math.abs(count - 2), 64 - count);
+  const clap = pulse(0.225 + distanceToClap);
   const dancers: Dancer[] = [];
   for (let identity = 0; identity < 4; identity++) {
     const follower = identity % 2 === 1;
@@ -45,9 +49,8 @@ export function repasseadoFrame(time: number): LiveFrame {
     // Toward the partner is to a leader's right and to a follower's left.
     const partnerSide = follower ? -1 : 1;
     let around = home, radius = ring, facing = 0, spin = 0, hop = 0;
-    // How raised the arms are, how gathered for a clap, and the accent of a
-    // clap (hands meet) or a finger snap (wings flick out).
-    let up = 0, gather = 0, clap = 0, snap = 0;
+    // Raise the arms, gather the hands or flick outward for a snap.
+    let up = 0, gather = 0, snap = 0;
     if (count < 32) {
       const bar = Math.floor(count / 4), beat = count - bar * 4;
       // The ring travels anticlockwise once the claps are done.
@@ -58,7 +61,6 @@ export function repasseadoFrame(time: number): LiveFrame {
         gather = 1 - blend(count - 3);
         up = 1;
         facing = partnerSide * toNeighbour * blend(count - 3);
-        clap = beat < 3 ? pulse(beat % 1) : 0;
       } else {
         // Greet on the first count of each bar, partner and the other
         // neighbour in turn; hold it, then turn to the next one.
@@ -70,7 +72,7 @@ export function repasseadoFrame(time: number): LiveFrame {
     } else {
       // Four crossings: change places with the other neighbour on three
       // steps, then four counts stepping on the spot, arms up, to the partner.
-      const local = count - 32, block = Math.floor(local / 8), within = local - block * 8;
+      const local = count - 32, block = Math.min(3, Math.floor(local / 8)), within = local - block * 8;
       const u = stepTravel(within, 3, 1, 0.3, 0);
       const away = block % 2 === 0;
       // Leaders travel one place clockwise and back; followers the reverse.

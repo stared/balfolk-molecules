@@ -32,12 +32,15 @@ test('bodies never overlap', () => {
 
 test('three claps toward the centre open the dance', () => {
   for (const count of [0, 1, 2]) {
-    for (const d of frame((count + 0.22) / 4).dancers) {
+    for (const d of frame(count / 4).dancers) {
       assert.ok(d.arms!.right.x - d.arms!.left.x < 3 && d.arms!.right.y < -20, 'Own hands meet in front');
     }
     for (const d of frame((count + 0.8) / 4).dancers) assert.ok(d.arms!.right.x - d.arms!.left.x > 10, 'and part between claps');
   }
-  assert.ok(frame(3.22 / 4).dancers.every(d => d.arms!.right.x - d.arms!.left.x > 10), 'No fourth clap');
+  const gap = (count: number) => itemAt(frame(count / 4).dancers, 0).arms!.right.x;
+  assert.ok(gap(63.8) > gap(63.9) && gap(63.9) > gap(64));
+  assert.equal(gap(64), gap(0));
+  assert.ok(frame(3 / 4).dancers.every(d => d.arms!.right.x - d.arms!.left.x > 10), 'No fourth clap');
 });
 
 test('the ring turns twice anticlockwise, greeting partner and neighbour in turn', () => {

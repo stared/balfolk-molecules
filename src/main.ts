@@ -11,8 +11,10 @@ import { danceOpened, initAnalytics } from './analytics.ts';
 import { renderFloor } from './ui/dance-floor.ts';
 import { PointerGaze } from './ui/gaze.ts';
 import { itemAt } from './utils/indexed.ts';
+import { teachingVideos } from './dances/videos.ts';
 import { dances } from './dances/catalog.ts';
 import { defaultPairCount, maxPairCount } from './dances/chapelloise.ts';
+import { madisonBigTurnFrame } from './dances/madison.ts';
 import { BourreeChaos } from './dances/bourree-chaos.ts';
 import { CircleLive } from './engine/circle-live.ts';
 import type { Dance, LiveFrame } from './model.ts';
@@ -139,6 +141,7 @@ const danceIds = dances.map(d => d.id);
 const danceAtLocation = () => danceIdAt(base, location.pathname, location.search, danceIds);
 const navigation = createDanceNavigation(dances, id => dancePath(base, id), id => selectDance(id));
 const structure = createPhraseStructure(time => seekDance(time));
+const bigTurn = $<HTMLInputElement>('#big-turn');
 const chaos = new BourreeChaos();
 const chaosControl = $<HTMLInputElement>('#chaos');
 const pairParameter = new URLSearchParams(location.search).get('pairs');
@@ -157,12 +160,39 @@ let live=activeCircle();
 function sectionAt(time:number) {
   return dance.sections.find(section=>time<section.start+section.duration) ?? itemAt(dance.sections,dance.sections.length-1);
 }
+const videosPanel = $<HTMLDialogElement>('#videos-panel');
+$('#videos-toggle').addEventListener('click', () => videosPanel.showModal());
+$('#videos-close').addEventListener('click', () => videosPanel.close());
+$('#video-links').addEventListener('click', event => {
+  if (!(event.target instanceof Element && event.target.closest('a'))) return;
+  pausePlayback();
+  render();
+  videosPanel.close();
+});
+function setupVideos() {
+  videosPanel.close();
+  const videos = teachingVideos[dance.id] ?? [];
+  $('#videos-toggle').hidden = !videos.length;
+  $('#videos-title').textContent = dance.title;
+  $('#video-links').replaceChildren(...videos.map(({ title, url, cue }) => {
+    const link = document.createElement('a');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    const name = document.createElement('strong');
+    name.textContent = title + ' ↗';
+    link.append(name, cue);
+    return link;
+  }));
+}
 function setup() {
+  setupVideos();
   setupMusic();
   navigation.setActive(dance.id);
   structure.setup(dance);
   $('#dance-title').textContent = dance.title;
   $('#pairs-control').hidden = !variablePairs(dance);
+  $('#big-turn-control').hidden = dance.id !== 'madison';
   $('#chaos-control').hidden = dance.id !== 'bourree';
   document.title = `Balfolk Molecules: ${dance.title}`;
   $('#dance-floor').setAttribute('aria-label', dance.description);
@@ -193,6 +223,7 @@ const identities=new DancerAssignment();
 const trails = new Trails();
 const trailSlider = $<HTMLInputElement>('#trail-length');
 function rawDanceFrame(): LiveFrame {
+  if (dance.id === 'madison' && bigTurn.checked) return madisonBigTurnFrame(progress, cycle);
   const improvised = dance.id === 'bourree' ? chaos.frame(progress, cycle) : undefined;
   return improvised ? {...improvised,weight:improvised.rhythm.weight} : variablePairs(dance) ? live.frame(progress, cycle) : dance.frame(progress, cycle);
 }
@@ -220,13 +251,16 @@ $('#sections').addEventListener('click', event => {
   const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-section]') : null;
   if (button) seekDance(itemAt(dance.sections, Number(button.dataset.section)).start);
 });
+function pausePlayback() {
+  youtube.pause();
+  playing = false;
+  if (withMusic() && !rearrangement) followMusic();
+}
 $('#play').addEventListener('click', () => {
   // Honour the action displayed on the button. Pause stops both channels,
   // including video started with its own controls during a formation change.
   if ($('#play').dataset.action === 'pause') {
-    youtube.pause();
-    playing = false;
-    if (withMusic() && !rearrangement) followMusic();
+    pausePlayback();
   } else if (withMusic() && !rearrangement) {
     if (musicEnded || youtube.time < recording.beats[0]! || youtube.time >= recording.beats.at(-1)!) { restartMusicClock(); musicEnded = false; }
     musicError = '';
@@ -235,6 +269,7 @@ $('#play').addEventListener('click', () => {
   render();
 });
 $('#reset').addEventListener('click', () => { if (withMusic()) { youtube.pause(); youtube.seek(recording.beats[0]!); playing = false; musicEnded = false; } progress = 0; cycle = 0; chaos.reset(); live.restart(); if(withMusic()) followMusic(); if(rearrangement && displayed)rearrangement=new FormationChange(displayed,danceFrame()); render(); });
+bigTurn.addEventListener('change', render);
 chaosControl.addEventListener('input', () => {
   chaos.setProbability(Number(chaosControl.value)/100);
   $('#chaos-value').textContent = `${chaosControl.value}%`;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { madisonFrame as frame, madisonWindUp } from '../src/dances/madison.ts';
+import { madisonFrame as frame, madisonBigTurnFrame, madisonWindUp } from '../src/dances/madison.ts';
 import { itemAt } from '../src/utils/indexed.ts';
 import type { Dancer, Position } from '../src/model.ts';
 
@@ -36,9 +36,24 @@ test('sixteen counts: right, left, back, forward, each from the dancer\'s own fa
   }
 });
 
+test('the default quarter turn and optional big turn reach the same next wall', () => {
+  for (const cycle of [0, 1, 2, 3]) {
+    const start = itemAt(at(0, cycle).dancers, 0).angle;
+    let previous = start;
+    for (let i = 0; i <= 32; i++) {
+      const pose = itemAt(at(14 + i / 16, cycle).dancers, 0);
+      assert.ok(pose.angle >= previous && pose.angle <= start + 90);
+      assert.equal(pose.bodyLean!.x, 0);
+      previous = pose.angle;
+    }
+    assert.equal(previous, start + 90);
+    assert.equal(turned(previous, itemAt(madisonBigTurnFrame(4, cycle).dancers, 0).angle), 0);
+  }
+});
+
 test('a wind-up to the right, then three quarters to the left on the spot; four times bring the floor home', () => {
   // Angles grow clockwise on screen, which is to the dancer's right.
-  const facing = (count: number, cycle: number) => itemAt(at(count, cycle).dancers, 0).angle;
+  const facing = (count: number, cycle: number) => itemAt(madisonBigTurnFrame(count / 4, cycle).dancers, 0).angle;
   for (const cycle of [0, 1, 2, 3]) {
     const start = facing(0, cycle);
     assert.equal(facing(14, cycle), start, 'No turning before the step that prepares it');
@@ -61,7 +76,8 @@ test('the free leg swings across before each change of direction, and the hips l
   assert.ok(hips(3.45) > 25, 'Left leg swings to the right after the steps to the right');
   assert.ok(hips(7.45) < -25, 'Right leg swings to the left after the steps to the left');
   for (const count of [0, 1, 2, 5, 9, 10, 12, 13, 16]) assert.ok(Math.abs(hips(count)) < 1e-9, `quiet at ${count}`);
-  assert.ok(hips(15) > 20 && itemAt(at(15).dancers, 0).bodyLean!.x > 2, 'Wound up and leaning before the turn');
+  const prep = itemAt(madisonBigTurnFrame(15 / 4).dancers, 0);
+  assert.ok(prep.hipAngle! > 20 && prep.bodyLean!.x > 2, 'Wound up and leaning before the turn');
   assert.ok(Math.abs(itemAt(at(16).dancers, 0).bodyLean!.x) < 1e-9);
 });
 

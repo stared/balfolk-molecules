@@ -431,3 +431,16 @@ main { height: 100dvh; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
 @media (max-width: 900px), (max-height: 500px) {
   main { padding-left: 12px; padding-right: 12px; }
 }
+
+.dance-heading { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.dance-heading #dance-title { flex-shrink: 1; min-width: 0; }
+#videos-toggle, #videos-close { display: inline-flex; align-items: center; justify-content: center; gap: 5px; background: transparent; border: 0; color: #1c6468; height: 34px; padding: 0 7px; font-size: 13px; border-radius: 6px; }
+#videos-toggle:hover, #videos-close:hover { background: #e1ece7; }
+#videos-panel { width: min(390px, calc(100vw - 32px)); padding: 16px; border: 1px solid #dfe5df; border-radius: 12px; background: #fafaf8; color: inherit; }
+#videos-panel::backdrop { background: rgb(24 42 39 / 26%); }
+#videos-title { font-size: 17px; margin: 0; }
+#videos-close { width: 34px; flex: none; font-size: 23px; }
+#video-links a { display: block; padding: 12px; margin: 10px 0; border-radius: 7px; background: #edf2ee; text-decoration: none; font-size: 14px; line-height: 1.45; }
+#video-links a:hover { background: #e1ece7; }
+#video-links strong { display: block; color: #1c6468; font-weight: 600; margin-bottom: 4px; }
+#videos-panel p { color: #626b65; font-size: 12px; }
