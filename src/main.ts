@@ -33,7 +33,17 @@ let musicError = '';
 let musicEnded = false;
 let awaitingMusicRestart = false;
 let loadingRecording = false;
-const youtube = createYouTubePlayer($('#youtube-player'), musicChanged, message => { musicError = message; });
+const youtube = createYouTubePlayer($('#youtube-player'), musicChanged, message => {
+  if (!withMusic()) return;
+  musicError = message;
+  // A blocked start needs a tap inside the iframe, which is normally hidden.
+  if (!musicPanel.hidden || (!youtube.ready && $('#play').getAttribute('aria-busy') !== 'true')) return;
+  closeSettings();
+  musicPanel.hidden = false;
+  musicToggle.setAttribute('aria-expanded', 'true');
+  updateMusicStatus();
+  positionMusicPanel();
+});
 let musicEnabled = true;
 let musicDance = '';
 function setMusicLabel(element: HTMLElement, title: string, artist = '') {
@@ -86,16 +96,16 @@ function updateMusicStatus() {
 function updatePlayButton() {
   const button = $<HTMLButtonElement>('#play');
   const music = withMusic() && !rearrangement;
-  const waiting = music && !musicError && (!youtube.ready || youtube.state === 3 || (youtube.playing && youtube.state !== 1));
+  const waiting = music && !musicError && youtube.playing && youtube.state !== 1;
   const pauseAction = withMusic() ? youtube.playing || (!!rearrangement && playing) : playing;
-  const label = waiting ? (youtube.ready ? 'Buffering music' : 'Loading music') : pauseAction ? 'Pause' : 'Play';
+  const label = waiting ? (youtube.ready ? 'Buffering music, press to cancel' : 'Loading music, press to cancel') : pauseAction ? 'Pause' : 'Play';
   const text = waiting ? '' : pauseAction ? 'Pause' : 'Play';
   if (button.textContent !== text) button.textContent = text;
   button.classList.toggle('is-loading', waiting);
   button.setAttribute('aria-label', label);
   button.setAttribute('aria-busy', String(waiting));
   button.title = music && musicError ? musicError : label;
-  button.disabled = music && !youtube.ready;
+  button.disabled = music && !!musicError && !youtube.ready;
   button.dataset.action = pauseAction ? 'pause' : 'play';
 }
 function musicChanged() {
@@ -262,7 +272,7 @@ $('#play').addEventListener('click', () => {
   if ($('#play').dataset.action === 'pause') {
     pausePlayback();
   } else if (withMusic() && !rearrangement) {
-    if (musicEnded || youtube.time < recording.beats[0]! || youtube.time >= recording.beats.at(-1)!) { restartMusicClock(); musicEnded = false; }
+    if (youtube.ready && (musicEnded || youtube.time < recording.beats[0]! || youtube.time >= recording.beats.at(-1)!)) { restartMusicClock(); musicEnded = false; }
     musicError = '';
     youtube.play();
   } else playing = true;

@@ -69,7 +69,15 @@ export function createYouTubePlayer(container: HTMLElement, changed: () => void,
           videoId, width: '100%', height: '203',
           playerVars: {origin: location.origin, playsinline: 1, controls: 1, autoplay: 0, start: Math.max(0, Math.floor(startSeconds))},
           events: {
-            onReady() { if (request !== generation) return; ready = true; loading = false; changed(); },
+            onReady() {
+              if (request !== generation || ready) return;
+              ready = true; loading = false;
+              if (pending === true) {
+                player!.seekTo(startSeconds, true);
+                player!.playVideo();
+              }
+              changed();
+            },
             onStateChange(event) {
               if (request !== generation) return;
               const state = event.data;
@@ -104,10 +112,10 @@ export function createYouTubePlayer(container: HTMLElement, changed: () => void,
             },
           },
         });
-      } catch (error) { if (request !== generation) return; loading = false; failed(error instanceof Error ? error.message : 'YouTube is unavailable.'); changed(); }
+      } catch (error) { if (request !== generation) return; loading = false; pending = undefined; failed(error instanceof Error ? error.message : 'YouTube is unavailable.'); changed(); }
     },
     get ready() { return ready; },
-    get playing() { return ready && (pending ?? active); },
+    get playing() { return pending ?? active; },
     get state() { return ready ? player!.getPlayerState() : -1; },
     get time() {
       if (heldTime !== undefined) return heldTime;
@@ -117,7 +125,11 @@ export function createYouTubePlayer(container: HTMLElement, changed: () => void,
     },
     get rate() { const rate = ready ? player!.getPlaybackRate() : 1; return Number.isFinite(rate) && rate > 0 ? rate : 1; },
     play() {
-      if (!ready) return;
+      // A tap during iframe setup belongs only to this load generation.
+      if (!ready) {
+        if (loading) pending = true;
+        return;
+      }
       pausedByApp = false;
       heldTime = undefined;
       pending = pending === false || player!.getPlayerState() !== 1 ? true : undefined;
@@ -125,7 +137,7 @@ export function createYouTubePlayer(container: HTMLElement, changed: () => void,
       player!.playVideo();
     },
     pause() {
-      if (!ready) return;
+      if (!ready) { pending = undefined; return; }
       pausedByApp = true;
       heldTime = lastTime;
       // Pausing an already stopped player may emit no acknowledgement. Do not
