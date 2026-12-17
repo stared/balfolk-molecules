@@ -331,7 +331,7 @@ main { padding: 0 28px 24px; }
 
 /* Keep music and transport together; anchor tempo and settings at the far edge. */
 .player-bottom.controls, .player-bottom.controls:has(#music-panel:not([hidden])) {
-  grid-template-columns: minmax(0, 240px) 126px minmax(60px, 1fr) 36px;
+  grid-template-columns: minmax(0, 25rem) 126px minmax(60px, 1fr) 36px;
   justify-content: start; gap: 8px;
 }
 .music-picker { min-width: 0; }
@@ -340,9 +340,6 @@ main { padding: 0 28px 24px; }
 .transport { gap: 8px; }
 .controls #play, .controls #reset, .controls #settings-toggle { border-radius: 4px; }
 .tempo-readout { width: 60px; height: 38px; align-items: center; justify-self: end; border: 0; }
-@media (max-width: 680px) {
-  .player-bottom.controls, .player-bottom.controls:has(#music-panel:not([hidden])) { grid-template-columns: minmax(0, 1fr) 126px 60px 36px; }
-}
 @media (max-width: 360px) {
   .player-bottom.controls, .player-bottom.controls:has(#music-panel:not([hidden])) { grid-template-columns: minmax(0, 1fr) 102px 50px 28px; gap: 8px; }
   .transport { gap: 6px; }
@@ -361,7 +358,7 @@ main { padding: 0 28px 24px; }
 #music-toggle::after { content: ''; position: absolute; right: 8px; top: 16px; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid #626b65; }
 #music-toggle.has-recording::after { display: block; background: transparent; border-radius: 0; }
 #music-toggle[aria-expanded="true"]::after { transform: rotate(180deg); }
-#music-panel { width: 100%; max-width: none; top: calc(100% + 4px); bottom: auto; left: 0; padding: 0; overflow: auto; }
+#music-panel { width: 100%; min-width: min(20rem, 100vw - 32px); max-width: none; top: calc(100% + 4px); bottom: auto; left: 0; padding: 0; overflow: auto; }
 #music-panel.opens-up { top: auto; bottom: calc(100% + 4px); }
 #music-recordings { gap: 0; }
 .controls #music-recordings button { border-radius: 0; background: transparent; color: inherit; }
@@ -379,7 +376,8 @@ main { padding: 0 28px 24px; }
 #music-panel #music-status { position: absolute; bottom: 0; top: auto; left: 0; right: 0; height: 32px; overflow: auto; margin: 0; padding: 6px 8px; background: #fafaf8; z-index: 1; }
 
 .controls #music-toggle { gap: 4px; }
-.controls #music-recordings button { gap: 4px; }
+.controls #music-recordings button { gap: 4px; height: auto; padding-block: 6px; }
+#music-recordings .music-label { white-space: normal; overflow-wrap: anywhere; }
 #music-recordings button::before { width: 6px; font-size: 8px; }
 
 /* Reserve the same video and status area for every recording choice. */
