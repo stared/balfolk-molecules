@@ -11,7 +11,7 @@ import { danceOpened, initAnalytics } from './analytics.ts';
 import { renderFloor } from './ui/dance-floor.ts';
 import { PointerGaze } from './ui/gaze.ts';
 import { itemAt } from './utils/indexed.ts';
-import { teachingVideos } from './dances/videos.ts';
+import { practiceCues, stepGuides, teachingVideos } from './dances/videos.ts';
 import { dances } from './dances/catalog.ts';
 import { defaultPairCount, maxPairCount } from './dances/chapelloise.ts';
 import { madisonBigTurnFrame } from './dances/madison.ts';
@@ -170,30 +170,60 @@ let live=activeCircle();
 function sectionAt(time:number) {
   return dance.sections.find(section=>time<section.start+section.duration) ?? itemAt(dance.sections,dance.sections.length-1);
 }
-const videosPanel = $<HTMLDialogElement>('#videos-panel');
-$('#videos-toggle').addEventListener('click', () => videosPanel.showModal());
-$('#videos-close').addEventListener('click', () => videosPanel.close());
-$('#video-links').addEventListener('click', event => {
+const videosPanel = $('#videos-panel');
+const videosToggle = $('#videos-toggle');
+function positionVideos() {
+  if (!videosPanel.matches(':popover-open')) return;
+  const header = $('.player-header').getBoundingClientRect();
+  videosPanel.style.top = header.bottom + 'px';
+  videosPanel.style.left = header.left + 'px';
+  videosPanel.style.maxWidth = header.width + 'px';
+  videosPanel.style.maxHeight = Math.max(0, window.innerHeight - header.bottom - 16) + 'px';
+}
+videosPanel.addEventListener('toggle', positionVideos);
+new ResizeObserver(positionVideos).observe($('.player-header'));
+window.addEventListener('resize', positionVideos);
+videosPanel.addEventListener('click', event => {
   if (!(event.target instanceof Element && event.target.closest('a'))) return;
   pausePlayback();
   render();
-  videosPanel.close();
+  videosPanel.hidePopover();
 });
 function setupVideos() {
-  videosPanel.close();
+  if (videosPanel.matches(':popover-open')) videosPanel.hidePopover();
   const videos = teachingVideos[dance.id] ?? [];
-  $('#videos-toggle').hidden = !videos.length;
-  $('#videos-title').textContent = dance.title;
-  $('#video-links').replaceChildren(...videos.map(({ title, url, cue }) => {
-    const link = document.createElement('a');
-    link.href = url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    const name = document.createElement('strong');
-    name.textContent = title + ' ↗';
-    link.append(name, cue);
-    return link;
-  }));
+  const cue = practiceCues[dance.id];
+  const guide = stepGuides[dance.id];
+  videosToggle.hidden = !videos.length && !guide && !cue;
+  const instruction = $('#practice-cue');
+  instruction.hidden = !cue;
+  instruction.textContent = cue ?? '';
+  const rows = videos.map(({ title, url, channel }) => learningLink(title, url, channel, 'youtube'));
+  if (guide) rows.push(learningLink(guide.title, guide.url, guide.author, 'document'));
+  $('#learning-links').replaceChildren(...rows);
+}
+function learningLink(title: string, url: string, credit: string, type: 'youtube' | 'document') {
+  const row = document.createElement('li');
+  const link = document.createElement('a');
+  link.href = url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  const format = type === 'youtube' ? 'YouTube' : url.endsWith('.pdf') ? 'PDF' : 'Web page';
+  link.setAttribute('aria-label', title + ', ' + format);
+  const icon = $<HTMLTemplateElement>('#' + type + '-icon');
+  const lastWord = title.lastIndexOf(' ') + 1;
+  const prefix = document.createElement('span');
+  prefix.textContent = title.slice(0, lastWord);
+  const ending = document.createElement('span');
+  ending.className = 'link-ending';
+  const word = document.createElement('span');
+  word.textContent = title.slice(lastWord);
+  ending.append(word, icon.content.cloneNode(true));
+  link.append(prefix, ending);
+  const source = document.createElement('span');
+  source.textContent = credit;
+  row.append(link, ' ', source);
+  return row;
 }
 function setup() {
   setupVideos();

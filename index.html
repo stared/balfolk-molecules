@@ -38,16 +38,23 @@
       <header class="player-header">
         <div class="dance-heading">
           <h1 id="dance-title"></h1>
-          <button type="button" id="videos-toggle" aria-haspopup="dialog" aria-controls="videos-panel" hidden>
-            <svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4Z" fill="currentColor" stroke="none"/></svg>
-            Videos
-          </button>
+          <button type="button" id="videos-toggle" popovertarget="videos-panel" hidden>Learn this dance</button>
         </div>
-        <dialog id="videos-panel" aria-labelledby="videos-title">
-          <header><h2 id="videos-title"></h2><button type="button" id="videos-close" aria-label="Close videos">×</button></header>
-          <div id="video-links"></div>
-          <p>Opens YouTube in a new tab.</p>
-        </dialog>
+        <section id="videos-panel" popover aria-label="Learn this dance">
+          <p id="practice-cue" hidden></p>
+          <ul id="learning-links"></ul>
+          <template id="youtube-icon">
+            <svg viewBox="0 0 20 16" aria-hidden="true" fill="currentColor">
+              <path fill-rule="evenodd" d="M10 1C1 1 1 1 1 8s0 7 9 7 9 0 9-7 0-7-9-7ZM8 5v6l5-3Z"/>
+            </svg>
+          </template>
+          <template id="document-icon">
+            <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round">
+              <path d="M3 1h6l4 4v10H3z M9 1v4h4 M5 8h6 M5 11h6"/>
+            </svg>
+          </template>
+          <p>Disclaimer: Every dance has its variations. Consult your dance instructor or local community.</p>
+        </section>
         <div class="formation-controls"><p id="roles" hidden><span class="role-key leader"></span> Leader <span class="role-key follower"></span> Follower</p><div id="pairs-control" hidden><button id="remove-pair" type="button" aria-label="Remove pair">−</button><span><output id="pair-count">5</output> pairs</span><button id="add-pair" type="button" aria-label="Add pair">+</button></div></div></header>
       <div class="floor-area">
       <svg id="dance-floor" viewBox="-210 -200 420 400" role="img" aria-label="Six dancers approach in lines and change chains during each approach. Then edge dancers pass each other around a square while the two middle dancers advance, turn right and retreat.">
