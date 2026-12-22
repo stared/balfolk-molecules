@@ -208,7 +208,7 @@ function learningLink(title: string, url: string, credit: string, type: 'youtube
   link.href = url;
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
-  const format = type === 'youtube' ? 'YouTube' : url.endsWith('.pdf') ? 'PDF' : 'Web page';
+  const format = type === 'youtube' ? 'YouTube' : new URL(url).pathname.endsWith('.pdf') ? 'PDF' : 'Web page';
   link.setAttribute('aria-label', title + ', ' + format);
   const icon = $<HTMLTemplateElement>('#' + type + '-icon');
   const lastWord = title.lastIndexOf(' ') + 1;

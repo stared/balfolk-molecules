@@ -30,11 +30,13 @@ individual dances and interpretation choices are recorded in the
 Recording choices and animation checks: [shortlist](docs/recording-shortlist.md),
 [movement review](docs/movement-review.md), and [audio analysis](research/music-analysis/README.md).
 
-## Teaching videos
+## Learning materials
 
-**Learn this dance** opens a selection of demonstrations, lessons and social dancing. Choosing a link pauses playback and opens YouTube in a new tab.
+**Learn this dance** opens a selection of lessons, demonstrations, social dancing and written guides. Choosing a link pauses playback and opens the resource in a new tab.
 
-Add one entry per video in [videos.ts](src/dances/videos.ts). Give it a short title and credit the uploading channel. Link to the beginning unless the dance appears partway through a longer programme. Use `practiceCues` for a short instruction specific to the version shown and `stepGuides` for direct links to written instructions. Keep detailed observations and timestamps in [the research notes](research/motion/). Choose videos for clear movement, independently of the music used for playback.
+Before adding a link to [videos.ts](src/dances/videos.ts), try learning a specific movement from it. Check the figure against the animation and label variations. A second video should teach something distinct, such as how couples adjust their spacing on a crowded floor. Choose footage independently of the music used for playback.
+
+Give each video a short title and credit the uploading channel. Link to the beginning unless the dance appears partway through a longer programme. Use `practiceCues` for a short instruction specific to the version shown and `stepGuides` for direct links to written instructions. Keep timestamps and selection decisions in the [teaching review](research/motion/teaching-review.md).
 
 ## Development
 
