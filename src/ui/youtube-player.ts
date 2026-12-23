@@ -73,8 +73,14 @@ export function createYouTubePlayer(container: HTMLElement, changed: () => void,
               if (request !== generation || ready) return;
               ready = true; loading = false;
               if (pending === true) {
-                player!.seekTo(startSeconds, true);
+                player!.seekTo(heldTime ?? startSeconds, true);
                 player!.playVideo();
+              } else if (heldTime !== undefined) {
+                // A figure was selected before the iframe finished loading.
+                // Seeking an unstarted video can also start playback.
+                pausedByApp = true;
+                player!.seekTo(heldTime, true);
+                player!.pauseVideo();
               }
               changed();
             },
@@ -147,7 +153,12 @@ export function createYouTubePlayer(container: HTMLElement, changed: () => void,
       player!.pauseVideo();
     },
     seek(seconds: number) {
-      if (!ready) return;
+      if (!ready) {
+        // Keep the latest selection visible even if the iframe is unavailable.
+        // Loading another recording clears heldTime and invalidates onReady.
+        heldTime = lastTime = seconds;
+        return;
+      }
       if (heldTime !== undefined) heldTime = lastTime = seconds;
       player!.seekTo(seconds, true);
     },

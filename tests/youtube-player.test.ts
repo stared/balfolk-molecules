@@ -6,7 +6,7 @@ interface PlayerOptions {
   events: { onReady(): void; onStateChange(event: { data: number }): void };
 }
 
-async function playerFixture() {
+async function playerFixture(ready = true) {
   let embedded!: FakePlayer;
   let visible = false;
   class FakePlayer {
@@ -35,9 +35,35 @@ async function playerFixture() {
   } as unknown as HTMLElement;
   const player = createYouTubePlayer(container, () => {}, message => assert.fail(message));
   await player.load('recording');
-  embedded.options.events.onReady();
+  if (ready) embedded.options.events.onReady();
   return { player, embedded, showVideo() { visible = true; } };
 }
+
+test('a figure selected during loading stays paused at the latest seek', async () => {
+  const { player, embedded } = await playerFixture(false);
+  player.play();
+  player.pause();
+  player.seek(11.76);
+  player.seek(34.2087);
+  assert.equal(player.time,34.2087);
+  embedded.options.events.onReady();
+  assert.equal(embedded.time,34.2087);
+  embedded.emit(3);
+  embedded.emit(2);
+  assert.equal(player.playing,false);
+  assert.equal(player.time,34.2087);
+});
+
+test('play during loading resumes at the selected figure', async () => {
+  const { player, embedded } = await playerFixture(false);
+  player.seek(32.1588);
+  player.play();
+  embedded.options.events.onReady();
+  assert.equal(embedded.time,32.1588);
+  embedded.emit(1);
+  embedded.time += 0.3;
+  assert.equal(player.time,embedded.time);
+});
 
 test('late playback events cannot resume a paused recording in the closed selector', async () => {
   const { player, embedded } = await playerFixture();
