@@ -15,6 +15,7 @@ import { practiceCues, stepGuides, teachingVideos } from './dances/videos.ts';
 import { dances } from './dances/catalog.ts';
 import { defaultPairCount, maxPairCount } from './dances/chapelloise.ts';
 import { madisonBigTurnFrame } from './dances/madison.ts';
+import { congoVariantFrame } from './dances/congo.ts';
 import { BourreeChaos } from './dances/bourree-chaos.ts';
 import { CircleLive } from './engine/circle-live.ts';
 import type { Dance, LiveFrame } from './model.ts';
@@ -151,6 +152,8 @@ const danceIds = dances.map(d => d.id);
 const danceAtLocation = () => danceIdAt(base, location.pathname, location.search, danceIds);
 const navigation = createDanceNavigation(dances, id => dancePath(base, id), id => selectDance(id));
 const structure = createPhraseStructure(time => seekDance(time));
+const stepBack = $<HTMLInputElement>('#congo-step-back');
+const loopInside = $<HTMLInputElement>('#congo-loop-inside');
 const bigTurn = $<HTMLInputElement>('#big-turn');
 const chaos = new BourreeChaos();
 const chaosControl = $<HTMLInputElement>('#chaos');
@@ -232,6 +235,7 @@ function setup() {
   structure.setup(dance);
   $('#dance-title').textContent = dance.title;
   $('#pairs-control').hidden = !variablePairs(dance);
+  $('#congo-options').hidden = dance.id !== 'congo-de-captieux';
   $('#big-turn-control').hidden = dance.id !== 'madison';
   $('#chaos-control').hidden = dance.id !== 'bourree';
   document.title = `Balfolk Molecules: ${dance.title}`;
@@ -263,6 +267,7 @@ const identities=new DancerAssignment();
 const trails = new Trails();
 const trailSlider = $<HTMLInputElement>('#trail-length');
 function rawDanceFrame(): LiveFrame {
+  if (dance.id === 'congo-de-captieux') return congoVariantFrame(progress,stepBack.checked,loopInside.checked);
   if (dance.id === 'madison' && bigTurn.checked) return madisonBigTurnFrame(progress, cycle);
   const improvised = dance.id === 'bourree' ? chaos.frame(progress, cycle) : undefined;
   return improvised ? {...improvised,weight:improvised.rhythm.weight} : variablePairs(dance) ? live.frame(progress, cycle) : dance.frame(progress, cycle);
@@ -310,6 +315,10 @@ $('#play').addEventListener('click', () => {
 });
 $('#reset').addEventListener('click', () => { if (withMusic()) { youtube.pause(); youtube.seek(recording.beats[0]!); playing = false; musicEnded = false; } progress = 0; cycle = 0; chaos.reset(); live.restart(); if(withMusic()) followMusic(); if(rearrangement && displayed)rearrangement=new FormationChange(displayed,danceFrame()); render(); });
 bigTurn.addEventListener('change', render);
+for (const option of [stepBack,loopInside]) option.addEventListener('change', () => {
+  trails.clear();
+  render();
+});
 chaosControl.addEventListener('input', () => {
   chaos.setProbability(Number(chaosControl.value)/100);
   $('#chaos-value').textContent = `${chaosControl.value}%`;

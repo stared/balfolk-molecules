@@ -23,6 +23,8 @@ export interface Dancer extends Position {
 }
 export interface DanceSection { name: string; start: number; duration: number; detail: string }
 export interface HandReach { dancers: [number, number]; reach: number; arch?: number; shoulderHold?: number;
+  /** How far the second arm reaches into a face-to-face two-hand hold, from 0 to 1. */
+  secondHand?: number;
   /** A swing hold, right sides together: each right hand on the partner's
    * right shoulder, each left hand on the partner's waist. */
   swing?: boolean;

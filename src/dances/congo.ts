@@ -11,32 +11,42 @@ const approach: Mark[] = [[1,-36,62],[3.5,-36,32],[5,-36,43],[7.3,-36,68],[9,-36
 const lead: Mark[] = [
   ...approach,
   // Take the inside of the arch, then meet the opposite follower.
-  [12,-37,37],[13,-20,26],[14.2,5,18],[16,35,34],[17,37,29],[19,41,16],
-  [20.5,46,29],[22.5,44,61],[23.6,37,72],
+  [12,-37,37],[13,-20,26],[13.95,3,18],[16,34,58],[17,37,49],[19.25,41,22],
+  [20,44,24],[22.7,40,61],[24,27,65],
   // Return behind the partner and wind into the short side.
-  [25,6,78],[26.8,-33,69],[28,-40,62],[30,-34,70],[31.5,-39,63],
+  [25.3,1,66],[27.1,-32,45],[28.2,-40,42],[30,-36,62],[31.5,-39,63],
   [33,-49,39],[35,-57,1],[36.5,-43,-8],
   // Right shoulder pass, chase, then circle over the supporting foot.
-  [38.4,-3,-18],[40,32,-10],[41,41,-18],[43.5,40,-61],
-  [44.5,34,-66],[45.7,30,-58],[47,40,-53],[48,47,-46],
-  [50,57,-12],[51.6,51,13],[53,25,11],[55,-26,59],[56,-36,61],
-  // Make room behind, meet right sides, step back to receive the partner.
-  [57,-29,43],[58.7,-15,14],[59.4,-14,13],[61,-36,62],
-  [62,-39,65],[63.5,-34,58],[65,-36,62],
+  [38.4,-3,-18],[40,32,-10],[41,41,-18],[43.4,40,-60],
+  [44.35,30,-66],[45.5,29,-54],[47,40,-53],[48,47,-46],
+  [50,57,-12],[51.5,46,9],[53,19,12],[55,-21,53],[56,-34,61],
+  [57,-30,49],[58.65,-16,16],[59.5,-13,13],
 ];
 const follow: Mark[] = [
   ...approach.map(([c,x,y]): Mark => [c,-x,y]),
-  [12,37,37],[13,21,49],[14.2,-4,57],[16,-35,38],[17,-36,29],[19,-31,17],
-  [20.5,-29,32],[22.5,-41,50],[23.6,-34,47],
-  [25,-5,40],[26.8,31,34],[28,39,35],[30,44,48],[31.5,40,58],
+  [12,37,37],[13,21,49],[13.95,-3,58],[16,-34,58],[17,-35,49],[19.25,-31,22],
+  [20,-28,24],[22.7,-38,48],[24,-28,43],
+  [25.3,-1,31],[27.1,30,18],[28.2,40,19],[30,43,44],[31.5,40,58],
   // Travel diagonally before the downbeat. Leave the middle to the leaders.
   [33,31,36],[35.3,17,-16],[37,-14,-47],[39,-36,-66],
-  [40.5,-42,-58],[43.5,-40,-27],[45,-33,-29],[46.5,-40,-39],
+  [40.5,-42,-58],[43.4,-40,-22],[44.2,-34,-23],[45.5,-31,-42],[46.5,-40,-43],
   [48,-35,-29],[49,-23,-10],[50.5,-13,18],[52.5,16,43],[54.5,41,61],
-  // Sweep behind the original partner, arrive face to face, spring back home.
-  [56,43,73],[57,27,84],[58.5,-19,94],[59.42,-50,75],
-  [60.2,-65,39],[61,-36,24],[62,-25,30],[63.5,10,46],[65,36,62],
+  [56,40,70],[57,20,82],
 ];
+
+// In the Frisse Folk finish the leaders turn out to meet their partners.
+// In the written finish the followers complete a loop and meet them inside.
+const outside = [
+  route([...lead,[61,-22,28],[62,-25,44],[63,-21,48],[63.75,-18,56],[64.1,-21,60],[65,-36,62]]),
+  route([...follow,[58.7,-8,87],[60,-23,98],[61,-22,94],[62,-21,83],
+    [63,1,76],[63.75,15,61],[64.1,18,62],[65,36,62]]),
+] as const;
+const inside = [
+  route([...lead,[60.1,-19,25],[61,-36,60],[61.65,-39,66],[62.5,-36,61],
+    [63.6,-25,55],[64.25,-27,60],[65,-36,62]]),
+  route([...follow,[58.4,-21,91],[59.3,-52,73],[60,-63,43],[60.5,-56,23],
+    [61,-36,14],[61.65,-29,19],[62.5,-17,27],[63.6,10,49],[64.25,24,61],[65,36,62]]),
+] as const;
 
 // Tangents use the approach and departure on either side of a mark. A dancer
 // can round a corner without stopping on both axes at once.
@@ -45,53 +55,75 @@ function route(marks: Mark[]) {
     const [start,u,v] = marks[i]!;
     const [before,bx,by] = marks[i-1] ?? marks[i]!;
     const [after,ax,ay] = marks[i+2] ?? marks[i+1]!;
+    // Both routes carry forward velocity across the downbeat of the next cycle.
     const incoming = i === 0 ? 0 : (end-start)/(end-before);
     const outgoing = i+2 === marks.length ? 0 : (end-start)/(after-start);
+    const startY = i === 0 ? -8*(end-start) : incoming*(y-by);
+    const endY = i+2 === marks.length ? -8*(end-start) : outgoing*(ay-v);
     return {end, at(count: number) {
       const t = (count-start)/(end-start);
-      const a = t*(1-t)**2*incoming, b = t*t*(t-1)*outgoing;
+      const a = t*(1-t)**2, b = t*t*(t-1);
       return {
-        x: u+(x-u)*blend(t)+a*(x-bx)+b*(ax-u),
-        y: v+(y-v)*blend(t)+a*(y-by)+b*(ay-v),
+        x: u+(x-u)*blend(t)+a*incoming*(x-bx)+b*outgoing*(ax-u),
+        y: v+(y-v)*blend(t)+a*startY+b*endY,
       };
     }};
   });
   return (count: number) => segments.find(s => count <= s.end)!.at(count);
 }
 
-const leaderRoute = route(lead);
-const followerRoute = route(follow);
-const leaderTurns: Turn[] = [
-  [10.5,12,90],[14.1,16,-90],[18.3,20.7,-180],[20.7,23.5,-270],
-  [28.4,31.3,-270],[34.5,36,90],
-  [40.7,43.6,-180],[44,47.5,-450],
-  [51,52.4,45],[53,55,-90],[56.6,58.7,-180],[59.5,61,45],
-  [61.6,63,52],[63,65,-52],
-];
-const followerTurns: Turn[] = [
-  [10.5,12,-90],[12.2,15.5,-270],[18.3,20.7,-180],[22,23.6,-90],
-  [24.6,27.2,-180],[28.8,31.9,-315],[38.5,40,-45],
-  [40.9,43.8,-180],[45,47.9,-315],
-  [52.4,55.8,-225],[58.4,60.7,-90],[61.5,64.7,180],
-];
+// A single travelling turn links the palm touch to the exchange. Stepping
+// back instead removes one revolution from each role before the same pass.
+const followerChase: Turn = [40.9,43.8,-180];
+function score(stepBack: boolean, loopInside: boolean) {
+  const leader: Turn[] = [
+    [10.5,12,90],[14.1,16,-90],stepBack ? [21.5,24.3,-90] : [18.75,24.6,-450],
+    [28.4,31.3,-270],[34.5,36,90],[40.6,43.45,-180],[43.65,47.25,-450],
+    [51,52.4,45],[53,55,-90],[56.9,59.15,-180],
+  ];
+  const follower: Turn[] = [
+    [10.5,12,-90],[12.2,15.5,-270],stepBack ? [21.5,23.8,90] : [18.75,23.8,-270],
+    [24.5,27,-180],[28.8,31.9,-315],[38.5,40,-45],followerChase,[45,47.9,-315],
+    [52.4,55.8,-225],
+  ];
+  if (loopInside) {
+    leader.push([59.55,61,45],[61.2,63.85,87],[63.85,65,-87]);
+    follower.push([58.15,60.9,-90],[61.15,63.85,87],[63.85,65,93]);
+  } else {
+    leader.push([59.45,61.2,-135],[61.75,63.95,-90],[63.95,65,-90]);
+    follower.push([58.5,60.9,90],[61.75,63.95,-90],[63.95,65,90]);
+  }
+  return {paths:loopInside ? inside : outside, leader, follower};
+}
+const scores = {
+  outside:[score(false,false),score(true,false)],
+  inside:[score(false,true),score(true,true)],
+} as const;
 
 // Integrate a turn with a short acceleration and braking phase. The middle
 // carries a steady angular velocity even when the turn exceeds a revolution.
+function fraction(count: number, [start,end]: Turn) {
+  const t = Math.max(0,Math.min(1,(count-start)/(end-start))), ramp = 0.21;
+  const distance = t < ramp ? t*t/(2*ramp)
+    : t > 1-ramp ? 1-ramp-(1-t)**2/(2*ramp) : t-ramp/2;
+  return distance/(1-ramp);
+}
 function heading(turns: Turn[], count: number) {
   let angle = 0;
-  for (const [start,end,degrees] of turns) {
-    if (count <= start) break;
-    if (count >= end) { angle += degrees; continue; }
-    const t = (count-start)/(end-start), ramp = 0.21;
-    const distance = t < ramp ? t*t/(2*ramp)
-      : t > 1-ramp ? 1-ramp-(1-t)**2/(2*ramp) : t-ramp/2;
-    return angle + degrees*distance/(1-ramp);
+  for (const turn of turns) {
+    if (count <= turn[0]) break;
+    angle += turn[2]*fraction(count,turn);
   }
   return angle;
 }
 
 export const congoContacts = [0,2,2.5,3] as const;
 export function congoFrame(time: number): LiveFrame {
+  return congoVariantFrame(time,false,false);
+}
+
+export function congoVariantFrame(time: number, stepBack: boolean, loopInside: boolean): LiveFrame {
+  const variant = scores[loopInside ? 'inside' : 'outside'][stepBack ? 1 : 0];
   const c = 1+Math.max(0,Math.min(time,16))*4;
   const beat = (c-1)%4;
   const weight = countedSupport(beat,congoContacts,4,0.22,-1);
@@ -99,22 +131,22 @@ export function congoFrame(time: number): LiveFrame {
     blend((c-a)/(b-a))*(1-blend((c-d)/(e-d)));
   // A spring on every beat, including the second half of the long left support.
   const spring = (1+Math.cos(2*Math.PI*beat))/2;
-  const play = event(57.7,58.9,59.15,60.2);
-  const catchPartner = event(61,62,62.3,63.4);
+  const play = event(58,59.1,59.5,60.5);
+  const catchPartner = event(62,63,63.18,63.8);
   const dancers: Dancer[] = [true,false,true,false].map((leader,slot) => {
     const sign = slot<2 ? 1 : -1;
-    const p = (leader ? leaderRoute : followerRoute)(c);
-    const turns = leader ? leaderTurns : followerTurns;
+    const p = variant.paths[leader ? 0 : 1](c);
+    const turns = leader ? variant.leader : variant.follower;
     const angle = heading(turns,c);
     // Look across before the chase, release the look during the pivot and
     // pick it up on the other shoulder. Never chase a bearing behind the head.
     // The follower spots the leader through the turn. Tie that shift to
     // actual winding so the eyes cannot reverse as the body decelerates.
     const chase = leader
-      ? 44*event(38.7,39.8,39.9,40.7)-38*event(42.4,43.5,44.1,45.1)
-      : event(38.7,40,43.9,44.9)*(-44+82*Math.max(0,Math.min(1,(-1170-angle)/180)));
-    const gazeAngle = 48*event(26.4,27.4,28,29) + chase
-      + (leader ? 54*play - 24*event(54.5,55.6,56,57) : 0);
+      ? 60*event(38.6,39.75,40,40.85)-54*event(42.3,43.6,44.1,45.2)
+      : event(38.7,40,43.9,44.9)*(-60+114*fraction(c,followerChase));
+    const gazeAngle = 68*event(26.1,27.15,27.8,28.95) + chase
+      + (leader ? 58*event(57.85,59,59.25,60.8) - 48*event(54.25,55.8,56.9,58.25) : 0);
     const lean = leader ? play : 0;
     return {
       id:'ABCD'[slot]!, slot, role:leader?'leader':'follower',
@@ -125,10 +157,11 @@ export function congoFrame(time: number): LiveFrame {
     };
   });
   const hands: HandReach[] = [];
-  const partners = 1-blend((c-14.9)/1.3)+blend((c-60.5)/0.8);
-  const touch = event(17.5,18.5,19,19.8);
+  const partners = 1-blend((c-14.9)/1.3)+blend((c-61)/0.95);
+  const secondHand = event(61.55,62.35,63.85,64.45);
+  const touch = event(17.6,18.6,19.65,20.25);
   for (const i of [0,2]) {
-    if (partners>0) hands.push({dancers:[i,i+1],reach:partners,arch:26*event(11.7,13,14.4,15.7)});
+    if (partners>0) hands.push({dancers:[i,i+1],reach:partners,arch:26*event(11.7,13,14.4,15.7),secondHand});
     if (touch>0) hands.push({dancers:[i,3-i],reach:touch});
   }
   return {dancers,hands,weight,section:Math.min(3,Math.floor((c-1)/16))};
@@ -140,7 +173,7 @@ const figures = [
   ['Advance','Approach again and turn to face your partner.'],
   ['Pastourelle','Change sides. The follower turns under the joined hands as the leader passes inside.'],
   ['Palms','Meet the opposite dancer with a light palm touch.'],
-  ['Open','Turn away to the left and come round to face your partner.'],
+  ['Separate','Move apart and face your own partner for the exchange.'],
   ['Tiroir','Change sides again. The leader passes behind the follower.'],
   ['Turn','Turn left. Followers look across the diagonal.'],
   ['Diagonal','Followers pass left shoulders as leaders travel up the short sides.'],
@@ -148,8 +181,8 @@ const figures = [
   ['Chase','Travel beside your counterpartner and turn left to look back at them.'],
   ['Turn','Leaders turn left once and a quarter. Followers turn later and lead off diagonally.'],
   ['Diagonal','Followers cross first while leaders round the outside.'],
-  ['Home','Leaders cross back. Followers turn to pass behind their partners.'],
-  ['Play','Leaders lean towards each other, right sides together. Followers sweep behind.'],
+  ['Home','Leaders cross back. Followers turn along the outside.'],
+  ['Play','Leaders lean towards each other, right sides together. Followers travel around the outside.'],
   ['Reunite','Face your partner, take hands and spring back into place.'],
 ] as const;
 const sections = ['Partners','Counterpartners','Outward','Return'].map((name,i) => ({

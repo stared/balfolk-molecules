@@ -2,27 +2,26 @@
 
 Implemented as a fixed set of two couples, with a 64-beat cycle comprising sixteen four-beat rondeau steps. A/B and C/D remain partners. A/C take the leader route; B/D take the follower route.
 
-## References and visual inspection
+## What to watch
 
-- [Olivier Pécheux's notation, February 2016](https://www.dansetrad.fr/fiches/fiches_pdf/Congo_de_Captieux.pdf): rhythm on page 1, formation and sequence on page 4, role-specific detail on pages 5–10. The diagrams were rendered and inspected alongside the text.
-- [Frisse Folk demonstration at Kattendijk](https://www.youtube.com/watch?v=M0vr8fQoyCQ): frames sampled throughout the 40-second demonstration, with closer inspection of its ending. Useful for the interaction, underarm passage and assisted reunion. Its description credits Didier Oliver & Emmanuel Pariselle Duo for the music.
-- [Gennetines 2004 workshop demonstration, uploaded by Michael Shade](https://www.youtube.com/watch?v=ZHovppdfZBk): inspected successive frames through a complete cycle and the following repeat.
-- [Pierre Corbefin and Philippe Marsac workshop, Brussels 2011, uploaded by Elenette](https://www.youtube.com/watch?v=iSI2-4J3NOM): supplementary frame inspection. Other participants sometimes obscure the foreground set.
+Two independent choices appear in Settings. The default combines a travelling turn after the palm touch with an outside reunion. The controls change the choreography at the current count without moving the music clock.
 
-These were visual frame inspections, not motion capture or an independent dance-teacher review.
+**Step back after palm touch** removes one revolution for each dancer. In [Folk et Traditions at 2:00](https://www.youtube.com/watch?v=WQQmzGxkWho&t=120s) the navy shirt and white collar step apart facing each other before turning towards their own partners. Compare the red trousers at [Gennetines at 0:10](https://www.youtube.com/watch?v=ZHovppdfZBk&t=10s), the red shirt at [Boombal at 2:04](https://www.youtube.com/watch?v=v0TO89A5B3s&t=124s) and the blue skirt at [Frisse Folk at 0:14](https://www.youtube.com/watch?v=M0vr8fQoyCQ&t=14s). The travelling turn carries the dancers away from the contact. No extra step is inserted.
+
+**Followers loop inside at reunion** follows [Olivier Pécheux’s notation](https://www.dansetrad.fr/fiches/fiches_pdf/Congo_de_Captieux.pdf), second part, steps 7 and 8. The follower goes behind the leader and finishes on the centre side. Compare [Folk et Traditions at 1:48](https://www.youtube.com/watch?v=WQQmzGxkWho&t=108s), where the colourful top comes past navy. In the default finish the leaders turn back towards partners still outside the set. Watch purple and green in [Frisse Folk at 0:36](https://www.youtube.com/watch?v=M0vr8fQoyCQ&t=36s) and white and purple at [Boombal at 2:23](https://www.youtube.com/watch?v=v0TO89A5B3s&t=143s). The default uses the outside meeting and a compact paired turn. The wind-up and size of the lift vary even between the two couples in Frisse Folk.
+
+The controls represent independent route choices. The four combinations have not each been established as a distinct traditional version.
 
 ## Choreographic decisions
 
 | Beats | Figure |
 |---|---|
-| 1–16 | Approach, retreat, approach; exchange under an arm, leader inside. |
-| 17–32 | Counterpartner meeting, outward turn, tiroir with leader behind, left turn. |
-| 33–48 | Followers cross left shoulders diagonally; leaders cross right shoulders behind them. Sideways chase, then left turns. |
-| 49–64 | Return by different routes. Leaders play in the centre while followers go behind them; original partners reunite. |
+| 1–16 | Approach, retreat and approach again. Exchange under the arm with the leader inside. |
+| 17–32 | Meet the counterpartner, separate and exchange places with the original partner. The leader passes behind the follower. |
+| 33–48 | Followers pass left shoulders diagonally. Leaders pass right shoulders behind them. Travel beside the counterpartner and turn left. |
+| 49–64 | Return on separate routes. Leaders play in the centre and original partners meet again. |
 
-The basic supports are left on beat 1, right on 3, left on 3½, right on 4. The final support anticipates the next direction. Turns use explicit winding rather than shortest-angle interpolation. Followers begin turning during the tiroir and prepare each diagonal before travelling. Head direction can differ from body direction during counterpartner play.
-
-The finale shows floor travel and connection, omitting the vertical lift and precise grip. Body-centre distances, curves and timing within each step are illustrative. The follower's last two figures include gestures and footwork that the basic support indication does not fully describe. This implementation uses the sixteen-step version; it does not combine the shorter collected variant with this cycle.
+Supports fall on 1, 3, 3½ and 4, starting on the left. The body springs through count 2 while the foot stays planted. The drawing shows the compression and release of the final hold. It omits vertical lift, exact grips and variations in the last two steps.
 
 ## Integration and checks
 
@@ -38,12 +37,30 @@ The [four-recording review](../research/motion/congo-dynamics.md) and [count she
 
 | Counts | Choice in the rebuilt score |
 | --- | --- |
-| 41–44 | The leader releases the look before pivoting. The follower tracks across the turn. At 42 the eye directions move left at about 157°/s and 86°/s respectively at 120 BPM. |
-| 44–49 | The leader turns 450° from 44 to 47½. The follower turns 315° from 45 to 47.9 and moves into the return diagonal on 48. Frisse Folk and the written version informed the long turn. The shorter exit visible at Boombal remains an alternative outside this score. |
-| 57–61 | The leaders lean towards their right sides and look inward. The followers pass outside them and arrive facing their original partners. |
-| 61–65 | The partners reconnect and compress together before opening into the next advance. The floor view leaves out the assisted lift. |
+| 17–20 | The approach slows into the palm touch. Both dancers keep looking towards the other through contact. |
+| 21–28 | The leader travels through the exit. Partners exchange sides and look across the set again before starting the next turn. |
+| 41–44 | The leader releases the look before pivoting. The follower tracks across the turn. |
+| 44–49 | The leader starts turning just before 44 and completes 450° by 47¼. The follower turns 315° from 45 to 47.9 and travels diagonally through 48. The shorter corner turn seen at Boombal is a different variation from the palm exit and is outside this score. |
+| 57–61 | Leaders approach right sides together, lean in and release. Their next heading depends on where the followers arrive. |
+| 61–65 | The partners take a two-hand hold, compress together and open into the next advance. One hand stays connected. Count 65 is the next count 1. |
 
-Home spacing is 72 units for a nominal body diameter of 28. Sampling every 0.001 beat at 120 BPM gives a peak travel speed of 4.21 diameters per second during the outside loop and a peak body rotation of 326°/s during the long turn. These are model measurements. The films establish the sequence and relative timing more reliably than absolute speed.
+## Second review against the recordings
+
+These comparisons use the [count sheet](../research/motion/congo-counts.csv) for video times. Its app columns refer to the older implementation. The checkpoint below is 1486ec6.
+
+| Event | Checkpoint | Revised default |
+| --- | --- | --- |
+| 19½, angular difference between eye direction and the other dancer | About 71° each | About 6° and 2° |
+| 27½, counterpartner spacing | 3.5 body diameters | 2.1 diameters |
+| 61 to 62, original partner spacing | 38 to 37.7 floor units | 66 to 39 floor units |
+| Closest approach of partners during the reunion | Near 60½, while still turning towards each other | Near 63½, during the hold |
+| Peak travel at 120 BPM | 4.21 body diameters per second | 2.24 diameters per second, or 3.68 with the inside loop |
+
+For the palm comparison, take the shortest angle between each dancer’s body angle plus gaze offset and the line to the other dancer. For spacing use centre distance with a diameter of 28. Peak rates use 0.001-beat intervals. These are measurements of the model.
+
+For a separate visual check, Apple Vision neck positions in Frisse Folk at 640 × 360 gave horizontal coordinates of 392 and 564 pixels at 37.53 s, then 433 and 535 pixels at 38.08 s. The projected gap closes by about 41% over that beat. In the model the separation along the approach axis falls from 66 to 39 units. The path was tuned using this footage. Perspective, missed detections and timing uncertainty limit the comparison. The same check at Boombal puts white and purple closer together by 145.27 s than at 144.81 s. The floor view does not reconstruct camera depth.
+
+The full-cycle image motion check used the 90th percentile of camera-corrected flow magnitude in rows 28–119 at the resolution in the [review](../research/motion/congo-dynamics.md). In Frisse Folk and Gennetines there is more movement during count 44 than during 43, before the next diagonal. That informed the earlier start of the corner turn. The crowded Folk et Traditions view does not resolve that timing. Motion elsewhere on the floor contributes to the signal.
 
 ## Music
 

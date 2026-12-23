@@ -11,6 +11,22 @@ function curve(start:Position,control:Position,end:Position,t:number):string {
 }
 /** Two coloured arms, each growing from its own dancer to a shared hand. */
 export function handPaths(from:Dancer,to:Dancer,hand:HandReach):[string,string] {
+  if (hand.secondHand) {
+    // The pair wheels about the midpoint. One hand stays connected as they
+    // open side by side, while the other retracts to its own shoulder.
+    const extra = hand.secondHand;
+    const dx = to.x-from.x, dy = to.y-from.y;
+    const scale = 12/(Math.hypot(dx,dy)||1);
+    const offset = (p:Position,f:number) => ({x:p.x-dy*scale*f,y:p.y+dx*scale*f});
+    const arms = (a:Dancer,b:Dancer) => {
+      const arm = (side:number,reach:number) => curve(
+        offset(a,0.7*side), offset(lerp(a,b,0.25),1.35*side),
+        offset(lerp(a,b,0.5),side), hand.reach*reach,
+      );
+      return arm(extra,1)+' '+arm(-1,extra);
+    };
+    return [arms(from,to),arms(to,from)];
+  }
   if(hand.shoulderHold!==undefined) {
     const right=local(from,12,0),left=local(to,-12,0);
     const joined=lerp(right,left,0.5+hand.shoulderHold*0.5);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { congoDance, congoFrame } from '../src/dances/congo.ts';
+import { congoDance, congoFrame, congoVariantFrame } from '../src/dances/congo.ts';
 
 test('Congo stays within a compact walking scale without late sprints or spin bursts',()=>{
   // At 120 BPM each four-count step lasts two seconds; body diameter is 28.
@@ -73,18 +73,19 @@ test('Congo followers clear the diagonal before leaders pass right shoulders',()
   assert.ok(far[1]!.x<0 && far[1]!.y<0);
 });
 
-test('Congo followers go behind their original partners during the confrontation and reunite',()=>{
-  const play=congoFrame(14.35).dancers;
+test('Congo inside finish takes followers behind their original partners before they reunite',()=>{
+  const inside = (t:number) => congoVariantFrame(t,false,true);
+  const play=inside(14.35).dancers;
   assert.ok(play[1]!.y>play[0]!.y+70);
   assert.ok(play[3]!.y<play[2]!.y-70);
-  const final=congoFrame(15).dancers;
+  const final=inside(15).dancers;
   assert.equal(final[0]!.x,final[1]!.x);
   assert.ok(final[1]!.y<final[0]!.y);
-  assert.deepEqual(congoFrame(15.5).hands.map(h=>h.dancers),[[0,1],[2,3]]);
+  assert.deepEqual(inside(15.5).hands.map(h=>h.dancers),[[0,1],[2,3]]);
 });
 
-test('Congo followers prepare both diagonals, turn left after the tiroir and only a quarter turn behind the leader',()=>{
-  const angle=(t:number)=>congoFrame(t).dancers[1]!.angle;
+test('Congo followers prepare both diagonals and take a quarter turn on the inside loop',()=>{
+  const angle=(t:number)=>congoVariantFrame(t,false,true).dancers[1]!.angle;
   const bearing=(t:number)=>(angle(t)%360+360)%360;
   assert.equal(bearing(8),315,'Outward diagonal faces NW');
   assert.equal(bearing(12),135,'Return diagonal faces SE');
@@ -118,7 +119,7 @@ test('Congo keeps the chase moving left through the change of gaze',()=>{
 
 test('Congo staggers the turns and carries the follower into the return diagonal',()=>{
   const at = (count:number) => congoFrame((count-1)/4).dancers;
-  const [a,b] = at(44);
+  const a = at(43.5)[0], b = at(44)[1];
   assert.ok(at(45)[0]!.angle < a!.angle-45);
   assert.equal(at(45)[1]!.angle,b!.angle);
   assert.equal(at(48)[0]!.angle-a!.angle,-450);
@@ -126,5 +127,40 @@ test('Congo staggers the turns and carries the follower into the return diagonal
   for(const count of [48,48.5,49]) {
     const before = at(count-0.1)[1]!, after = at(count+0.1)[1]!;
     assert.ok(after.x>before.x && after.y>before.y);
+  }
+});
+
+test('Congo keeps the palm meeting in view and can step back without spinning',()=>{
+  for (const stepBack of [false,true]) {
+    const at = (count:number) => congoVariantFrame((count-1)/4,stepBack,false);
+    const touch = at(19.5);
+    assert.deepEqual(touch.hands.map(h=>h.dancers),[[0,3],[2,1]]);
+    for(const {dancers:[a,b]} of touch.hands) {
+      const p=touch.dancers[a]!, q=touch.dancers[b]!;
+      const bearing=Math.atan2(q.x-p.x,p.y-q.y);
+      assert.ok(Math.cos(bearing-(p.angle+p.gazeAngle!)*Math.PI/180)>0.92);
+    }
+    const turn = at(27).dancers[0]!.angle-at(17).dancers[0]!.angle;
+    assert.equal(turn,stepBack ? -90 : -450);
+    const [a,b] = at(27).dancers;
+    assert.ok(a!.x<0 && b!.x>0);
+  }
+});
+
+test('Congo partners close together, brace, and open back into the first advance',()=>{
+  for(const inside of [false,true]) {
+    const at = (count:number) => congoVariantFrame((count-1)/4,false,inside);
+    const gap = (count:number) => {
+      const [a,b]=at(count).dancers;
+      return Math.hypot(a!.x-b!.x,a!.y-b!.y);
+    };
+    const [leader,follower]=at(61).dancers;
+    assert.equal(follower!.y<leader!.y,inside);
+    assert.ok(gap(61)>gap(62) && gap(62)>gap(63.5));
+    assert.deepEqual(at(63).hands.map(h=>h.dancers),[[0,1],[2,3]]);
+    assert.ok(at(63).hands.every(h=>h.secondHand===1));
+    assert.ok(at(64.5).hands.every(h=>h.secondHand===0 && h.reach===1));
+    assert.ok(gap(65)>gap(64));
+    assert.ok(at(64.99).dancers[0]!.y>at(1.01).dancers[0]!.y);
   }
 });
