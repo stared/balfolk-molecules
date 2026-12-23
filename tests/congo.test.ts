@@ -102,3 +102,29 @@ test('Congo uses the long left support followed by right-left-right, anticipatin
   assert.equal(congoFrame(0.45).weight,-1);
   assert.ok(congoFrame(0.95).dancers[0]!.y>congoFrame(0.75).dancers[0]!.y);
 });
+
+test('Congo keeps the chase moving left through the change of gaze',()=>{
+  for (const role of [0,1]) {
+    const eyes = (count:number) => {
+      const d = congoFrame((count-1)/4).dancers[role]!;
+      return d.angle + d.gazeAngle!;
+    };
+    for(let i=4100;i<4400;i++) {
+      const turn = eyes((i+1)/100)-eyes(i/100);
+      assert.ok(turn<=1e-8 && turn>=-1.8,`Gaze reversal or burst at count ${i/100}`);
+    }
+  }
+});
+
+test('Congo staggers the turns and carries the follower into the return diagonal',()=>{
+  const at = (count:number) => congoFrame((count-1)/4).dancers;
+  const [a,b] = at(44);
+  assert.ok(at(45)[0]!.angle < a!.angle-45);
+  assert.equal(at(45)[1]!.angle,b!.angle);
+  assert.equal(at(48)[0]!.angle-a!.angle,-450);
+  assert.equal(at(48)[1]!.angle-b!.angle,-315);
+  for(const count of [48,48.5,49]) {
+    const before = at(count-0.1)[1]!, after = at(count+0.1)[1]!;
+    assert.ok(after.x>before.x && after.y>before.y);
+  }
+});

@@ -32,13 +32,18 @@ The sequence retains four figure groups and sixteen movements. Hover, keyboard f
 
 Automated checks cover identity, bounds, minimum body separation throughout the cycle, continuous positions/body/head angles, cycle closure, passing shoulders, anticipatory retreat, partner holds and turn direction. Browser checks cover 1440×900, 768×1024, 390×844, 320×568 and 844×390, including playback, seeking, tooltips and switching between Congo and a twelve-couple circle. Screenshots were reviewed and used to tighten the camera bounds and clarify the underarm curve.
 
-## Scale and pacing review
+## Movement and timing
 
-The first animation spread partners 130 units apart, with bodies 28 units wide. The revised home spacing is 76 units. The short-side return and the follower's loop behind the partner are compacted independently, retaining the required passing shoulders and separation. The fixed camera is tighter, so the formation remains readable on a phone.
+The [four-recording review](../research/motion/congo-dynamics.md) and [count sheet](../research/motion/congo-counts.csv) describe the previous animation at 3d506d5. The rebuilt score uses one-based counts. The two routes pass through separate floor marks with tangents derived from adjacent marks. Turn intervals specify direction and total winding independently of those marks. Each beat has a rebound, including beat two of the long left support.
 
-At the same 120 BPM practice tempo, the largest sampled travel burst falls from 12.44 to 4.56 body diameters per second. The largest heading rate falls from 540 to 360 degrees per second. These are geometry checks, not measurements of a real dancer. Unwrapped heading interpolation now maintains continuous angular velocity between successive turn keys instead of stopping at each intermediate heading. The final reunion retains extra clearance for the rendered body sway.
+| Counts | Choice in the rebuilt score |
+| --- | --- |
+| 41–44 | The leader releases the look before pivoting. The follower tracks across the turn. At 42 the eye directions move left at about 157°/s and 86°/s respectively at 120 BPM. |
+| 44–49 | The leader turns 450° from 44 to 47½. The follower turns 315° from 45 to 47.9 and moves into the return diagonal on 48. Frisse Folk and the written version informed the long turn. The shorter exit visible at Boombal remains an alternative outside this score. |
+| 57–61 | The leaders lean towards their right sides and look inward. The followers pass outside them and arrive facing their original partners. |
+| 61–65 | The partners reconnect and compress together before opening into the next advance. The floor view leaves out the assisted lift. |
 
-Successive screenshots at half-step intervals were inspected through the full cycle, in addition to the five viewport checks. Regression checks limit late sprints, spin bursts, stretched holds and body overlap. They establish continuity and workable spacing, not a claim that the abstract circles reproduce every bodily gesture.
+Home spacing is 72 units for a nominal body diameter of 28. Sampling every 0.001 beat at 120 BPM gives a peak travel speed of 4.21 diameters per second during the outside loop and a peak body rotation of 326°/s during the long turn. These are model measurements. The films establish the sequence and relative timing more reliably than absolute speed.
 
 ## Music
 

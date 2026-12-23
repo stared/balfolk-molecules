@@ -15,6 +15,9 @@ try {
     const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(`${origin}/?dance=congo-de-captieux&pairs=12`,{waitUntil:'domcontentloaded'});
     await page.waitForSelector('.phrase-section');
+    // Exercise the dance clock independently of the embedded player's seek latency.
+    await page.locator('#music-toggle').click();
+    await page.locator('[data-recording=""]').click();
     assert.equal(await page.locator('#dancers .dancer').count(),4);
     assert.equal(await page.locator('#pairs-control').isVisible(),false);
     assert.equal(await page.locator('#roles').isVisible(),true);
