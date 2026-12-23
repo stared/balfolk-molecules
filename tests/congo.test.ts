@@ -159,7 +159,16 @@ test('Congo partners close together, brace, and open back into the first advance
     assert.ok(gap(61)>gap(62) && gap(62)>gap(63.5));
     assert.deepEqual(at(63).hands.map(h=>h.dancers),[[0,1],[2,3]]);
     assert.ok(at(63).hands.every(h=>h.secondHand===1));
-    assert.ok(at(64.5).hands.every(h=>h.secondHand===0 && h.reach===1));
+    const apex = at(64.12);
+    for(const dancer of apex.dancers) {
+      const lifted = !inside && dancer.role==='follower';
+      assert.equal(dancer.elevation,lifted ? 1 : 0);
+      if (lifted) assert.equal(Math.abs(dancer.weight!),0);
+    }
+    if (!inside) assert.ok(apex.hands.every(h=>h.secondHand===1 && h.reach===1));
+    const release = at(inside ? 64.5 : 64.95);
+    assert.ok(release.hands.every(h=>h.secondHand===0 && h.reach===1));
+    assert.ok(release.dancers.every(d=>d.elevation===0));
     assert.ok(gap(65)>gap(64));
     assert.ok(at(64.99).dancers[0]!.y>at(1.01).dancers[0]!.y);
   }

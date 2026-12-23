@@ -393,6 +393,7 @@ document.addEventListener('keydown', event => {
 });
 $('#show-steps').addEventListener('change', event => {
   $('#dancers').classList.toggle('hide-support', !(event.target as HTMLInputElement).checked);
+  render();
 });
 trailSlider.addEventListener('input', () => {
   trails.length = trailLength(Number(trailSlider.value) / Number(trailSlider.max));

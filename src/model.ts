@@ -9,6 +9,8 @@ export interface Dancer extends Position {
   weight?: number;
   /** Soft lowering of the body, shown as a subtle top-view contraction (0–1). */
   sink?: number;
+  /** Height of an assisted jump, normalized from floor to apex. */
+  elevation?: number;
   /** Lower-body rotation relative to the facing direction, in degrees. */
   hipAngle?: number;
   /** Torso displacement over the support, in local right/forward SVG axes. */

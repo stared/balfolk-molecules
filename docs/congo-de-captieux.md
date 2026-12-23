@@ -21,7 +21,7 @@ The controls represent independent route choices. The four combinations have not
 | 33–48 | Followers pass left shoulders diagonally. Leaders pass right shoulders behind them. Travel beside the counterpartner and turn left. |
 | 49–64 | Return on separate routes. Leaders play in the centre and original partners meet again. |
 
-Supports fall on 1, 3, 3½ and 4, starting on the left. The body springs through count 2 while the foot stays planted. The drawing shows the compression and release of the final hold. It omits vertical lift, exact grips and variations in the last two steps.
+Supports fall on 1, 3, 3½ and 4, starting on the left. The body springs through count 2 while the foot stays planted. The default shows the assisted jump through a change in apparent size and a shadow under the follower. The inside finish uses a grounded wheel. The diagram simplifies grip and foot placement during both finishes.
 
 ## Integration and checks
 
@@ -53,14 +53,20 @@ These comparisons use the [count sheet](../research/motion/congo-counts.csv) for
 | 19½, angular difference between eye direction and the other dancer | About 71° each | About 6° and 2° |
 | 27½, counterpartner spacing | 3.5 body diameters | 2.1 diameters |
 | 61 to 62, original partner spacing | 38 to 37.7 floor units | 66 to 39 floor units |
-| Closest approach of partners during the reunion | Near 60½, while still turning towards each other | Near 63½, during the hold |
-| Peak travel at 120 BPM | 4.21 body diameters per second | 2.24 diameters per second, or 3.68 with the inside loop |
+| Closest approach of partners during the reunion | Near 60½, while still turning towards each other | Near 63.6, during the hold |
+| Peak travel at 120 BPM | 4.21 body diameters per second | 2.59 diameters per second, or 3.68 with the inside loop |
 
 For the palm comparison, take the shortest angle between each dancer’s body angle plus gaze offset and the line to the other dancer. For spacing use centre distance with a diameter of 28. Peak rates use 0.001-beat intervals. These are measurements of the model.
 
 For a separate visual check, Apple Vision neck positions in Frisse Folk at 640 × 360 gave horizontal coordinates of 392 and 564 pixels at 37.53 s, then 433 and 535 pixels at 38.08 s. The projected gap closes by about 41% over that beat. In the model the separation along the approach axis falls from 66 to 39 units. The path was tuned using this footage. Perspective, missed detections and timing uncertainty limit the comparison. The same check at Boombal puts white and purple closer together by 145.27 s than at 144.81 s. The floor view does not reconstruct camera depth.
 
 The full-cycle image motion check used the 90th percentile of camera-corrected flow magnitude in rows 28–119 at the resolution in the [review](../research/motion/congo-dynamics.md). In Frisse Folk and Gennetines there is more movement during count 44 than during 43, before the next diagonal. That informed the earlier start of the corner turn. The crowded Folk et Traditions view does not resolve that timing. Motion elsewhere on the floor contributes to the signal.
+
+## Lift and release
+
+Compare the green sleeves at [Frisse Folk, 38–40 s](https://www.youtube.com/watch?v=M0vr8fQoyCQ&t=38s) with the purple shirt at [Boombal, 115–117 s](https://www.youtube.com/watch?v=v0TO89A5B3s&t=115s) and [145–147 s](https://www.youtube.com/watch?v=v0TO89A5B3s&t=145s). The follower rises while the pair is still close. Only after the rise do the dancers open up. The earlier animation had already released the second hand and was opening the pair by that point.
+
+The default compresses on 63, shows the follower rising around 63.4, and peaks near 64.1. The second hand stays connected through the peak and releases as the follower descends. The landing carries through the next downbeat. These are animation timings chosen from the sequence visible in the clips. The grid uncertainty precludes assigning the same takeoff count to every dancer. The amount of lift is illustrative.
 
 ## Music
 

@@ -37,9 +37,9 @@ const follow: Mark[] = [
 // In the Frisse Folk finish the leaders turn out to meet their partners.
 // In the written finish the followers complete a loop and meet them inside.
 const outside = [
-  route([...lead,[61,-22,28],[62,-25,44],[63,-21,48],[63.75,-18,56],[64.1,-21,60],[65,-36,62]]),
+  route([...lead,[61,-22,28],[62,-25,44],[63,-21,48],[63.8,-17,54],[64.4,-21,60],[65,-36,62]]),
   route([...follow,[58.7,-8,87],[60,-23,98],[61,-22,94],[62,-21,83],
-    [63,1,76],[63.75,15,61],[64.1,18,62],[65,36,62]]),
+    [63,1,76],[63.8,14,66],[64.4,20,64],[65,36,62]]),
 ] as const;
 const inside = [
   route([...lead,[60.1,-19,25],[61,-36,60],[61.65,-39,66],[62.5,-36,61],
@@ -90,8 +90,8 @@ function score(stepBack: boolean, loopInside: boolean) {
     leader.push([59.55,61,45],[61.2,63.85,87],[63.85,65,-87]);
     follower.push([58.15,60.9,-90],[61.15,63.85,87],[63.85,65,93]);
   } else {
-    leader.push([59.45,61.2,-135],[61.75,63.95,-90],[63.95,65,-90]);
-    follower.push([58.5,60.9,90],[61.75,63.95,-90],[63.95,65,90]);
+    leader.push([59.45,61.2,-135],[61.9,64.23,-90],[64.23,65,-90]);
+    follower.push([58.5,60.9,90],[61.9,64.23,-90],[64.23,65,90]);
   }
   return {paths:loopInside ? inside : outside, leader, follower};
 }
@@ -132,7 +132,12 @@ export function congoVariantFrame(time: number, stepBack: boolean, loopInside: b
   // A spring on every beat, including the second half of the long left support.
   const spring = (1+Math.cos(2*Math.PI*beat))/2;
   const play = event(58,59.1,59.5,60.5);
-  const catchPartner = event(62,63,63.18,63.8);
+  // Purple at Boombal and green at Frisse Folk clear the floor while
+  // both hands are still engaged. The inside route uses a grounded wheel.
+  const brace = event(62.15,63.1,63.24,63.65);
+  const rise = loopInside ? 0 : event(63.42,64.12,64.12,64.94);
+  // Let the landing settle into the next advance across the loop boundary.
+  const landing = loopInside ? 0 : blend((c-64.6)/0.4) + 1-blend((c-1)/0.45);
   const dancers: Dancer[] = [true,false,true,false].map((leader,slot) => {
     const sign = slot<2 ? 1 : -1;
     const p = variant.paths[leader ? 0 : 1](c);
@@ -148,17 +153,18 @@ export function congoVariantFrame(time: number, stepBack: boolean, loopInside: b
     const gazeAngle = 68*event(26.1,27.15,27.8,28.95) + chase
       + (leader ? 58*event(57.85,59,59.25,60.8) - 48*event(54.25,55.8,56.9,58.25) : 0);
     const lean = leader ? play : 0;
+    const elevation = leader ? 0 : rise;
     return {
       id:'ABCD'[slot]!, slot, role:leader?'leader':'follower',
-      x:sign*p.x, y:sign*p.y, angle:angle+(slot<2?0:180), gazeAngle, weight,
+      x:sign*p.x, y:sign*p.y, angle:angle+(slot<2?0:180), gazeAngle, weight:weight*(1-elevation), elevation,
       hipAngle: (heading(turns,c+0.12)-angle)*0.55,
-      bodyLean:{x:2.5*lean,y:-1.6*lean-1.2*catchPartner},
-      sink:0.46*spring+0.24*lean+0.32*catchPartner,
+      bodyLean:{x:2.5*lean,y:-1.6*lean-1.2*brace},
+      sink:(0.46*spring+0.24*lean+0.4*brace)*(1-rise)+0.2*landing,
     };
   });
   const hands: HandReach[] = [];
   const partners = 1-blend((c-14.9)/1.3)+blend((c-61)/0.95);
-  const secondHand = event(61.55,62.35,63.85,64.45);
+  const secondHand = loopInside ? event(61.55,62.35,63.85,64.45) : event(61.55,62.35,64.36,64.91);
   const touch = event(17.6,18.6,19.65,20.25);
   for (const i of [0,2]) {
     if (partners>0) hands.push({dancers:[i,i+1],reach:partners,arch:26*event(11.7,13,14.4,15.7),secondHand});

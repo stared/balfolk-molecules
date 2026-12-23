@@ -53,7 +53,17 @@ try {
     const beforeCatch = await facing();
     await loop.check();
     assert.notEqual(await facing(),beforeCatch);
+    await seek(page,15.78);
+    const lifted = () => page.locator('#dancers ellipse').evaluateAll(nodes=>nodes.filter(n=>Number(n.getAttribute('opacity'))>0.2).length);
+    assert.equal(await lifted(),0);
     await loop.uncheck();
+    assert.equal(await lifted(),2);
+    await seek(page,14.5);
+    assert.equal(await lifted(),0);
+    await page.locator('#show-steps').uncheck();
+    const lean = page.locator('.dancer .lean').first();
+    assert.notEqual(await lean.evaluate(g=>getComputedStyle(g).transform),'none');
+    await page.locator('#show-steps').check();
     await page.locator('#settings-toggle').click();
     await seek(page,9.45);
     await snapshot(page,`congo-${width}x${height}-crossing`);

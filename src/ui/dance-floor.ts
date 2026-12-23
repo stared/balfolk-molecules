@@ -8,6 +8,7 @@ import type { TrailDisc } from '../engine/trails.ts';
 const arms: SVGPathElement[] = [];
 interface DancerElement {
   group: SVGGElement;
+  shadow?: SVGEllipseElement;
   body: SVGGElement;
   feet: SVGGElement;
   lean: SVGGElement;
@@ -50,12 +51,29 @@ function renderTrails(discs: readonly TrailDisc[]): void {
 export function renderFloor(state: LiveFrame, danceId: string, showContacts = true, trails: readonly TrailDisc[] = [], look: (id: string) => { turn: number; pupil: Position } = () => ({ turn: 0, pupil: { x: 0, y: 0 } })): void {
   renderTrails(trails);
   syncDancers(state.dancers);
+  // Hiding step marks should leave deliberate gestures such as the Congo lean intact.
+  const rock = showContacts && !$('#dancers').classList.contains('hide-support');
   state.dancers.forEach(d => {
     const element = dancers.get(d.id);
     if(!element)throw new Error('Missing dancer');
     element.group.classList.toggle('follower', d.role === 'follower' || d.front === 1);
     element.group.setAttribute('transform', `translate(${d.x} ${d.y})`);
-    element.body.setAttribute('transform', `rotate(${d.angle}) scale(${1-0.075*(d.sink??0)})`);
+    // Keep the floor coordinates and hand anchors fixed through a lift.
+    // The projected shadow moves with the light, independent of body rotation.
+    const height = d.elevation ?? 0;
+    if (height && !element.shadow) {
+      element.shadow = document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+      element.shadow.setAttribute('fill','#26312c');
+      element.shadow.setAttribute('rx','14');
+      element.shadow.setAttribute('ry','13');
+      element.group.prepend(element.shadow);
+    }
+    if (element.shadow) {
+      element.shadow.setAttribute('opacity', String(0.22*height));
+      element.shadow.setAttribute('transform', `translate(${3*height} ${8*height})`);
+    }
+    const scale = 1-0.075*(d.sink??0)+0.11*height;
+    element.body.setAttribute('transform', `rotate(${d.angle}) scale(${scale})`);
     const { turn, pupil: shift } = look(d.id);
     element.eyes.setAttribute('transform', `rotate(${(d.gazeAngle??0) + turn})`);
     for (const pupil of element.pupils) pupil.setAttribute('transform', `translate(${shift.x.toFixed(3)} ${shift.y.toFixed(3)})`);
@@ -65,7 +83,7 @@ export function renderFloor(state: LiveFrame, danceId: string, showContacts = tr
     const amplitude = danceId === 'drumul-dracului' ? 5 : danceId === 'schottische' ? 2 : 3;
     const lean = d.bodyLean ?? {x:0,y:0};
     const compression = Math.min(0.06, Math.hypot(lean.x,lean.y)*0.01);
-    element.lean.setAttribute('transform', `translate(${lean.x} ${lean.y}) rotate(${(showContacts ? weight * amplitude : 0)+(d.hipAngle??0)*0.18} 0 12) scale(1 ${1-compression})`);
+    element.lean.setAttribute('transform', `translate(${lean.x} ${lean.y}) rotate(${rock ? weight * amplitude + (d.hipAngle??0)*0.18 : 0} 0 12) scale(1 ${1-compression})`);
     // Sample the choreography itself: stamps stay on the same foot without
     // transferring weight, and pause/seek/frame skips cannot invent a contact.
     element.feet.setAttribute('transform', `rotate(${d.hipAngle ?? 0})`);

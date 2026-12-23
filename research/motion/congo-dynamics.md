@@ -34,7 +34,7 @@ I inspected ordered images at every count, then at quarter-count intervals throu
 | 49–52 | Green crosses blue shirt again | Followers inside, leaders outside | Followers return diagonally | Partial overlap at centre |
 | 53–56 | Purple crosses blue skirt | Red and white cross back | Leaders return | Red and white return |
 | 57–60 | Leaders incline together while partners loop | Hands meet then heads dip | Navy and mustard lean in | Brief approach and release |
-| 61–64 | Reconnect, brace and lift | Smaller catch | Group sweeps back into pairs | Return to partners with little elevation |
+| 61–64 | Reconnect, brace and lift | Smaller catch | Group sweeps back into pairs | White assists purple into a lift |
 
 ## Chase and turn, counts 41–49
 
@@ -68,6 +68,8 @@ The grid uses a local period fitted to vertical motion and checked against audio
 
 ## The meeting before the reunion
 
-Watch [purple at 35 s](https://www.youtube.com/watch?v=M0vr8fQoyCQ&t=35s), [red trousers at 29 s](https://www.youtube.com/watch?v=ZHovppdfZBk&t=29s), [mustard at 107 s](https://www.youtube.com/watch?v=WQQmzGxkWho&t=107s) and [red shirt at 143 s](https://www.youtube.com/watch?v=v0TO89A5B3s&t=143s). The first three show a distinct inward inclination. Boombal shows a smaller encounter. The clearest lift is at Frisse Folk.
+Watch [purple at 35 s](https://www.youtube.com/watch?v=M0vr8fQoyCQ&t=35s), [red trousers at 29 s](https://www.youtube.com/watch?v=ZHovppdfZBk&t=29s), [mustard at 107 s](https://www.youtube.com/watch?v=WQQmzGxkWho&t=107s) and [red shirt at 143 s](https://www.youtube.com/watch?v=v0TO89A5B3s&t=143s). The first three show a distinct inward inclination. Boombal shows a smaller encounter. Both Frisse Folk and Boombal show a lift.
+
+**Correction after checking the feet.** The original review understated the Boombal finish. The purple shirt rises clear of the floor with the white shirt supporting the movement. This is visible in [two consecutive cycles at 116 s](https://www.youtube.com/watch?v=v0TO89A5B3s&t=116s) and [146 s](https://www.youtube.com/watch?v=v0TO89A5B3s&t=146s). The size of the leaders’ encounter alone is a poor predictor of the size of the subsequent lift.
 
 At count 59 the two app leaders are 35.7 units apart, about 1.28 body diameters. Their facing directions are about 85° away from the line towards one another. That fits a right-side meeting. Both heads stay straight ahead. Try a short inward look and lean followed by a quick release to the returning partner. Keep the offset and leave the lift optional.
