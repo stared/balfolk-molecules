@@ -11,7 +11,7 @@ import { danceOpened, initAnalytics } from './analytics.ts';
 import { renderFloor } from './ui/dance-floor.ts';
 import { PointerGaze } from './ui/gaze.ts';
 import { itemAt } from './utils/indexed.ts';
-import { practiceCues, stepGuides, teachingVideos } from './dances/videos.ts';
+import { stepGuides, teachingVideos } from './dances/videos.ts';
 import { dances } from './dances/catalog.ts';
 import { defaultPairCount, maxPairCount } from './dances/chapelloise.ts';
 import { madisonBigTurnFrame } from './dances/madison.ts';
@@ -195,12 +195,8 @@ videosPanel.addEventListener('click', event => {
 function setupVideos() {
   if (videosPanel.matches(':popover-open')) videosPanel.hidePopover();
   const videos = teachingVideos[dance.id] ?? [];
-  const cue = practiceCues[dance.id];
   const guide = stepGuides[dance.id];
-  videosToggle.hidden = !videos.length && !guide && !cue;
-  const instruction = $('#practice-cue');
-  instruction.hidden = !cue;
-  instruction.textContent = cue ?? '';
+  videosToggle.hidden = !videos.length && !guide;
   const rows = videos.map(({ title, url, channel }) => learningLink(title, url, channel, 'youtube'));
   if (guide) rows.push(learningLink(guide.title, guide.url, guide.author, 'document'));
   $('#learning-links').replaceChildren(...rows);

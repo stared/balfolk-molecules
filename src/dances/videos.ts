@@ -63,16 +63,6 @@ export const teachingVideos: Record<string, TeachingVideo[]> = {
   ],
 };
 
-// Keep cues specific to the version shown. Omit them when the footage is ambiguous.
-export const practiceCues: Partial<Record<string, string>> = {
-  bourree: 'When the lines meet, the dancer on the right end of each trio joins the left end of the opposite trio.',
-  madison: 'Finish facing the wall on your right. Turn 90° right, or 270° left with Big turn.',
-  repasseado: 'Face the centre and clap three times. As the ring moves anticlockwise, greet your partner first, then your other neighbour.',
-  'congo-de-captieux': 'On the first exchange, the follower turns under the raised arm. On the way back, the leader passes behind the follower.',
-  chapelloise: 'Walk four steps forward, turn halfway and take four steps backwards in the same direction. Repeat to return to your starting place.',
-  'tzadik-katamar': 'In the second figure, take two steps forward, turn to face the other way and take two steps backwards. Keep moving anticlockwise throughout.',
-};
-
 interface StepGuide {
   title: string;
   author: string;
@@ -84,7 +74,7 @@ function pecheux(title: string, file: string): StepGuide {
 }
 
 export const stepGuides: Partial<Record<string, StepGuide>> = {
-  'hanter-dro': pecheux('Arm hold and steps in French', 'Hanter_dro.pdf'),
-  'congo-de-captieux': pecheux('Crossing sequence in French', 'Congo_de_Captieux.pdf#page=4'),
-  cercle: pecheux('Figure counts in French', 'Cercle_circassien.pdf'),
+  'hanter-dro': pecheux('French guide to steps and hold', 'Hanter_dro.pdf'),
+  'congo-de-captieux': pecheux('French guide to crossings', 'Congo_de_Captieux.pdf#page=4'),
+  cercle: pecheux('French guide to figure counts', 'Cercle_circassien.pdf'),
 };

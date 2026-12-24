@@ -36,7 +36,7 @@ Recording choices and animation checks: [shortlist](docs/recording-shortlist.md)
 
 Before adding a link to [videos.ts](src/dances/videos.ts), try learning a specific movement from it. Check the figure against the animation and label variations. A second video should teach something distinct, such as how couples adjust their spacing on a crowded floor. Choose footage independently of the music used for playback.
 
-Give each video a short title and credit the uploading channel. Link to the beginning unless the dance appears partway through a longer programme. Use `practiceCues` for a short instruction specific to the version shown and `stepGuides` for direct links to written instructions. Keep timestamps and selection decisions in the [teaching review](research/motion/teaching-review.md).
+Give each video a short title and credit the uploading channel. Link to the beginning unless the dance appears partway through a longer programme. Use `stepGuides` for direct links to written instructions. Keep timestamps and selection decisions in the [teaching review](research/motion/teaching-review.md).
 
 ## Development
 

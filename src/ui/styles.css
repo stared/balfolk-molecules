@@ -435,7 +435,6 @@ main { height: 100dvh; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
 #videos-toggle::after { content: ''; display: inline-block; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-3px) rotate(45deg); margin-left: 9px; }
 .player-header:has(:popover-open) #videos-toggle::after { transform: rotate(225deg); }
 #videos-panel { inset: auto; margin: 0; width: 660px; overflow: auto; padding: clamp(16px, 3vw, 24px); background: #fafaf8; color: inherit; border: 1px solid #bcc9c2; border-radius: 6px; box-shadow: 0 4px 16px #293b321a; font-size: 14px; line-height: 1.5; }
-#practice-cue { margin: 0 0 16px; text-wrap: pretty; }
 #learning-links { margin: 0; padding: 0; list-style: none; color: #58635f; }
 #learning-links li { padding-block: 6px; }
 #learning-links a { color: #116b6a; text-decoration: none; }
