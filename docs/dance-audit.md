@@ -105,3 +105,13 @@ The renderer previously put brackets above repeats but below ordinary phrase tit
 ### Fitted hierarchy display
 
 Unnamed repetition brackets are no longer drawn. Repetition remains in the score data, but the visible diagram uses only labelled phrase and movement tiers. Both tiers use the same beat axis. Text scales uniformly within each tier down to 8px for movement detail. If that complete tier cannot fit, it is omitted as a whole and the phrase tier retains the nested steps in its hover description. The diagram never hides isolated labels or requires horizontal scrolling. This replaces the scrolling behavior described in the preceding iteration.
+
+### Footwork on the beat ruler
+
+For Schottische, Mazurka, Hanter-dro and An dro, brackets group movements. The shaded strip below them shows which foot takes weight and for how long. L and R refer to the dancer’s feet, with the leader shown for couples. A quick step spans half a beat. Selecting a foot cue seeks to that exact contact.
+
+- **Schottische** groups the two travelling triples by colour. Four even steps carry the continuous turn.
+- **Mazurka** keeps the two mirrored leads. In each weight shift, the sink occupies two beats and the transfer in place takes the third. Three small steps follow.
+- **Hanter-dro** and **An dro** share the same leftward triple. Hanter-dro closes with weight on the right foot on beat three. An dro takes a second triple in place over beats three and four.
+
+The phrase tests compare each cue with the animation’s contact times and check the supporting foot midway through its interval.

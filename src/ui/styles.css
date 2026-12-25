@@ -134,7 +134,7 @@ a { color: inherit; text-underline-offset: 3px; }
 #phrase-score { position: relative; height: 60px; }
 .phrase-edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .phrase-edges line { stroke-width: 1px; }
-.phrase-group, .phrase-section, .phrase-action { position: absolute; height: 24px; padding: 0; border: 0; border-radius: 0; background: transparent; display: flex; align-items: center; justify-content: center; font-size: 12px; line-height: 1.1; text-align: center; white-space: nowrap; }
+.phrase-group, .phrase-section, .phrase-action, .phrase-foot { position: absolute; height: 24px; padding: 0; border: 0; border-radius: 0; background: transparent; display: flex; align-items: center; justify-content: center; font-size: 12px; line-height: 1.1; text-align: center; white-space: nowrap; }
 .phrase-section { top: 8px; }
 .phrase-action { top: 32px; }
 .phrase-section:hover:not(:disabled), .phrase-action:hover:not(:disabled) { background: #ededf2; }
@@ -243,6 +243,25 @@ a { color: inherit; text-underline-offset: 3px; }
 .pair-end .phrase-label { display: none; }
 #phrase-score.phrase-details-on-demand { height: 60px; }
 .has-structure.phrase-details-on-demand:not(.hide-structure) #playhead { top: -60px; }
+
+/* The support strip follows the beat ruler independently of movement brackets. */
+.has-footwork { --score-height: 58px; }
+.has-footwork.phrase-grouped { --score-height: 82px; }
+.has-footwork #phrase-score { height: var(--score-height); }
+.has-footwork.has-structure:not(.hide-structure) #playhead { top: calc(-1 * var(--score-height)); }
+.has-footwork .phrase-group, .has-footwork:not(.phrase-grouped) .phrase-section { font-weight: 500; }
+.phrase-foot {
+  bottom: 3px;
+  height: 21px;
+  background: #edf1f0;
+  box-shadow: inset 1px 0 #fafaf8, inset -1px 0 #fafaf8;
+  color: #525e64;
+  font-size: 11px;
+}
+.phrase-foot:hover:not(:disabled), .phrase-foot:focus-visible { background: #dce5e3; }
+@media (max-width: 600px) {
+  .has-footwork .phrase-group, .has-footwork .phrase-section, .phrase-foot { font-size: 10px; }
+}
 
 /* Layout experiment: one score and a stable toolbar. */
 main { padding: 0 28px 24px; }

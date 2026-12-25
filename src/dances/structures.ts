@@ -1,4 +1,4 @@
-import type { Phrase } from '../engine/phrase-structure.ts';
+import type { Foot, Phrase } from '../engine/phrase-structure.ts';
 
 // Beat-based scores audited against the references in docs/dance-audit.md.
 // These describe the selected variants, not a universal form of each dance.
@@ -29,9 +29,30 @@ const chapelloiseWalk = (name: string, direction: string) => sequence(name,
 const chapelloiseLateral = (name: string, first: string, second: string) =>
   sequence(name,...lateral(name,first,second));
 const circle = sequence('Circle',action('In',4),action('Out',4));
-const mazurkaHalf = (first: string, other: string) => sequence(`${first} lead`,
-  action('Lower',2,`Small weight shift onto ${first.toLowerCase()}; soften without travelling.`),
-  action('Transfer',1,`Transfer to ${other.toLowerCase()} on three.`),...[first,other,first].map(foot=>action(foot,1,`Small walking step on ${foot.toLowerCase()}.`)));
+// A foot annotation belongs to an action, even when that action is an entire
+// movement (the closing step of Hanter-dro). It never adds a hierarchy level.
+const support = (foot: Foot, beats: number, detail: string, name: string = foot): Phrase =>
+  ({ kind: 'action', name, beats, foot, detail });
+const triple = (name: string, first: Foot, other: Foot, detail: string): Phrase => ({
+  ...sequence(name,
+    support(first, 0.5, 'Take the first quick step.'),
+    support(other, 0.5, 'Change weight halfway through the beat.'),
+    support(first, 1, 'Take the third step for a full beat.')),
+  detail,
+});
+const travelLeft = triple('Travel left', 'Left', 'Right', 'Move left on left, right, left. The first two steps share a beat.');
+const mazurkaHalf = (first: Foot, other: Foot) => sequence(`${first} lead`,
+  {
+    ...sequence('Weight shift',
+      support(first, 2, `Sink gently on the ${first.toLowerCase()} foot for two beats without travelling.`, 'Lower'),
+      support(other, 1, `Shift weight in place onto the ${other.toLowerCase()} foot on the third beat.`, 'Transfer')),
+    detail: `Sink on the ${first.toLowerCase()} foot for two beats. Transfer to the ${other.toLowerCase()} foot on three.`,
+  },
+  {
+    ...sequence('Small steps', ...[first, other, first].map(foot =>
+      support(foot, 1, `Take a small step on the ${foot.toLowerCase()} foot.`))),
+    detail: `Take three small steps starting on the ${first.toLowerCase()} foot.`,
+  });
 const tzadikSway: Phrase = {
   ...walk('Sway',['Right','Left','Right','Left']),
   detail:'Face the centre and sway right, left, right, left.',
@@ -87,15 +108,18 @@ export const danceStructures: Record<string, Phrase> = {
     sequence('Left lead',action('Left',1,'Drive on the first beat.'),action('Right',1),action('Left',1)),
     sequence('Right lead',action('Right',1,'Drive on the first beat.'),action('Left',1),action('Right',1))),
   schottische: cycle(
-    sequence('Sideways',...lateral('Left','Left','Right'),...lateral('Right','Right','Left')),
-    sequence('Turning',action('Step',1),action('Step',1),action('Step',1),action('Step',1))),
+    triple('Travel left', 'Left', 'Right', 'Step left, close with the right foot, then step left again.'),
+    triple('Travel right', 'Right', 'Left', 'Step right, close with the left foot, then step right again.'),
+    {
+      ...sequence('Turn', ...(['Left', 'Right', 'Left', 'Right'] as const).map(foot =>
+        support(foot, 1, 'Step through the continuous turn.'))),
+      detail: 'Keep turning through four even steps on left, right, left, right.',
+    }),
   mazurka: cycle(mazurkaHalf('Left','Right'),mazurkaHalf('Right','Left')),
-  'hanter-dro': cycle(repeat(4,sequence('Basic step',
-    sequence('Left',action('Left',0.5,'Step left.'),action('Right',0.5,'Recover onto right on the half-beat.')),
-    action('Left',1,'Step left again on two.'),
-    action('Close',1,'Right closes slightly behind the left on three.')))),
-  'an-dro': cycle(repeat(4,sequence('Basic step',
-    ...lateral('Left','Left','Right'),...lateral('In place','Right','Left')))),
+  'hanter-dro': cycle(repeat(4, sequence('Basic step', travelLeft,
+    support('Right', 1, 'Close the right foot slightly behind the left and take weight on it.', 'Close')))),
+  'an-dro': cycle(repeat(4, sequence('Basic step', travelLeft,
+    triple('In place', 'Right', 'Left', 'Step in place on right, left, right. The first two steps share a beat.')))),
   'tzadik-katamar': cycle(repeat(2,tzadikWalk),repeat(2,tzadikRotation)),
   madison: cycle(
     sequence('Sides',action('Right',4,'Right, left, right to the right; swing the free leg across on four.'),

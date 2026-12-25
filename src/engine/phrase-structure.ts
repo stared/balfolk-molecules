@@ -1,10 +1,12 @@
+/** Optional weight-bearing foot for the strip aligned with the beat ruler. */
+export type Foot = 'Left' | 'Right';
 /** Durations use musical beats; grouping describes dance phrases, not a recording. */
 export type Phrase = (
-  | { kind: 'action'; name: string; beats: number }
+  | { kind: 'action'; name: string; beats: number; foot?: Foot }
   | { kind: 'sequence'; name: string; parts: readonly Phrase[] }
   | { kind: 'repeat'; times: number; phrase: Phrase }
 ) & { detail?: string };
-export interface PhraseSpan { name: string; start: number; beats: number; depth: number; detail: string }
+export interface PhraseSpan { name: string; start: number; beats: number; depth: number; detail: string; foot?: Foot }
 export function phraseBeats(phrase: Phrase): number {
   if (phrase.kind === 'action') return phrase.beats;
   if (phrase.kind === 'repeat') return phrase.times * phraseBeats(phrase.phrase);
@@ -13,7 +15,9 @@ export function phraseBeats(phrase: Phrase): number {
 export function phraseSpans(phrase: Phrase, start = 0, depth = 0): PhraseSpan[] {
   if (phrase.kind === 'repeat') return Array.from({length: phrase.times}, (_, i) =>
     phraseSpans(phrase.phrase, start + i * phraseBeats(phrase.phrase), depth)).flat();
-  const spans: PhraseSpan[] = [{ name: phrase.name, start, beats: phraseBeats(phrase), depth, detail: phraseDescription(phrase) }];
+  const span: PhraseSpan = { name: phrase.name, start, beats: phraseBeats(phrase), depth, detail: phraseDescription(phrase) };
+  if (phrase.kind === 'action' && phrase.foot) span.foot = phrase.foot;
+  const spans = [span];
   if (phrase.kind === 'sequence') for (const part of phrase.parts) {
     spans.push(...phraseSpans(part, start, depth + 1));
     start += phraseBeats(part);

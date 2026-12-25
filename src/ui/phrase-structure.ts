@@ -24,6 +24,8 @@ export function createPhraseStructure(seek: (time: number) => void) {
     Outward: ['Out', 'O'], Return: ['Ret', 'R'], Exchange: ['Exch', 'E'],
     Progression: ['Prog', 'P'], Crossing: ['Cross', 'C'], Travel: ['Trav', 'T'],
     'Left lead': ['L lead', 'L'], 'Right lead': ['R lead', 'R'],
+    'Travel left': ['Go left', 'Left'], 'Travel right': ['Go right', 'Right'],
+    'Weight shift': ['Shift'], 'Small steps': ['Steps'],
     'Basic step': ['Basic', 'B'], 'In place': ['Place', 'P'],
     Followers: ['Foll', 'F'], Leaders: ['Lead', 'L'], Partners: ['Part', 'P'],
     Promenade: ['Prom', 'P'], Approach: ['Appr', 'A'], Straight: ['Str', 'S'],
@@ -72,7 +74,9 @@ export function createPhraseStructure(seek: (time: number) => void) {
   document.addEventListener('keydown', event => { if (event.key === 'Escape') hideTooltip(); });
   const describe = (button: HTMLButtonElement, name: string, ancestors: string[], start: number, beats: number, detail?: string) => {
     button.dataset.label = name;
-    const position = beats === 1 ? `Beat ${start + 1}` : `Beats ${start + 1}–${start + beats}`;
+    const position = beats === 0.5
+      ? `Beat ${Math.floor(start) + 1}, ${Number.isInteger(start) ? 'first' : 'second'} half`
+      : beats === 1 ? `Beat ${start + 1}` : `Beats ${start + 1}–${start + beats}`;
     button.dataset.description = `${position}\n${[...ancestors, name].join(' › ')}`;
     if (detail) button.dataset.description += '\n' + detail;
     button.setAttribute('aria-label', button.dataset.description!);
@@ -80,10 +84,13 @@ export function createPhraseStructure(seek: (time: number) => void) {
     text.className = 'phrase-label';
     text.textContent = name;
     button.replaceChildren(text);
+    return text;
   };
   const fitLabels = () => {
     hideTooltip();
     if (!score.clientWidth) return;
+    const footwork = document.body.classList.contains('has-footwork');
+    const margin = footwork ? 2 : 4;
     for (const selector of ['.phrase-group', '.phrase-section', '.phrase-action:not(.paired-step)', '.paired-step']) {
       const row = buttons.filter(button => button.matches(selector));
       if (!row.length) continue;
@@ -92,16 +99,18 @@ export function createPhraseStructure(seek: (time: number) => void) {
       const available = (button: HTMLButtonElement) => {
         const width = score.clientWidth * parseFloat(button.style.width) / 100
           * (button.classList.contains('paired-step') ? 2 : 1);
-        return Math.max(1, width - (width < 12 ? 0.5 : 4));
+        return Math.max(1, width - (width < 12 ? 0.5 : margin));
       };
       const labels = new Map<string, string>();
       for (const name of new Set(row.map(button => button.dataset.label!))) {
         const space = Math.min(...row.filter(button => button.dataset.label === name).map(available));
         const choices = [name, ...(shortLabels[name] ?? [name[0]!])];
-        labels.set(name, choices.find(label => measure.measureText(label).width <= space) ?? choices.at(-1)!);
+        // Preserve the short closing cue at phone widths. Travel has a natural short form.
+        const minScale = footwork && name === 'Close' ? 0.84 : 1;
+        labels.set(name, choices.find(label => measure.measureText(label).width * minScale <= space) ?? choices.at(-1)!);
       }
       // Directional counterparts use the same notation, even if one word is shorter.
-      for (const [left, right] of [['Left', 'Right'], ['Left lead', 'Right lead'], ['Rock L', 'Rock R']] as const) {
+      for (const [left, right] of [['Left', 'Right'], ['Left lead', 'Right lead'], ['Travel left', 'Travel right'], ['Rock L', 'Rock R']] as const) {
         if (labels.has(left) && labels.has(right) && (labels.get(left) !== left || labels.get(right) !== right)) {
           const level = Math.max(
             [left, ...shortLabels[left]!].indexOf(labels.get(left)!),
@@ -130,12 +139,16 @@ export function createPhraseStructure(seek: (time: number) => void) {
       panel.hidden = !dance.structure;
       document.body.classList.toggle('has-structure', !!dance.structure);
       if (!dance.structure) return;
+      const spans = phraseSpans(dance.structure.phrase);
+      const supports = spans.filter(span => span.foot);
+      const footwork = supports.length > 0;
+      document.body.classList.toggle('has-footwork', footwork);
       // Nested scores expose figure, movement and action; Bourrée groups repeats.
-      const nested = ['chapelloise','drumul-dracului','tzadik-katamar','congo-de-captieux'].includes(dance.id);
+      const detailsOnDemand = ['drumul-dracului', 'congo-de-captieux', 'tzadik-katamar'].includes(dance.id);
+      const nested = supports.some(span => span.depth === 3) || detailsOnDemand || dance.id === 'chapelloise';
       const bourree = dance.id === 'bourree';
       document.body.classList.toggle('phrase-bourree', bourree);
       const grouped = bourree || nested;
-      const detailsOnDemand = ['drumul-dracului', 'congo-de-captieux', 'tzadik-katamar'].includes(dance.id);
       const offset = grouped ? 24 : 0;
       score.classList.toggle('phrase-grouped', grouped);
       document.body.classList.toggle('phrase-grouped', grouped);
@@ -143,14 +156,15 @@ export function createPhraseStructure(seek: (time: number) => void) {
       document.body.classList.toggle('phrase-details-on-demand', detailsOnDemand);
       const total = phraseBeats(dance.structure.phrase);
       const beatsPerPhrase = musicalBeatsPerPhrase(dance);
-      const spans = phraseSpans(dance.structure.phrase);
-      const groups = nested ? spans.filter(span => span.depth === 1) : dance.sections.map(section => ({name:section.name,start:section.start*beatsPerPhrase,beats:section.duration*beatsPerPhrase,detail:section.detail}));
+      const groups = nested ? spans.filter(span => span.depth === 1) : dance.sections.map(section => ({
+        name: section.name, start: section.start * beatsPerPhrase, beats: section.duration * beatsPerPhrase,
+      }));
       const motifDepth = nested ? 2 : 1;
       const motifs = spans.filter(span => span.depth === motifDepth);
       const actions = spans.filter(span => span.depth === motifDepth + 1);
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       svg.classList.add('phrase-edges');
-      const baseline = detailsOnDemand ? 36 : bourree ? 56 : 60;
+      const baseline = footwork ? 58 : detailsOnDemand ? 36 : bourree ? 56 : 60;
       svg.setAttribute('viewBox', `0 0 1000 ${baseline + offset}`);
       svg.setAttribute('preserveAspectRatio', 'none');
       svg.setAttribute('aria-hidden', 'true');
@@ -168,17 +182,25 @@ export function createPhraseStructure(seek: (time: number) => void) {
       // Draw each shared edge once. Labels never change the beat geometry.
       edge(0, baseline, 1000, baseline, '#b6b8c1');
       const palette = ['#747aac', '#a17496', '#73899a', '#8b819e'];
+      // Colour the two travelling triples alike, while the turn starts a new section.
+      const footColors = ['#545b98', '#8d4676'];
+      const groupColors = groups.map((group, index) => footwork
+        ? footColors[groups.findIndex(g => g.name === group.name) % footColors.length]!
+        : palette[index % palette.length]!);
       const motifColors = new Map<string, string>();
       const sectionColors = new Map<number, string>();
       const bracket = (start: number, end: number, top: number, color: string) => {
-        edge(start, top, end, top, color);
-        edge(start, top, start, top + 6, color);
-        edge(end, top, end, top + 6, color);
+        const stroke = footwork ? (color === footColors[0] ? '#929ac0' : '#b994ad') : color;
+        const tip = top + (footwork ? 7 : 6);
+        edge(start, top, end, top, stroke);
+        edge(start, top, start, tip, stroke);
+        edge(end, top, end, tip, stroke);
+        if (footwork && top + offset === 8 && start > 0) edge(start, tip, start, top + 24, '#d0d2db');
       };
       if (grouped) for (const [index, group] of groups.entries()) {
         const start = group.start / total;
         const width = group.beats / total;
-        const color = palette[index % palette.length]!;
+        const color = groupColors[index]!;
         bracket(start * 1000, (start + width) * 1000, 8 - offset, color);
         const label = document.createElement('button');
         label.type = 'button'; label.className = 'phrase-group';
@@ -190,7 +212,8 @@ export function createPhraseStructure(seek: (time: number) => void) {
       }
       for (const section of motifs) {
         if (!motifColors.has(section.name)) motifColors.set(section.name, palette[motifColors.size % palette.length]!);
-        const color = grouped ? palette[groups.findIndex(group => section.start >= group.start && section.start < group.start+group.beats) % palette.length]! : motifColors.get(section.name)!;
+        const groupIndex = groups.findIndex(g => section.start >= g.start && section.start < g.start + g.beats);
+        const color = grouped || footwork ? groupColors[groupIndex]! : motifColors.get(section.name)!;
         sectionColors.set(section.start, color);
         const start = section.start / total, end = (section.start + section.beats) / total;
         bracket(start * 1000, end * 1000, 8, color);
@@ -198,8 +221,9 @@ export function createPhraseStructure(seek: (time: number) => void) {
         label.type = 'button'; label.className = 'phrase-section';
         label.style.left = `${start * 100}%`; label.style.width = `${(end-start) * 100}%`;
         label.style.color = color;
-        const group = grouped ? groups.find(group => section.start >= group.start && section.start < group.start + group.beats) : undefined;
-        let detail: string | undefined;
+        const group = grouped ? groups[groupIndex] : undefined;
+        let detail = footwork ? section.detail : undefined;
+        if (footwork && dance.roles) detail = `Leader’s steps\n${section.detail}`;
         if (detailsOnDemand) {
           detail = dance.id === 'drumul-dracului'
             ? actions.filter(action => action.start >= section.start && action.start < section.start + section.beats)
@@ -212,20 +236,29 @@ export function createPhraseStructure(seek: (time: number) => void) {
       }
       // Share a label across two identical bourrée steps, keeping both seek and hover targets.
       const pairs = bourree ? phraseRepeats(dance.structure.phrase).filter(r => r.times === 2) : [];
-      for (const span of detailsOnDemand ? [] : actions) {
+      const bottomRow = footwork ? supports : detailsOnDemand ? [] : actions;
+      for (const span of bottomRow) {
         const x = span.start / total;
         const parent = motifs.find(motif => span.start >= motif.start && span.start < motif.start + motif.beats)!;
         const pair = pairs.find(r => r.name === span.name && span.start >= r.start && span.start < r.start + r.beats);
-        if (!pair || span.start === pair.start) {
+        if (!footwork && (!pair || span.start === pair.start)) {
           bracket(x * 1000, (span.start + (pair?.beats ?? span.beats)) / total * 1000, 32, sectionColors.get(parent.start)!);
         }
         edge(x * 1000, baseline - 5, x * 1000, baseline, '#b6b8c1');
         const button = document.createElement('button');
-        button.type = 'button'; button.className = 'phrase-action';
-        button.style.color = sectionColors.get(parent.start)!;
+        button.type = 'button';
+        button.className = footwork ? 'phrase-foot' : 'phrase-action';
+        if (!footwork) button.style.color = sectionColors.get(parent.start)!;
         button.style.left = `${x * 100}%`; button.style.width = `${span.beats / total * 100}%`;
         const group = grouped ? groups.find(group => span.start >= group.start && span.start < group.start + group.beats) : undefined;
-        describe(button, span.name, [...(group ? [group.name] : []), parent.name], span.start, span.beats, bourree ? span.detail : undefined);
+        const path = [...(group ? [group.name] : []), parent.name];
+        if (span.foot) {
+          const foot = dance.roles ? `Leader’s ${span.foot.toLowerCase()} foot` : `${span.foot} foot`;
+          const label = describe(button, foot, path, span.start, span.beats, span.detail);
+          label.textContent = (span.name === 'Lower' ? 'Sink ' : '') + span.foot[0];
+        } else {
+          describe(button, span.name, path, span.start, span.beats, bourree ? span.detail : undefined);
+        }
         if (pair) button.classList.add('paired-step', span.start === pair.start ? 'pair-start' : 'pair-end');
         button.dataset.action = span.name.toLowerCase();
         button.addEventListener('click', () => seek(span.start / beatsPerPhrase));

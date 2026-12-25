@@ -12,7 +12,7 @@ const expected = {
   cercle: {beats:64, starts:[0,8,16,24,32]},
   'branle-de-noirmoutier': {beats:32, starts:[0,8,16,24]},
   waltz: {beats:6, starts:[0,3]},
-  schottische: {beats:8, starts:[0,4]},
+  schottische: {beats:8, starts:[0,2,4]},
   mazurka: {beats:12, starts:[0,6]},
   'hanter-dro': {beats:12, starts:[0,3,6,9]},
   'an-dro': {beats:16, starts:[0,4,8,12]},
@@ -98,15 +98,35 @@ test('Mazurka preserves two-beat lowering, third-beat transfer, and three walkin
 const movements = (id: string) => phraseSpans(dances.find(d=>d.id===id)!.structure!.phrase)
   .filter(span=>span.depth===2);
 
-test('lateral motifs expose each main-beat movement, not only each two-beat step',()=>{
-  for(const [id,names] of [
-    ['hanter-dro',['Left','Left','Close']],
-    ['an-dro',['Left','Left','In place','In place']],
-    ['schottische',['Left','Left','Right','Right']],
-  ] as const) {
-    assert.deepEqual(movements(id).slice(0,names.length).map(span=>[span.name,span.beats]),names.map(name=>[name,1]));
+test('footwork preserves complete movement blocks and mirrored Mazurka bars', () => {
+  const shape = (id: string, depth: number) => phraseSpans(dances.find(d => d.id === id)!.structure!.phrase)
+    .filter(s => s.depth === depth).map(s => [s.name, s.beats]);
+  assert.deepEqual(shape('schottische', 1), [['Travel left', 2], ['Travel right', 2], ['Turn', 4]]);
+  assert.deepEqual(shape('mazurka', 1), [['Left lead', 6], ['Right lead', 6]]);
+  const bars = [['Weight shift', 3], ['Small steps', 3]];
+  assert.deepEqual(shape('mazurka', 2), [...bars, ...bars]);
+  for (const id of ['hanter-dro', 'an-dro']) {
+    const end = id === 'hanter-dro' ? ['Close', 1] : ['In place', 2];
+    assert.deepEqual(shape(id, 1), Array(4).fill(['Basic step', id === 'hanter-dro' ? 3 : 4]));
+    assert.deepEqual(shape(id, 2), Array(4).fill([['Travel left', 2], end]).flat());
   }
 });
+
+for (const id of ['schottische', 'mazurka', 'hanter-dro', 'an-dro']) {
+  test(`${id}: foot labels match every contact and the animated supporting foot`, () => {
+    const dance = dances.find(d => d.id === id)!;
+    const beats = musicalBeatsPerPhrase(dance);
+    const supports = phraseSpans(dance.structure!.phrase).filter(s => s.foot);
+    const contacts = Array.from({length: dance.duration}, (_, i) =>
+      (dance.phraseContacts?.[i] ?? dance.contacts!).map(beat => i * beats + beat)).flat();
+    assert.deepEqual(supports.map(s => s.start), contacts);
+    for (const [i, span] of supports.entries()) {
+      assert.equal(span.start + span.beats, contacts[i + 1] ?? beats * dance.duration);
+      const frame = dance.frame((span.start + span.beats / 2) / beats, 0);
+      assert.equal(Math.sign(frame.weight), span.foot === 'Left' ? -1 : 1);
+    }
+  });
+}
 
 test('Tzadik uses the same figure names in both timeline views', () => {
   const dance = dances.find(d => d.id === 'tzadik-katamar')!;
