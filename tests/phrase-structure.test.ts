@@ -108,6 +108,18 @@ test('lateral motifs expose each main-beat movement, not only each two-beat step
   }
 });
 
+test('Tzadik uses the same figure names in both timeline views', () => {
+  const dance = dances.find(d => d.id === 'tzadik-katamar')!;
+  const spans = phraseSpans(dance.structure!.phrase);
+  assert.deepEqual(dance.sections.map(s => s.name), ['Walk', 'Rotation']);
+  assert.deepEqual(spans.filter(s => s.depth === 1).map(s => s.name), ['Walk', 'Walk', 'Rotation', 'Rotation']);
+  assert.deepEqual(movements(dance.id).map(s => s.name), [
+    'Forward', 'Sway', 'Forward', 'Sway',
+    'Grapevine', 'Turn', 'Rock R', 'Rock L', 'Sway',
+    'Grapevine', 'Turn', 'Rock R', 'Rock L', 'Sway',
+  ]);
+});
+
 test('Tzadik labels only the two turning beats as a turn',()=>{
   assert.deepEqual(movements('tzadik-katamar').filter(span=>span.name==='Turn').map(span=>[span.start,span.beats]),[[20,2],[36,2]]);
 });
@@ -116,7 +128,7 @@ test('Tzadik groups forward and back under each four-count grapevine',()=>{
   const phrase=dances.find(d=>d.id==='tzadik-katamar')!.structure!.phrase;
   const spans=phraseSpans(phrase);
   assert.deepEqual(spans.filter(s=>s.depth===2&&s.name==='Grapevine').map(s=>[s.start,s.beats]),[[16,4],[32,4]]);
-  assert.deepEqual(spans.filter(s=>s.name==='Forward'||s.name==='Back').map(s=>[s.name,s.depth,s.start,s.beats]),[
+  assert.deepEqual(spans.filter(s=>s.depth===3 && (s.name==='Forward'||s.name==='Back')).map(s=>[s.name,s.depth,s.start,s.beats]),[
     ['Forward',3,16,2],['Back',3,18,2],['Forward',3,32,2],['Back',3,34,2],
   ]);
   for(const start of [16,32]) assert.deepEqual(

@@ -36,8 +36,8 @@ const tzadikSway: Phrase = {
   ...walk('Sway',['Right','Left','Right','Left']),
   detail:'Face the centre and sway right, left, right, left.',
 };
-const tzadikWalk = sequence('Travel', {
-  ...walk('Walk',['Right','Left','Right','Left']),
+const tzadikWalk = sequence('Walk', {
+  ...walk('Forward',['Right','Left','Right','Left']),
   detail:'Walk anticlockwise on right, left, right, left.',
 }, tzadikSway);
 const tzadikRock = (side: 'right' | 'left'): Phrase => {
@@ -51,7 +51,7 @@ const tzadikRock = (side: 'right' | 'left'): Phrase => {
     detail: [open, cross, recover].join(' '),
   };
 };
-const tzadikFigure = sequence('Crossing',
+const tzadikRotation = sequence('Rotation',
   {
     ...sequence('Grapevine',
       sequence('Forward',action('Right',1),action('Left',1)),
@@ -96,7 +96,7 @@ export const danceStructures: Record<string, Phrase> = {
     action('Close',1,'Right closes slightly behind the left on three.')))),
   'an-dro': cycle(repeat(4,sequence('Basic step',
     ...lateral('Left','Left','Right'),...lateral('In place','Right','Left')))),
-  'tzadik-katamar': cycle(repeat(2,tzadikWalk),repeat(2,tzadikFigure)),
+  'tzadik-katamar': cycle(repeat(2,tzadikWalk),repeat(2,tzadikRotation)),
   madison: cycle(
     sequence('Sides',action('Right',4,'Right, left, right to the right; swing the free leg across on four.'),
       action('Left',4,'Left, right, left to the left; swing the free leg across on four.')),
