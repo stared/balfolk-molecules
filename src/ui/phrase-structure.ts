@@ -1,5 +1,5 @@
 import type { Dance } from '../model.ts';
-import { phraseBeats, phraseSpans } from '../engine/phrase-structure.ts';
+import { phraseBeats, phraseRepeats, phraseSpans } from '../engine/phrase-structure.ts';
 import { musicalBeatsPerPhrase } from '../engine/timeline.ts';
 import { $ } from './dom.ts';
 
@@ -70,11 +70,12 @@ export function createPhraseStructure(seek: (time: number) => void) {
     if (button) showTooltip(button); else hideTooltip();
   });
   document.addEventListener('keydown', event => { if (event.key === 'Escape') hideTooltip(); });
-  const describe = (button: HTMLButtonElement, name: string, ancestors: string[], start: number, beats: number) => {
+  const describe = (button: HTMLButtonElement, name: string, ancestors: string[], start: number, beats: number, detail?: string) => {
     button.dataset.label = name;
     const position = beats === 1 ? `Beat ${start + 1}` : `Beats ${start + 1}–${start + beats}`;
     button.dataset.description = `${position}\n${[...ancestors, name].join(' › ')}`;
-    button.setAttribute('aria-label', button.dataset.description);
+    if (detail) button.dataset.description += '\n' + detail;
+    button.setAttribute('aria-label', button.dataset.description!);
     const text = document.createElement('span');
     text.className = 'phrase-label';
     text.textContent = name;
@@ -83,13 +84,14 @@ export function createPhraseStructure(seek: (time: number) => void) {
   const fitLabels = () => {
     hideTooltip();
     if (!score.clientWidth) return;
-    for (const selector of ['.phrase-group', '.phrase-section', '.phrase-action']) {
+    for (const selector of ['.phrase-group', '.phrase-section', '.phrase-action:not(.paired-step)', '.paired-step']) {
       const row = buttons.filter(button => button.matches(selector));
       if (!row.length) continue;
       const style = getComputedStyle(row[0]!);
       measure.font = `${style.fontSize} ${style.fontFamily}`;
       const available = (button: HTMLButtonElement) => {
-        const width = score.clientWidth * parseFloat(button.style.width) / 100;
+        const width = score.clientWidth * parseFloat(button.style.width) / 100
+          * (button.classList.contains('paired-step') ? 2 : 1);
         return Math.max(1, width - (width < 12 ? 0.5 : 4));
       };
       const labels = new Map<string, string>();
@@ -130,7 +132,9 @@ export function createPhraseStructure(seek: (time: number) => void) {
       if (!dance.structure) return;
       // Nested scores expose figure, movement and action; Bourrée groups repeats.
       const nested = ['chapelloise','drumul-dracului','tzadik-katamar','congo-de-captieux'].includes(dance.id);
-      const grouped = dance.id === 'bourree' || nested;
+      const bourree = dance.id === 'bourree';
+      document.body.classList.toggle('phrase-bourree', bourree);
+      const grouped = bourree || nested;
       const detailsOnDemand = dance.id === 'drumul-dracului' || dance.id === 'congo-de-captieux';
       const offset = grouped ? 24 : 0;
       score.classList.toggle('phrase-grouped', grouped);
@@ -146,7 +150,7 @@ export function createPhraseStructure(seek: (time: number) => void) {
       const actions = spans.filter(span => span.depth === motifDepth + 1);
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       svg.classList.add('phrase-edges');
-      const baseline = detailsOnDemand ? 36 : 60;
+      const baseline = detailsOnDemand ? 36 : bourree ? 56 : 60;
       svg.setAttribute('viewBox', `0 0 1000 ${baseline + offset}`);
       svg.setAttribute('preserveAspectRatio', 'none');
       svg.setAttribute('aria-hidden', 'true');
@@ -205,17 +209,23 @@ export function createPhraseStructure(seek: (time: number) => void) {
         label.addEventListener('click', () => seek(section.start / beatsPerPhrase));
         score.append(label); buttons.push(label);
       }
+      // Share a label across two identical bourrée steps, keeping both seek and hover targets.
+      const pairs = bourree ? phraseRepeats(dance.structure.phrase).filter(r => r.times === 2) : [];
       for (const span of detailsOnDemand ? [] : actions) {
         const x = span.start / total;
         const parent = motifs.find(motif => span.start >= motif.start && span.start < motif.start + motif.beats)!;
-        bracket(x * 1000, (span.start + span.beats) / total * 1000, 32, sectionColors.get(parent.start)!);
+        const pair = pairs.find(r => r.name === span.name && span.start >= r.start && span.start < r.start + r.beats);
+        if (!pair || span.start === pair.start) {
+          bracket(x * 1000, (span.start + (pair?.beats ?? span.beats)) / total * 1000, 32, sectionColors.get(parent.start)!);
+        }
         edge(x * 1000, baseline - 5, x * 1000, baseline, '#b6b8c1');
         const button = document.createElement('button');
         button.type = 'button'; button.className = 'phrase-action';
         button.style.color = sectionColors.get(parent.start)!;
         button.style.left = `${x * 100}%`; button.style.width = `${span.beats / total * 100}%`;
         const group = grouped ? groups.find(group => span.start >= group.start && span.start < group.start + group.beats) : undefined;
-        describe(button, span.name, [...(group ? [group.name] : []), parent.name], span.start, span.beats);
+        describe(button, span.name, [...(group ? [group.name] : []), parent.name], span.start, span.beats, bourree ? span.detail : undefined);
+        if (pair) button.classList.add('paired-step', span.start === pair.start ? 'pair-start' : 'pair-end');
         button.dataset.action = span.name.toLowerCase();
         button.addEventListener('click', () => seek(span.start / beatsPerPhrase));
         score.append(button); buttons.push(button);

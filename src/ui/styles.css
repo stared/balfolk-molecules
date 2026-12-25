@@ -235,6 +235,12 @@ a { color: inherit; text-underline-offset: 3px; }
 .phrase-grouped .phrase-section { top: 32px; }
 .phrase-grouped .phrase-action { top: 56px; }
 .has-structure.phrase-grouped:not(.hide-structure) #playhead { top: -84px; }
+.phrase-bourree #phrase-score { height: 80px; }
+.has-structure.phrase-bourree:not(.hide-structure) #playhead { top: -80px; }
+.phrase-bourree .phrase-action { top: 58px; height: 20px; font-size: 10px; }
+.phrase-bourree .paired-step { font-size: 10.5px; }
+.pair-start .phrase-label { position: absolute; left: 0; width: 200%; z-index: 1; }
+.pair-end .phrase-label { display: none; }
 #phrase-score.phrase-details-on-demand { height: 60px; }
 .has-structure.phrase-details-on-demand:not(.hide-structure) #playhead { top: -60px; }
 
