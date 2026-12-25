@@ -18,7 +18,7 @@ export function createPhraseStructure(seek: (time: number) => void) {
     Right: ['R'], Left: ['L'], Step: ['S'], Stamps: ['St', 'S'], Stamp: ['St', 'S'],
     Side: ['Sd', 'S'], Close: ['Cl', 'C'], Cross: ['Cr', 'C'], Recover: ['Rec', 'R'],
     Hold: ['H'], Open: ['O'], Walk: ['W'], Sway: ['Sw', 'S'], Turn: ['T'], Hip: ['H'],
-    'Lean R': ['Ln R', 'LR'], 'Lean L': ['Ln L', 'LL'], Lean: ['Ln', 'L'],
+    'Rock R': ['Rk R', 'R'], 'Rock L': ['Rk L', 'L'],
     Together: ['Tog', 'T'], Apart: ['A'], 'Swap sides': ['Swap', 'Sw'],
     'New partner': ['Partner', 'P'], Settle: ['Set', 'S'], Pass: ['P'], Spring: ['Spr', 'S'],
     Outward: ['Out', 'O'], Return: ['Ret', 'R'], Exchange: ['Exch', 'E'],
@@ -101,7 +101,7 @@ export function createPhraseStructure(seek: (time: number) => void) {
         labels.set(name, choices.find(label => measure.measureText(label).width <= space) ?? choices.at(-1)!);
       }
       // Directional counterparts use the same notation, even if one word is shorter.
-      for (const [left, right] of [['Left', 'Right'], ['Left lead', 'Right lead'], ['Lean L', 'Lean R']] as const) {
+      for (const [left, right] of [['Left', 'Right'], ['Left lead', 'Right lead'], ['Rock L', 'Rock R']] as const) {
         if (labels.has(left) && labels.has(right) && (labels.get(left) !== left || labels.get(right) !== right)) {
           const level = Math.max(
             [left, ...shortLabels[left]!].indexOf(labels.get(left)!),
@@ -135,7 +135,7 @@ export function createPhraseStructure(seek: (time: number) => void) {
       const bourree = dance.id === 'bourree';
       document.body.classList.toggle('phrase-bourree', bourree);
       const grouped = bourree || nested;
-      const detailsOnDemand = dance.id === 'drumul-dracului' || dance.id === 'congo-de-captieux';
+      const detailsOnDemand = ['drumul-dracului', 'congo-de-captieux', 'tzadik-katamar'].includes(dance.id);
       const offset = grouped ? 24 : 0;
       score.classList.toggle('phrase-grouped', grouped);
       document.body.classList.toggle('phrase-grouped', grouped);
@@ -199,13 +199,14 @@ export function createPhraseStructure(seek: (time: number) => void) {
         label.style.left = `${start * 100}%`; label.style.width = `${(end-start) * 100}%`;
         label.style.color = color;
         const group = grouped ? groups.find(group => section.start >= group.start && section.start < group.start + group.beats) : undefined;
-        describe(label, section.name, group ? [group.name] : [], section.start, section.beats);
+        let detail: string | undefined;
         if (detailsOnDemand) {
-          const detail = dance.id === 'congo-de-captieux' ? section.detail : actions.filter(action => action.start >= section.start && action.start < section.start + section.beats)
-            .map(action => action.name).join(' · ');
-          label.dataset.description += `\n${detail}`;
-          label.setAttribute('aria-label', label.dataset.description!);
+          detail = dance.id === 'drumul-dracului'
+            ? actions.filter(action => action.start >= section.start && action.start < section.start + section.beats)
+              .map(action => action.name).join(' · ')
+            : section.detail;
         }
+        describe(label, section.name, group ? [group.name] : [], section.start, section.beats, detail);
         label.addEventListener('click', () => seek(section.start / beatsPerPhrase));
         score.append(label); buttons.push(label);
       }

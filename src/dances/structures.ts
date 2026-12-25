@@ -32,16 +32,34 @@ const circle = sequence('Circle',action('In',4),action('Out',4));
 const mazurkaHalf = (first: string, other: string) => sequence(`${first} lead`,
   action('Lower',2,`Small weight shift onto ${first.toLowerCase()}; soften without travelling.`),
   action('Transfer',1,`Transfer to ${other.toLowerCase()} on three.`),...[first,other,first].map(foot=>action(foot,1,`Small walking step on ${foot.toLowerCase()}.`)));
-const tzadikWalk = sequence('Travel',walk('Walk',['Right','Left','Right','Left']),
-  walk('Sway',['Right','Left','Right','Left']));
+const tzadikSway: Phrase = {
+  ...walk('Sway',['Right','Left','Right','Left']),
+  detail:'Face the centre and sway right, left, right, left.',
+};
+const tzadikWalk = sequence('Travel', {
+  ...walk('Walk',['Right','Left','Right','Left']),
+  detail:'Walk anticlockwise on right, left, right, left.',
+}, tzadikSway);
+const tzadikRock = (side: 'right' | 'left'): Phrase => {
+  const other = side === 'right' ? 'left' : 'right';
+  const open = `Step to the ${side} on your ${side} foot.`;
+  const cross = `Cross your ${other} foot in front and lean inward.`;
+  const recover = `Recover onto your ${side} foot.`;
+  return {
+    ...sequence(side === 'right' ? 'Rock R' : 'Rock L',
+      action('Side',1,open), action('Lean',1,cross), action('Recover',1,recover)),
+    detail: [open, cross, recover].join(' '),
+  };
+};
 const tzadikFigure = sequence('Crossing',
-  sequence('Grapevine',
-    sequence('Forward',action('Right',1),action('Left',1)),
-    sequence('Back',action('Right',1,'Continue anticlockwise, walking backwards.'),action('Left',1,'Continue anticlockwise, walking backwards.'))),
-  {...walk('Turn',['Right','Left']), detail:'Turn right on right, left, travelling anticlockwise; finish facing inward.'},
-  sequence('Lean R',action('Side',1,'Right opens right.'),action('Lean',1,'Left crosses; incline inward over the support.'),action('Recover',1,'Recover onto right.')),
-  sequence('Lean L',action('Side',1,'Left opens left.'),action('Lean',1,'Right crosses; incline inward over the support.'),action('Recover',1,'Recover onto left.')),
-  walk('Sway',['Right','Left','Right','Left']));
+  {
+    ...sequence('Grapevine',
+      sequence('Forward',action('Right',1),action('Left',1)),
+      sequence('Back',action('Right',1),action('Left',1))),
+    detail:'Step forward on right, left, then backward on right, left. Keep travelling anticlockwise.',
+  },
+  {...walk('Turn',['Right','Left']), detail:'Turn right on right, left, travelling anticlockwise. Finish facing inward.'},
+  tzadikRock('right'), tzadikRock('left'), tzadikSway);
 const drumulSide = (name: string): Phrase[] => [
   repeat(2,sequence(name,action('Side',1,`Step ${name.toLowerCase()}.`),action('Close',1))),
   sequence('Stamps',action('Side',1,`One more step ${name.toLowerCase()}.`),

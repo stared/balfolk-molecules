@@ -201,3 +201,12 @@ test('Drumul groups the extra step with stamps while retaining every underlying 
     assert.equal(end,64);
   }
 });
+
+test('Tzadik keeps mirrored three-count rocks and their footwork in both crossings', () => {
+  const rocks = movements('tzadik-katamar').filter(span => span.name.startsWith('Rock'));
+  assert.deepEqual(rocks.map(({name, start, beats}) => [name, start, beats]), [
+    ['Rock R', 22, 3], ['Rock L', 25, 3], ['Rock R', 38, 3], ['Rock L', 41, 3],
+  ]);
+  assert.match(rocks[0]!.detail, /left foot in front.*Recover onto your right foot/);
+  assert.match(rocks[1]!.detail, /right foot in front.*Recover onto your left foot/);
+});
