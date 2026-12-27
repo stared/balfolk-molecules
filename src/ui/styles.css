@@ -244,6 +244,24 @@ a { color: inherit; text-underline-offset: 3px; }
 #phrase-score.phrase-details-on-demand { height: 60px; }
 .has-structure.phrase-details-on-demand:not(.hide-structure) #playhead { top: -60px; }
 
+/* Dense movement labels keep their full beat widths and touch targets. */
+.compact-score .phrase-action, .compact-score.phrase-details-on-demand .phrase-section { font-size: 10px; }
+.compact-score[data-dance="madison"] .phrase-action,
+.compact-score[data-dance="cercle"] .phrase-action { font-size: 11.5px; }
+#phrase-score.compact-score.phone-score button { font-size: 10px; }
+.phone-caption { display: none; }
+.phone-score .phone-caption {
+  display: block;
+  position: absolute;
+  top: 32px;
+  line-height: 24px;
+  font-size: 10px;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.phone-score .shares-caption .phrase-label, .phone-score .caption-divider { opacity: 0; }
+
 /* The support strip follows the beat ruler independently of movement brackets. */
 .has-footwork { --score-height: 58px; }
 .has-footwork.phrase-grouped { --score-height: 82px; }

@@ -3,6 +3,28 @@ import { phraseBeats, phraseRepeats, phraseSpans } from '../engine/phrase-struct
 import { musicalBeatsPerPhrase } from '../engine/timeline.ts';
 import { $ } from './dom.ts';
 
+// A shared phone caption spans adjacent movements. Each original button
+// still owns its exact beats, tooltip, keyboard focus and seek target.
+const phoneCaptions: Record<string, readonly [start: number, beats: number, caption: string][]> = {
+  cercle: [[48,16,'Walk then open']],
+  chapelloise: [
+    [0,4,'Walk, turn'],[8,4,'Walk, turn'],[16,4,'Spring'],[20,4,'Cross'],
+    [24,4,'Spring'],[28,4,'Pass'],
+  ],
+  'congo-de-captieux': [
+    [0,8,'In, out'],[8,8,'Arch'],[16,8,'Palms'],[24,8,'Pass'],
+    [32,8,'Cross'],[40,8,'Chase'],[48,8,'Cross'],[56,8,'Reunite'],
+  ],
+};
+const phoneLabels: Record<string, Record<string,string>> = {
+  madison: {'Three steps':'Steps'},
+  cercle: {Everyone:'All',Followers:'Follows',Leaders:'Leads'},
+  chapelloise: {Backward:'Back'},
+  'drumul-dracului': {Stamps:'St'},
+  repasseado: {Greetings:'Greet',Claps:'Clap',Partner:'Pair','In place':'Step'},
+  'congo-de-captieux': {},
+};
+
 /** Static phrase boundaries share the scrubber's exact horizontal scale. */
 export function createPhraseStructure(seek: (time: number) => void) {
   const panel = $('#phrase-structure');
@@ -74,6 +96,7 @@ export function createPhraseStructure(seek: (time: number) => void) {
   document.addEventListener('keydown', event => { if (event.key === 'Escape') hideTooltip(); });
   const describe = (button: HTMLButtonElement, name: string, ancestors: string[], start: number, beats: number, detail?: string) => {
     button.dataset.label = name;
+    button.dataset.beat = String(start);
     const position = beats === 0.5
       ? `Beat ${Math.floor(start) + 1}, ${Number.isInteger(start) ? 'first' : 'second'} half`
       : beats === 1 ? `Beat ${start + 1}` : `Beats ${start + 1}–${start + beats}`;
@@ -90,7 +113,10 @@ export function createPhraseStructure(seek: (time: number) => void) {
     hideTooltip();
     if (!score.clientWidth) return;
     const footwork = document.body.classList.contains('has-footwork');
-    const margin = footwork ? 2 : 4;
+    const compact = phoneLabels[score.dataset.dance ?? ''];
+    const phone = score.clientWidth < 700;
+    score.classList.toggle('phone-score', phone);
+    const margin = footwork ? 2 : compact ? (phone ? 3 : 6) : 4;
     for (const selector of ['.phrase-group', '.phrase-section', '.phrase-action:not(.paired-step)', '.paired-step']) {
       const row = buttons.filter(button => button.matches(selector));
       if (!row.length) continue;
@@ -103,6 +129,10 @@ export function createPhraseStructure(seek: (time: number) => void) {
       };
       const labels = new Map<string, string>();
       for (const name of new Set(row.map(button => button.dataset.label!))) {
+        if (compact) {
+          labels.set(name, phone ? compact[name] ?? name : name);
+          continue;
+        }
         const space = Math.min(...row.filter(button => button.dataset.label === name).map(available));
         const choices = [name, ...(shortLabels[name] ?? [name[0]!])];
         // Preserve the short closing cue at phone widths. Travel has a natural short form.
@@ -129,6 +159,12 @@ export function createPhraseStructure(seek: (time: number) => void) {
         text.style.transform = scale < 1 ? `scaleX(${scale})` : '';
       }
     }
+    if (phone) for (const caption of score.querySelectorAll<HTMLElement>('.phone-caption')) {
+      const style = getComputedStyle(caption);
+      measure.font = `${style.fontSize} ${style.fontFamily}`;
+      const scale = Math.min(1, (caption.clientWidth - 3) / measure.measureText(caption.textContent!).width);
+      caption.style.transform = `scaleX(${scale})`;
+    }
   };
   new ResizeObserver(fitLabels).observe($('#timeline-scroll'));
   return {
@@ -139,13 +175,17 @@ export function createPhraseStructure(seek: (time: number) => void) {
       panel.hidden = !dance.structure;
       document.body.classList.toggle('has-structure', !!dance.structure);
       if (!dance.structure) return;
+      score.dataset.dance = dance.id;
+      const compact = !!phoneLabels[dance.id];
+      const captions = phoneCaptions[dance.id] ?? [];
+      score.classList.toggle('compact-score', compact);
       const spans = phraseSpans(dance.structure.phrase);
       const supports = spans.filter(span => span.foot);
       const footwork = supports.length > 0;
       document.body.classList.toggle('has-footwork', footwork);
       // Nested scores expose figure, movement and action; Bourrée groups repeats.
       const detailsOnDemand = ['drumul-dracului', 'congo-de-captieux', 'tzadik-katamar'].includes(dance.id);
-      const nested = supports.some(span => span.depth === 3) || detailsOnDemand || dance.id === 'chapelloise';
+      const nested = supports.some(span => span.depth === 3) || detailsOnDemand || dance.id === 'repasseado';
       const bourree = dance.id === 'bourree';
       document.body.classList.toggle('phrase-bourree', bourree);
       const grouped = bourree || nested;
@@ -175,6 +215,11 @@ export function createPhraseStructure(seek: (time: number) => void) {
         drawn.add(key);
         const line = document.createElementNS(svg.namespaceURI, 'line');
         for (const [key, value] of Object.entries({x1,y1:y1+offset,x2,y2:y2+offset})) line.setAttribute(key, String(value));
+        // Adjacent steps share one bracket only while their phone caption is visible.
+        if (x1 === x2 && y1 + offset === 32 && captions.some(([start, beats]) =>
+          x1 > start / total * 1000 && x1 < (start + beats) / total * 1000)) {
+          line.classList.add('caption-divider');
+        }
         line.setAttribute('stroke', color);
         line.setAttribute('vector-effect', 'non-scaling-stroke');
         svg.append(line);
@@ -184,9 +229,10 @@ export function createPhraseStructure(seek: (time: number) => void) {
       const palette = ['#747aac', '#a17496', '#73899a', '#8b819e'];
       // Colour the two travelling triples alike, while the turn starts a new section.
       const footColors = ['#545b98', '#8d4676'];
+      const names = [...new Set(groups.map(group => group.name))];
       const groupColors = groups.map((group, index) => footwork
         ? footColors[groups.findIndex(g => g.name === group.name) % footColors.length]!
-        : palette[index % palette.length]!);
+        : palette[(compact ? names.indexOf(group.name) : index) % palette.length]!);
       const motifColors = new Map<string, string>();
       const sectionColors = new Map<number, string>();
       const bracket = (start: number, end: number, top: number, color: string) => {
@@ -222,7 +268,7 @@ export function createPhraseStructure(seek: (time: number) => void) {
         label.style.left = `${start * 100}%`; label.style.width = `${(end-start) * 100}%`;
         label.style.color = color;
         const group = grouped ? groups[groupIndex] : undefined;
-        let detail = footwork ? section.detail : undefined;
+        let detail = footwork || compact ? section.detail : undefined;
         if (footwork && dance.roles) detail = `Leader’s steps\n${section.detail}`;
         if (detailsOnDemand) {
           detail = dance.id === 'drumul-dracului'
@@ -257,12 +303,29 @@ export function createPhraseStructure(seek: (time: number) => void) {
           const label = describe(button, foot, path, span.start, span.beats, span.detail);
           label.textContent = (span.name === 'Lower' ? 'Sink ' : '') + span.foot[0];
         } else {
-          describe(button, span.name, path, span.start, span.beats, bourree ? span.detail : undefined);
+          describe(button, span.name, path, span.start, span.beats, bourree || compact ? span.detail : undefined);
         }
         if (pair) button.classList.add('paired-step', span.start === pair.start ? 'pair-start' : 'pair-end');
         button.dataset.action = span.name.toLowerCase();
         button.addEventListener('click', () => seek(span.start / beatsPerPhrase));
         score.append(button); buttons.push(button);
+      }
+      for (const [start, beats, name] of captions) {
+        const caption = document.createElement('span');
+        caption.className = 'phone-caption';
+        caption.setAttribute('aria-hidden', 'true');
+        caption.textContent = name;
+        caption.style.left = `${start / total * 100}%`;
+        caption.style.width = `${beats / total * 100}%`;
+        for (const button of buttons) {
+          if (!button.matches(detailsOnDemand ? '.phrase-section' : '.phrase-action')) continue;
+          const beat = Number(button.dataset.beat);
+          if (beat >= start && beat < start + beats) {
+            button.classList.add('shares-caption');
+            caption.style.color = button.style.color;
+          }
+        }
+        score.append(caption);
       }
       score.append(svg);
       // Fit complete labelled tiers to the same beat axis, without scrolling.

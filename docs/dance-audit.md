@@ -66,7 +66,7 @@ The displayed twelve-beat variant is the explicitly requested interpretation: a 
 
 The selected formation is now a closed circle, as documented in [the Southern California dance notes](https://socalfolkdance.org/dances/D/Drumul_Dracului.pdf). [Hardwick's notes](https://duramecho.com/Dance/BEECIIFolkDance/Drumul_Dracului.html) describe an open-circle variant; the earlier implementation followed that variant, producing the visible gap. All ten neighbours now remain equally spaced and linked, including the last-to-first pair. The dance belongs to the Circle sidebar group.
 
-Travel has five steps, two stamps and a hold in each direction. Crossing has three four-count rocks followed by three stamps and a hold. The animation retains its crossing-step adaptation with the basic heel-stamp ending, rather than Variation 1's flat stamps at three positions. Support stays on the standing foot during stamps. Three complete hierarchy tiers group right/left travel and rocking/stamps beneath the four repeated figures; finer cells expose travel, crossing/opening, stamps and holds. Checks cover every count, boundary continuity, quiet holds and the full closed hand ring.
+Travel has five steps, two stamps and a hold in each direction. Crossing has three four-count rocks followed by three stamps and a hold. The animation retains its crossing-step adaptation with the basic heel-stamp ending, rather than Variation 1's flat stamps at three positions. Support stays on the standing foot during stamps. Two rows show the repeated figures and movements. Hover or tap to inspect each sequence of steps, stamps and holds. Checks cover every count, boundary continuity, quiet holds and the full closed hand ring.
 
 ## Verification and remaining limits
 
@@ -84,7 +84,7 @@ The follow-up reviewed every score:
 - **An dro:** Left, Left, In place, In place. Half-beat support changes remain in the nested description.
 - **Schottische:** Left, Left, Right, Right, followed by four turning supports. The second half remains continuous in the animation.
 - **Bourrée:** each forward/back bourrée step gets its own two-beat block. The four distinct crossing stages stay separate.
-- **Chapelloise:** the fourth walking count explicitly contains the turn. Together and Apart each contain two visible pulses. Exchanges occupy three moving counts and a separate settling count, matching the animation.
+- **Chapelloise:** the fourth walking count explicitly contains the turn. Together and Apart each span two beats. Exchanges occupy three moving counts and a separate settling count, matching the animation.
 - **Cercle:** retain whole inward/outward walking passages, invitations, swing and promenade. These are continuous figures, unlike the short lateral motifs above; their internal walking counts already appear on the ruler. The final opening remains nested under Promenade.
 - **Waltz:** retain each of the three supporting steps in both mirrored measures. Here Left/Right names feet, not lateral travel.
 - **Mazurka:** retain the two-beat lowering and third-beat transfer; expose all three subsequent walking supports instead of a single Walk block.
@@ -95,16 +95,11 @@ The follow-up reviewed every score:
 These changes describe the existing selected movement more accurately; they do not substitute new choreography. The extra boundaries share the same time axis.
 
 
-### Chapelloise hierarchy correction
-
-The outward and return passages are now separate sequences, not an identical repeat: they travel anticlockwise and clockwise respectively. Their visible children are Forward and Back. The turning fourth step is nested inside Forward because it happens while travelling; similarly, the settling count stays inside each exchange. Together and Apart each contain the two lateral pulses rather than discarding them. This preserves the steps without flattening every level into the same row.
-
-The renderer previously put brackets above repeats but below ordinary phrase titles. Every phrase now has an enclosing bracket above its title, and its children have their own brackets. The transparent-text fallback was also removed: it produced misleading sequences such as blank/Back/blank/Back on narrow screens. The complete labelled score can now be scrolled with its ruler as one strip.
-
-
 ### Fitted hierarchy display
 
-Unnamed repetition brackets are no longer drawn. Repetition remains in the score data, but the visible diagram uses only labelled phrase and movement tiers. Both tiers use the same beat axis. Text scales uniformly within each tier down to 8px for movement detail. If that complete tier cannot fit, it is omitted as a whole and the phrase tier retains the nested steps in its hover description. The diagram never hides isolated labels or requires horizontal scrolling. This replaces the scrolling behavior described in the preceding iteration.
+Each visible row covers the entire cycle on the same beat axis. The two Everyone blocks in Cercle each contain a full inward and outward passage. Madison separates the two side passages so each swing stays visible. Repasseado uses a third row to show individual greetings and swaps. Both roles swap places, with leaders passing through the middle on the way across and followers on the way back.
+
+Chapelloise shows the fourth-step turns, the three moving counts of each exchange and the settling beats. On phones, neighbouring movements can share a caption such as “Walk, turn”. Each movement still has its own tap target and seeks to its original beat. Cercle and Congo use the same approach on narrow screens.
 
 ### Footwork on the beat ruler
 

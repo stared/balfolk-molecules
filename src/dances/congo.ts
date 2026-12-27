@@ -177,21 +177,21 @@ const figures = [
   ['Advance','Walk towards the opposite couple, keeping your partner’s hand.'],
   ['Retreat','Back away together and spring forward on the last step.'],
   ['Advance','Approach again and turn to face your partner.'],
-  ['Pastourelle','Change sides. The follower turns under the joined hands as the leader passes inside.'],
+  ['Underarm','Pastourelle. Change sides. The follower turns under the joined hands as the leader passes inside.'],
   ['Palms','Meet the opposite dancer with a light palm touch.'],
   ['Separate','Move apart and face your own partner for the exchange.'],
-  ['Tiroir','Change sides again. The leader passes behind the follower.'],
+  ['Pass','Tiroir. Change sides again. The leader passes behind the follower.'],
   ['Turn','Turn left. Followers look across the diagonal.'],
   ['Diagonal','Followers pass left shoulders as leaders travel up the short sides.'],
   ['Cross','Leaders pass right shoulders behind the followers.'],
   ['Chase','Travel beside your counterpartner and turn left to look back at them.'],
   ['Turn','Leaders turn left once and a quarter. Followers turn later and lead off diagonally.'],
   ['Diagonal','Followers cross first while leaders round the outside.'],
-  ['Home','Leaders cross back. Followers turn along the outside.'],
-  ['Play','Leaders lean towards each other, right sides together. Followers travel around the outside.'],
+  ['Cross','Leaders cross back. Followers turn along the outside.'],
+  ['Lean','Leaders lean towards each other, right sides together. Followers travel around the outside.'],
   ['Reunite','Face your partner, take hands and spring back into place.'],
 ] as const;
-const sections = ['Partners','Counterpartners','Outward','Return'].map((name,i) => ({
+const sections = ['Partners','Opposites','Outward','Return'].map((name,i) => ({
   name, start:i*4, duration:4, detail:figures.slice(i*4,i*4+4).map(([title])=>title).join(', '),
 }));
 const phrase: Phrase = {

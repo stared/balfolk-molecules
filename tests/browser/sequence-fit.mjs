@@ -12,7 +12,7 @@ const geometry = page => page.locator('#phrase-score button,.floor-area,.player-
 try {
   for (const width of [320,390,768,1440]) {
     const page = await browser.newPage({viewport:{width,height:900}, reducedMotion:'reduce'});
-    for (const dance of ['drumul-dracului','tzadik-katamar','chapelloise','bourree','waltz','cercle','hanter-dro','an-dro','mazurka','schottische','branle-de-noirmoutier','congo-de-captieux']) {
+    for (const dance of ['drumul-dracului','tzadik-katamar','chapelloise','bourree','waltz','cercle','madison','repasseado','hanter-dro','an-dro','mazurka','schottische','branle-de-noirmoutier','congo-de-captieux']) {
       await page.goto(`${origin}/?dance=${dance}`, {waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>document.querySelector('#phrase-score .phrase-label'));
       await page.evaluate(()=>new Promise(requestAnimationFrame));
@@ -24,6 +24,8 @@ try {
           name:button.getAttribute('aria-label'), text:button.textContent,
           display:getComputedStyle(button).display,
           cell:button.getBoundingClientRect().toJSON(),
+          end:(button.classList.contains('pair-start') ? button.nextElementSibling : button).getBoundingClientRect().right,
+          sharedEnd:button.classList.contains('pair-end'),
           label:button.querySelector('span').getBoundingClientRect().toJSON(),
         })),
       }));
@@ -32,34 +34,40 @@ try {
       for (const cell of state.cells) {
         assert.ok(cell.name && cell.text, 'Every cell retains its full accessible name and visible label');
         assert.notEqual(cell.display,'none',`${dance}: hidden tier`);
-        assert.ok(cell.label.left>=cell.cell.left-0.6 && cell.label.right<=cell.cell.right+0.6,`${dance}: ${cell.name} exceeds cell`);
+        if (!cell.sharedEnd) assert.ok(cell.label.left>=cell.cell.left-0.6 && cell.label.right<=cell.end+0.6,`${dance}: ${cell.name} exceeds cell`);
+      }
+      if (['chapelloise','cercle','congo-de-captieux'].includes(dance)) {
+        const captions = await page.locator('.phone-caption:visible').allTextContents();
+        assert.equal(captions.length, state.width>=702 ? 0 : {chapelloise:6,cercle:1,'congo-de-captieux':8}[dance]);
       }
       if (dance==='drumul-dracului') {
         assert.equal(await page.locator('.phrase-group').count(),4);
-        assert.equal(await page.locator('.phrase-section').count(),20);
+        assert.equal(await page.locator('.phrase-section').count(),16);
         assert.equal(await page.locator('.phrase-action').count(),0);
       }
-      if (dance==='tzadik-katamar') {
-        for (const row of ['.phrase-group','.phrase-section','.phrase-action']) {
+      if (dance==='repasseado' || dance==='tzadik-katamar') {
+        const rows=['.phrase-group','.phrase-section'];
+        if (dance==='repasseado') rows.push('.phrase-action');
+        for (const row of rows) {
           const cells=await page.locator(row).evaluateAll(es=>es.map(e=>e.getBoundingClientRect().toJSON()));
           const score=await page.locator('#phrase-score').boundingBox();
           let end=score.x;
           for (const cell of cells) {
-            assert.ok(Math.abs(cell.x-end)<0.1,`${row}: gap or overlap in Tzadik`);
+            assert.ok(Math.abs(cell.x-end)<0.1,`${row}: gap or overlap in ${dance}`);
             end=cell.right;
           }
-          assert.ok(Math.abs(end-score.x-score.width)<0.1,`${row}: incomplete Tzadik cycle`);
+          assert.ok(Math.abs(end-score.x-score.width)<0.1,`${row}: incomplete ${dance} cycle`);
         }
       }
     }
     await page.close();
   }
-  console.log('PASS complete sequences and contained labels: 12 dances at four widths');
+  console.log('PASS complete sequences and contained labels: 14 dances at four widths');
 
   const page = await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
   page.setDefaultTimeout(5000);
   await page.goto(`${origin}/?dance=drumul-dracului`,{waitUntil:'domcontentloaded'});
-  const cross = page.locator('.phrase-section').nth(12);
+  const cross = page.locator('.phrase-section').nth(8);
   await page.waitForFunction(()=>document.querySelector('#phrase-score .phrase-label'));
   const stable = await geometry(page);
   await cross.hover();
@@ -98,7 +106,7 @@ try {
   const last = touch.locator('.phrase-section').last();
   const box = await last.boundingBox();
   await touch.touchscreen.tap(box.x+box.width/2,box.y+box.height-2);
-  assert.match(await touch.getByRole('tooltip').textContent(),/Crossing › Stamps/);
+  assert.match(await touch.getByRole('tooltip').textContent(),/Crossing › Heels/);
   assert.equal(await touch.getByRole('tooltip').isVisible(),true);
   assert.match(await touch.getByRole('tooltip').textContent(),/Stamp · Stamp · Stamp · Hold/);
   const touchDuration=Number(await touch.locator('#scrub').getAttribute('max'));
@@ -109,6 +117,12 @@ try {
   await snapshot(touch,'mobile-touch-last-movement');
   await touch.locator('h1').tap();
   assert.equal(await touch.getByRole('tooltip').isVisible(),false);
+  await touch.goto(`${origin}/?dance=chapelloise`,{waitUntil:'domcontentloaded'});
+  await touch.locator('.phone-caption').first().waitFor();
+  const turn = touch.locator('[data-action="turn"]').first();
+  await turn.tap();
+  assert.match(await touch.getByRole('tooltip').textContent(),/Beat 4\nOutward › Turn/);
+  assert.equal(Number(await touch.locator('#scrub').inputValue()),0.75);
   await touch.close();
   console.log('PASS hover, focus, Escape, touch, final-movement seeking, resize stability');
 } finally {

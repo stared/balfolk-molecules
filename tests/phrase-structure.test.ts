@@ -19,7 +19,7 @@ const expected = {
   'tzadik-katamar': {beats:48, starts:[0,8,16,32]},
   'drumul-dracului': {beats:64, starts:[0,16,32,48]},
   repasseado: {beats:64, starts:[0,32]},
-  madison: {beats:16, starts:[0,8,12]},
+  madison: {beats:16, starts:[0,4,8,12]},
 };
 for (const dance of dances) test(`${dance.title}: audited duration and phrase boundaries`,()=>{
   assert.ok(dance.structure, 'Every catalog entry must have a structure');
@@ -186,44 +186,59 @@ test('Drumul stamps and holds retain their actual counts',()=>{
 });
 
 
-test('Chapelloise distinguishes outward and return passages without a repeat bracket',()=>{
+test('Chapelloise keeps the two routes and two changes distinct',()=>{
   const score=dances.find(d=>d.id==='chapelloise')!.structure!.phrase;
-  assert.deepEqual(phraseSpans(score).filter(s=>s.depth===1).map(s=>s.name),['Outward','Return','Exchange','Progression']);
+  assert.deepEqual(phraseSpans(score).filter(s=>s.depth===1).map(s=>s.name),['Outward','Return','Swap sides','Change partners']);
   assert.deepEqual(phraseRepeats(score),[]);
-  assert.deepEqual(movements('chapelloise').slice(0,4).map(s=>[s.name,s.beats]),[['Forward',4],['Backward',4],['Forward',4],['Backward',4]]);
-});
-
-
-test('Chapelloise has three complete labelled tiers with four-count movement blocks',()=>{
-  const spans=phraseSpans(dances.find(d=>d.id==='chapelloise')!.structure!.phrase);
-  assert.deepEqual(spans.filter(s=>s.depth===2).map(s=>[s.name,s.start,s.beats]),[
-    ['Forward',0,4],['Backward',4,4],['Forward',8,4],['Backward',12,4],
-    ['Spring',16,4],['Swap sides',20,4],['Spring',24,4],['New partner',28,4],
+  const walk = [['Forward',3],['Turn',1],['Backward',4]];
+  const spring = [['Together',2],['Apart',2]];
+  assert.deepEqual(movements('chapelloise').map(s=>[s.name,s.beats]),[
+    ...walk,...walk,...spring,['Cross',3],['Settle',1],...spring,['Pass',3],['Settle',1],
   ]);
-  for (const depth of [1,2,3]) {
-    let end=0;
-    for (const span of spans.filter(s=>s.depth===depth)) {
-      assert.ok(span.name.trim());
-      assert.equal(span.start,end,`Gap at depth ${depth}`);
-      end+=span.beats;
-    }
-    assert.equal(end,32);
-  }
 });
 
+test('Madison distinguishes free-leg actions from steps',()=>{
+  assert.deepEqual(movements('madison').map(s=>[s.name,s.start]),[
+    ['Three steps',0],['Swing',3],['Three steps',4],['Swing',7],['Three steps',8],['Lift',11],
+    ['Step',12],['Tap',13],['Step',14],['Turn',15],
+  ]);
+});
 
-test('Drumul groups the extra step with stamps while retaining every underlying action',()=>{
+test('Cercle repeats the entire in-out movement and opens on the final two beats',()=>{
+  const score=dances.find(d=>d.id==='cercle')!.structure!.phrase;
+  assert.deepEqual(phraseSpans(score).filter(s=>s.depth===1).map(s=>s.name),['Everyone','Everyone','Followers','Leaders','Partners']);
+  assert.deepEqual(movements('cercle').slice(-4).map(s=>[s.name,s.start]),[
+    ['Meet',28],['Swing',32],['Promenade',48],['Open',62],
+  ]);
+});
+
+test('Repasseado alternates greetings and preserves the steps in place after every swap',()=>{
+  const spans=phraseSpans(dances.find(d=>d.id==='repasseado')!.structure!.phrase);
+  assert.deepEqual(movements('repasseado').map(s=>s.name),[
+    'Opening','Greetings','Greetings','Greetings','Across','Back','Across','Back',
+  ]);
+  const actions=spans.filter(s=>s.depth===3);
+  assert.deepEqual(actions.map(s=>s.start),Array.from({length:16},(_,i)=>4*i));
+  assert.deepEqual(actions.map(s=>s.name),[
+    'Claps','Partner','Other','Partner','Other','Partner','Other','Partner',
+    'Swap','In place','Swap','In place','Swap','In place','Swap','In place',
+  ]);
+  assert.match(actions[8]!.detail,/Leaders/);
+  assert.match(actions[10]!.detail,/Followers/);
+});
+
+test('Drumul groups the fifth step with travel while retaining every underlying action',()=>{
   const dance=dances.find(d=>d.id==='drumul-dracului')!;
   assert.equal(dance.category,'circle');
   assert.equal(dance.formation,undefined);
   const spans=phraseSpans(dance.structure!.phrase);
   assert.deepEqual(spans.filter(s=>s.depth===2).map(s=>[s.name,s.start,s.beats]),[
-    ['Right',0,2],['Right',2,2],['Stamps',4,4],
-    ['Left',8,2],['Left',10,2],['Stamps',12,4],
-    ['Right',16,2],['Right',18,2],['Stamps',20,4],
-    ['Left',24,2],['Left',26,2],['Stamps',28,4],
-    ['Hip',32,4],['Hip',36,4],['Hip',40,4],['Stamps',44,4],
-    ['Hip',48,4],['Hip',52,4],['Hip',56,4],['Stamps',60,4],
+    ['Right',0,5],['Stamps',5,3],
+    ['Left',8,5],['Stamps',13,3],
+    ['Right',16,5],['Stamps',21,3],
+    ['Left',24,5],['Stamps',29,3],
+    ['Hip',32,4],['Hip',36,4],['Hip',40,4],['Heels',44,4],
+    ['Hip',48,4],['Hip',52,4],['Hip',56,4],['Heels',60,4],
   ]);
   for(const depth of [1,2,3]) {
     let end=0;
