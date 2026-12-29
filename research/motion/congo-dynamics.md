@@ -1,6 +1,6 @@
 # Congo de Captieux movement review
 
-23 December 2026. This review and the [64-count comparison](congo-counts.csv) describe the original animation at 3d506d5. See [the rebuilt score](../../docs/congo-de-captieux.md#movement-and-timing) for the changes.
+23 December 2026. This review and the [64-count comparison](congo-counts.csv) describe the original animation at 3d506d5. See [the rebuilt score](../../docs/congo-de-captieux.md#movement-built-from-what-groups-share-december-2026) for the changes.
 
 **Keep the long left turn as a documented option. Change how the chase leads into it.** The eyes make the two roles look radically different during an identical half turn. Then both bodies wait for two beats before starting their next turn. The follower has no diagonal momentum at the start of the return. The meeting just before the reunion loses the most expressive part of the dance.
 

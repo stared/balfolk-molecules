@@ -53,7 +53,7 @@ try {
     const beforeCatch = await facing();
     await loop.check();
     assert.notEqual(await facing(),beforeCatch);
-    await seek(page,15.78);
+    await seek(page,15.7);
     const lifted = () => page.locator('#dancers ellipse').evaluateAll(nodes=>nodes.filter(n=>Number(n.getAttribute('opacity'))>0.2).length);
     assert.equal(await lifted(),0);
     await loop.uncheck();

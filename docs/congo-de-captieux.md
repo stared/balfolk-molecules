@@ -29,44 +29,38 @@ The two routes are mirrored by a half turn for the other couple. A fixed camera 
 
 The sequence retains four figure groups and sixteen movements. Hover, keyboard focus or touch reveals the detailed movement. There is no horizontal sequence scrolling at the tested widths.
 
-Automated checks cover identity, bounds, minimum body separation throughout the cycle, continuous positions/body/head angles, cycle closure, passing shoulders, anticipatory retreat, partner holds and turn direction. Browser checks cover 1440×900, 768×1024, 390×844, 320×568 and 844×390, including playback, seeking, tooltips and switching between Congo and a twelve-couple circle. Screenshots were reviewed and used to tighten the camera bounds and clarify the underarm curve.
+Automated checks cover identity, bounds, minimum body separation, continuity, cycle closure, passing shoulders, the order of the crossings and the two options. Browser checks cover 1440×900, 768×1024, 390×844, 320×568 and 844×390, including playback, seeking, tooltips and switching between Congo and a twelve-couple circle. Screenshots were reviewed and used to tighten the camera bounds and clarify the underarm curve.
 
-## Movement and timing
+## Movement built from what groups share, December 2026
 
-The [four-recording review](../research/motion/congo-dynamics.md) and [count sheet](../research/motion/congo-counts.csv) describe the previous animation at 3d506d5. The rebuilt score uses one-based counts. The two routes pass through separate floor marks with tangents derived from adjacent marks. Turn intervals specify direction and total winding independently of those marks. Each beat has a rebound, including beat two of the long left support.
+An earlier version was solved from a weighted average of three films and scored by its distance to them. That softened the accents and gave crossings a timing nobody danced, so it was discarded. The score is now a list of actions for each role: travel to a place, turn, look at someone. Every action completes, and the next may begin while it settles.
 
-| Counts | Choice in the rebuilt score |
-| --- | --- |
-| 17–20 | The approach slows into the palm touch. Both dancers keep looking towards the other through contact. |
-| 21–28 | The leader travels through the exit. Partners exchange sides and look across the set again before starting the next turn. |
-| 41–44 | The leader releases the look before pivoting. The follower tracks across the turn. |
-| 44–49 | The leader starts turning just before 44 and completes 450° by 47¼. The follower turns 315° from 45 to 47.9 and travels diagonally through 48. The shorter corner turn seen at Boombal is a different variation from the palm exit and is outside this score. |
-| 57–61 | Leaders approach right sides together, lean in and release. Their next heading depends on where the followers arrive. |
-| 61–65 | The partners take a two-hand hold, compress together and open into the next advance. One hand stays connected. Count 65 is the next count 1. |
+### Sources
 
-## Second review against the recordings
+[Pécheux's notation](https://www.dansetrad.fr/fiches/fiches_pdf/Congo_de_Captieux.pdf) gives each figure its purpose, destination and turn. Twelve filmed groups were laid side by side on the same counts, and only what recurs was kept. Counts were fitted to each film's music. In a few films that fit is weak and up to about two counts out, so the sheets support the order of events better than exact timing. One film cuts to another set at 41–61.
 
-These comparisons use the [count sheet](../research/motion/congo-counts.csv) for video times. Its app columns refer to the older implementation. The checkpoint below is 1486ec6.
+[Bonin](https://www.youtube.com/watch?v=821fuchnscU), [Frisse Folk](https://www.youtube.com/watch?v=M0vr8fQoyCQ), [Tradethik](https://www.youtube.com/watch?v=h9noi_8Cr18), [Aix](https://www.youtube.com/watch?v=w_oDHbzSWkQ), [UEsRA49cllo](https://www.youtube.com/watch?v=UEsRA49cllo), [RA-KCRDTMLs](https://www.youtube.com/watch?v=RA-KCRDTMLs), [v0TO89A5B3s](https://www.youtube.com/watch?v=v0TO89A5B3s), [tyQCSgb9j8A](https://www.youtube.com/watch?v=tyQCSgb9j8A), [osCutxNb7Bc](https://www.youtube.com/watch?v=osCutxNb7Bc), [MhUf1avxEvs](https://www.youtube.com/watch?v=MhUf1avxEvs), [U9NSdKtfL1o](https://www.youtube.com/watch?v=U9NSdKtfL1o), [WQQmzGxkWho](https://www.youtube.com/watch?v=WQQmzGxkWho). [Pavanes & Capriols](https://www.youtube.com/watch?v=ndEnPBzvsWY) dances a different sequence.
 
-| Event | Checkpoint | Revised default |
+### What recurs
+
+| Counts | Shape | Attention |
 | --- | --- | --- |
-| 19½, angular difference between eye direction and the other dancer | About 71° each | About 6° and 2° |
-| 27½, counterpartner spacing | 3.5 body diameters | 2.1 diameters |
-| 61 to 62, original partner spacing | 38 to 37.7 floor units | 66 to 39 floor units |
-| Closest approach of partners during the reunion | Near 60½, while still turning towards each other | Near 63.6, during the hold |
-| Peak travel at 120 BPM | 4.21 body diameters per second | 2.59 diameters per second, or 3.68 with the inside loop |
+| 1–12 | Couples advance, retreat and advance, inside hands joined | The opposite couple, then the partner |
+| 13–16 | Follower, leader, leader, follower in line as followers go under the arm | Partner |
+| 17–20 | Palms stay together for about three counts, then all four peel away | Opposite |
+| 21–24 | Separate, turning left to meet the partner | Partner |
+| 25–28 | Followers cross the middle first, leaders come in behind | Opposites, side by side |
+| 33–40 | Followers cross while leaders go outside, then leaders cross between them | Own role in passing, then the opposite |
+| 41–48 | Close duet with the opposite, each turning left | Opposite |
+| 49–56 | The same exchange back | Own role, then the other leader |
+| 57–60 | Leaders meet in the middle while followers wait close to their partners | Leaders on each other |
+| 61–64 | Leaders go to their partners, both brace, followers jump | Partner |
 
-For the palm comparison, take the shortest angle between each dancer’s body angle plus gaze offset and the line to the other dancer. For spacing use centre distance with a diameter of 28. Peak rates use 0.001-beat intervals. These are measurements of the model.
-
-For a separate visual check, Apple Vision neck positions in Frisse Folk at 640 × 360 gave horizontal coordinates of 392 and 564 pixels at 37.53 s, then 433 and 535 pixels at 38.08 s. The projected gap closes by about 41% over that beat. In the model the separation along the approach axis falls from 66 to 39 units. The path was tuned using this footage. Perspective, missed detections and timing uncertainty limit the comparison. The same check at Boombal puts white and purple closer together by 145.27 s than at 144.81 s. The floor view does not reconstruct camera depth.
-
-The full-cycle image motion check used the 90th percentile of camera-corrected flow magnitude in rows 28–119 at the resolution in the [review](../research/motion/congo-dynamics.md). In Frisse Folk and Gennetines there is more movement during count 44 than during 43, before the next diagonal. That informed the earlier start of the corner turn. The crowded Folk et Traditions view does not resolve that timing. Motion elsewhere on the floor contributes to the signal.
+Exact distances, the size of the lean and where the follower waits vary between groups. Those are choices here, not measurements.
 
 ## Lift and release
 
-Compare the green sleeves at [Frisse Folk, 38–40 s](https://www.youtube.com/watch?v=M0vr8fQoyCQ&t=38s) with the purple shirt at [Boombal, 115–117 s](https://www.youtube.com/watch?v=v0TO89A5B3s&t=115s) and [145–147 s](https://www.youtube.com/watch?v=v0TO89A5B3s&t=145s). The follower rises while the pair is still close. Only after the rise do the dancers open up. The earlier animation had already released the second hand and was opening the pair by that point.
-
-The default compresses on 63, shows the follower rising around 63.4, and peaks near 64.1. The second hand stays connected through the peak and releases as the follower descends. The landing carries through the next downbeat. These are animation timings chosen from the sequence visible in the clips. The grid uncertainty precludes assigning the same takeoff count to every dancer. The amount of lift is illustrative.
+The leader returns to the waiting follower, both brace, and the jump carries the follower round the leader to their own place and into the next advance. In the films it falls between about 62½ and 64. The size of the lift is illustrative.
 
 ## Music
 
