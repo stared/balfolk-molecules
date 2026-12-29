@@ -277,3 +277,30 @@ The cycle starts on the first downbeat, after two pickup beats. Both models put 
 Not measured: whether the tune is built in 16-beat phrases, so the choice of this downbeat over the one four, eight or twelve beats later rests on it being the first; no film of dancers on this recording was found. Other browsers' streams were not measured for either recording.
 
 Rejected, all from balfolk events: Les Bottines Artistiques at FEST-i-BALL (x4LnN1kaN3k), Duo Absynthe at Zeist (2fOHZ2wmUfI) and Nijmegen (I8OgT1XQ5hA), Parasol at La Motte 2014 (WlM4jnuldZ0), a FEST-i-BALL jam (TstZPlPirQE) and Bal Folk Illkirch 2023 (l5zsims0z2E). All speed up and were only screened with one beat model, whose tempo readings jump between metrical levels; none was taken through the melody and onset checks used for the Bal Digital take, so they are unmeasured, not shown to be unusable. The tune in the instruction film, "L'Arc-en-ciel" by Corinne Renaud and Gérard Godon, was not found as a recording on YouTube.
+
+## Bal limousine
+
+One count is one bar of three-time, so these tempos are bars a minute.
+
+| Recording | Video | Pulse | Selected start | Selected end | Dance cycles |
+| --- | --- | --- | --- | --- | --- |
+| Ciac Boum — Bal Limousine, Vol 1 | -MdmPJ_FQzw | about 75.5, between 73.8 and 77.7 | 13.660 s | 267.631 s | 5 |
+| Duo Thébaut — Bal Limousine à Lucas, Bal de rêve, 28 January 2012 | 1nchAZ3xS2c | about 75.7, between 74.2 and 78.8 | 4.600 s | 257.166 s | 5 |
+| Duo Shepherd/Gielen — Bal Limousine, Boombal festival 2013 | qk-n-2Lg_t4 | about 77, between 75.6 and 79.7 | 6.894 s | 305.475 s | 6 |
+
+**Pulse.** All three were measured on the Opus stream (itag 251). Both Beat This models (`final0`, `small0`) switch between the footfall and the bar, so the footfalls, about 225 a minute, were tracked by dynamic programming over the onset envelope and both sets of detections. Each was then moved onto detections within 50 ms and smoothed by a straight line through the six on either side. The bar line is the footfall on which both models put most of their downbeats; that stays the same in every sixteen-bar window of the selected passages. Footfalls supported by both models, one and neither: Ciac Boum 731, 210 and 19; Duo Thébaut 789, 116 and 55; Shepherd/Gielen 668, 386 and 98.
+
+**Against the audio.** The maps were moved 25, 15 and 15 ms earlier to sit on the onsets. After that the onset envelope peaks 0 to 10 ms after the map in every one of the sixteen cycles. Only bar lines are stored. The second and third footfalls are drawn at even thirds of the bar, and their onsets lie within 20 ms of that.
+
+**No bar gained or lost.** Bar-synchronous chroma of each sixteen-bar block was compared with the block 64 bars later at shifts of −3 to +3 bars. Where the same tune returns the best shift is zero. Where a medley changes tune there is no match at any shift, so the comparison says nothing across that change.
+
+**Cycle origin.** The Etournias film fixes which part of the tune opens the dance: the ring sets off at 3.8 s and hands part 32 bars later.
+
+- Ciac Boum and Shepherd/Gielen play the same tune. Its 64 bars match the film best at bars 16, 80 and 144 of the album and 8, 72 and 328 at Boombal, against all twelve transpositions.
+- At Boombal the dancers let go of hands 32 bars into the first cycle and again 32 bars into the fourth, after the change of tune.
+- The album has no dancers. Its last two cycles are a second tune, whose origin rests on the count continuing from the first.
+- Duo Thébaut play another tune. Their dancers let go at tracked bar 101, which puts the origin at bar 5. The tune’s own repeats, found without the film, also favour bar 5. The same test gives the known origin exactly for Boombal and for Ciac Boum in London, and is two bars off on a third take, so alone it would not be enough.
+
+**Playback.** All three uploads played in the embedded player, and seeks in the first 25 seconds matched the animation clock. YouTube did not deliver later parts of any video to the automated browser, including a Madison already in the app, so late positions were checked with a simulated player only.
+
+Also measured, not included: Ciac Boum in London, 2015 (SwwCtPoiuTk) and at Ététrad, 2018 (flG36hk0El0), the same band and tune; an unnamed band filmed by girando49 (Fdk3kn6us0U); L’Air Inconnu at CaDansa 2023 (rQWNLQ4CLaI) and Bargainatt at Gennetines 2019 (5j7r8hEzpL8), which have steady maps but other tunes and no clear view of a changeover to fix the origin.

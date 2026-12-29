@@ -53,6 +53,10 @@ export const teachingVideos: Record<string, TeachingVideo[]> = {
     { title: 'Lesson with a 90° right turn', url: 'https://www.youtube.com/watch?v=ZphsCqujYWQ', channel: 'Balfolk Utrecht Online' },
     { title: 'Social dancing in Illkirch', url: 'https://www.youtube.com/watch?v=l5zsims0z2E', channel: 'Jo Walter' },
   ],
+  'bal-limousine': [
+    { title: 'Lesson in Polish, steps and crossings', url: 'https://www.youtube.com/watch?v=Lp4xyg7d26M', channel: 'Fundacja Numinosum' },
+    { title: 'Three couples, whole dance', url: 'https://www.youtube.com/watch?v=4N2DjVPLzzE', channel: 'Les Etournias' },
+  ],
   repasseado: [
     { title: 'Trad Mad Dublin’s quartet demo', url: 'https://www.youtube.com/watch?v=mlELdda0XNE', channel: 'TRADITUM' },
     { title: 'Dancing at Andanças', url: 'https://www.youtube.com/watch?v=sHBKljL--vw', channel: 'MargaPires' },
@@ -76,5 +80,6 @@ function pecheux(title: string, file: string): StepGuide {
 export const stepGuides: Partial<Record<string, StepGuide>> = {
   'hanter-dro': pecheux('French guide to steps and hold', 'Hanter_dro.pdf'),
   'congo-de-captieux': pecheux('French guide to crossings', 'Congo_de_Captieux.pdf#page=4'),
+  'bal-limousine': { title: 'English step notes', author: 'Suzanne Davoust', url: 'https://www.evansvillefolkdancers.com/resources/Notes/B/Bal%20Limousine.pdf' },
   cercle: pecheux('French guide to figure counts', 'Cercle_circassien.pdf'),
 };

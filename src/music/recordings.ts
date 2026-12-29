@@ -2,6 +2,7 @@ import { zniwaDrumulBeats, staryOlsaDrumulBeats } from './drumul-beats.ts';
 import { anDroBeats } from './andro-beats.ts';
 import { hanterPianoBeats } from './hanter-piano-beats.ts';
 import { repertoireMaps } from './repertoire-beats.ts';
+import { ciacBoumLimousineBeats, shepherdLimousineBeats, thebautLimousineBeats } from './bal-limousine-beats.ts';
 import { bottinesMadisonBeats, briavalMadisonBeats, tenBalMadisonBeats } from './madison-beats.ts';
 export interface Recording {
   videoId: string;
@@ -99,6 +100,13 @@ export const recordingsByDance: Readonly<Record<string, readonly Recording[]>> =
     {videoId:'_Zj8kWGUxp0',title:'Alio (Tandem)',artist:'Naragonia',...repertoireMaps.alio},
     {videoId:'OkT2h14eO6A',title:'Mazurská',artist:'ba.fnu',...repertoireMaps.mazurska},
     {videoId:'DLb8aH3CSAY',title:'Šapito perdu',artist:'Folk Knock',...repertoireMaps['folk-mazurka']},
+  ],
+  // One count is a bar of three. The filmed dancers set the start of the cycle
+  // for the two ball recordings; the album follows the same tune.
+  'bal-limousine': [
+    {videoId:'-MdmPJ_FQzw',title:'Bal Limousine',artist:'Ciac Boum',bpm:75.5,variableTempo:true,beats:ciacBoumLimousineBeats},
+    {videoId:'1nchAZ3xS2c',title:'Bal Limousine à Lucas (Bal de rêve 2012)',artist:'Duo Thébaut',bpm:75.7,variableTempo:true,beats:thebautLimousineBeats},
+    {videoId:'qk-n-2Lg_t4',title:'Bal Limousine (Boombal 2013)',artist:'Duo Shepherd/Gielen',bpm:77,variableTempo:true,beats:shepherdLimousineBeats},
   ],
   // Omiri's track, on the stream Chrome plays. A 32-count introduction, then
   // seven full dances; the grid sits within 8 ms of the onsets in every one.

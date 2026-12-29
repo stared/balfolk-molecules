@@ -31,6 +31,7 @@ export const previewMoments: Record<string, number> = {
   'congo-de-captieux': 5.5,
   'repasseado': 3.05,
   'madison': 0.8,
+  'bal-limousine': 8.62,
 };
 export const siteName = 'Balfolk Molecules';
 export const tagline = 'an interactive visualization of European folk dances';

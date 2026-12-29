@@ -80,7 +80,8 @@ export function renderFloor(state: LiveFrame, danceId: string, showContacts = tr
     const weight = Math.max(-1, Math.min(1, d.weight ?? state.weight));
     // Rock around the lower body: a circle alone cannot show rotation about
     // its centre. Eyes follow the lean; facing, hands and travel stay intact.
-    const amplitude = danceId === 'drumul-dracului' ? 5 : danceId === 'schottische' ? 2 : 3;
+    // Bal limousine has three quick steps a bar: more would jerk its glide.
+    const amplitude = danceId === 'bal-limousine' ? 1 : danceId === 'drumul-dracului' ? 5 : danceId === 'schottische' ? 2 : 3;
     const lean = d.bodyLean ?? {x:0,y:0};
     const compression = Math.min(0.06, Math.hypot(lean.x,lean.y)*0.01);
     element.lean.setAttribute('transform', `translate(${lean.x} ${lean.y}) rotate(${rock ? weight * amplitude + (d.hipAngle??0)*0.18 : 0} 0 12) scale(1 ${1-compression})`);
