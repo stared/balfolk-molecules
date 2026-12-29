@@ -5,19 +5,9 @@ BPM controls, and adjustable couple counts.
 
 ## Credits
 
-**Monika Lipska** contributes dance expertise and collaborative reviews of the
-animations. Her feedback shaped Chapelloise's spring and beat alignment, Branle
-de Noirmoutier's movement and hand reconnection, and Hanter-dro's pace and
-movement timing across recordings.
-
-**Krystyna Krupiszewska**, who teaches at Numinosum, reviewed the animations and
-teaching videos. Her feedback corrected the direction dancers spin in Repasseado
-and the moment Branle de Noirmoutier changes direction, and replaced videos that
-showed the steps wrongly with better ones.
-
-**Patrick Verhaeghe** remarked on Bal limousine that followers do not stand still
-while the leaders step in: they dance two bourrée steps, left and right, which
-build the momentum for changing places.
+- **Monika Lipska**: reviews of Chapelloise, Branle de Noirmoutier and Hanter-dro
+- **Krystyna Krupiszewska**: review of Repasseado, Branle de Noirmoutier and teaching videos
+- **Patrick Verhaeghe**: remark on Bal limousine
 
 ## Materials
 
