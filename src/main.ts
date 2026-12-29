@@ -1,5 +1,6 @@
 import { createYouTubePlayer } from './ui/youtube-player.ts';
 import { bourreeRecordings, recordingsByDance } from './music/recordings.ts';
+import { MusicClock } from './engine/music-clock.ts';
 import { musicPosition, timeAtMusicPosition, tempoAtTime } from './engine/music-time.ts';
 import { musicalBeatsPerPhrase, timelineTicks } from './engine/timeline.ts';
 import { createPhraseStructure } from './ui/phrase-structure.ts';
@@ -33,6 +34,7 @@ let recording = itemAt(bourreeRecordings, 0);
 let musicError = '';
 let musicEnded = false;
 let awaitingMusicRestart = false;
+const musicClock = new MusicClock();
 let loadingRecording = false;
 const youtube = createYouTubePlayer($('#youtube-player'), musicChanged, message => {
   if (!withMusic()) return;
@@ -72,7 +74,7 @@ function setupMusic() {
     return button;
   }));
   recording = tracks.find(track => track.videoId === selectedRecordingId) ?? recording;
-  musicError = ''; musicEnded = false; awaitingMusicRestart = false;
+  musicError = ''; musicEnded = false; awaitingMusicRestart = false; musicClock.set(undefined);
   closeMusic();
 }
 function withMusic() { return !!recordingsByDance[dance.id]?.some(track => track.videoId === selectedRecordingId); }
@@ -128,20 +130,26 @@ function restartMusicClock() {
   awaitingMusicRestart = youtube.time >= recording.beats.at(-1)!;
   progress = 0; cycle = 0;
   youtube.seek(recording.beats[0]!);
+  musicClock.set(recording.beats[0]!);
 }
-function followMusic() {
+/** `elapsed` is the seconds played since the last drawn frame. */
+function followMusic(elapsed = 0) {
   if (awaitingMusicRestart) {
     if (youtube.time >= recording.beats.at(-1)!) return;
     awaitingMusicRestart = false;
   }
-  const position = musicPosition(youtube.time, recording.beats, dance.duration * musicalBeatsPerPhrase(dance), musicalBeatsPerPhrase(dance), recording.danceOffset);
+  // The dance waits on its first beat through any introduction.
+  const seconds = musicClock.follow(Math.max(youtube.time, recording.beats[0]!), elapsed);
+  const position = musicPosition(seconds, recording.beats, dance.duration * musicalBeatsPerPhrase(dance), musicalBeatsPerPhrase(dance), recording.danceOffset);
   progress = position.progress; cycle = position.cycle;
 }
 function seekDance(time: number) {
   awaitingMusicRestart = false;
   if (withMusic()) {
     youtube.pause();
-    youtube.seek(timeAtMusicPosition(cycle,time,recording.beats,dance.duration*musicalBeatsPerPhrase(dance),musicalBeatsPerPhrase(dance),recording.danceOffset));
+    const seconds = timeAtMusicPosition(cycle,time,recording.beats,dance.duration*musicalBeatsPerPhrase(dance),musicalBeatsPerPhrase(dance),recording.danceOffset);
+    youtube.seek(seconds);
+    musicClock.set(seconds);
   }
   playing = false; progress = time; if (withMusic()) followMusic(); render();
 }
@@ -309,7 +317,7 @@ $('#play').addEventListener('click', () => {
   } else playing = true;
   render();
 });
-$('#reset').addEventListener('click', () => { if (withMusic()) { youtube.pause(); youtube.seek(recording.beats[0]!); playing = false; musicEnded = false; } progress = 0; cycle = 0; chaos.reset(); live.restart(); if(withMusic()) followMusic(); if(rearrangement && displayed)rearrangement=new FormationChange(displayed,danceFrame()); render(); });
+$('#reset').addEventListener('click', () => { if (withMusic()) { youtube.pause(); youtube.seek(recording.beats[0]!); musicClock.set(recording.beats[0]!); playing = false; musicEnded = false; } progress = 0; cycle = 0; chaos.reset(); live.restart(); if(withMusic()) followMusic(); if(rearrangement && displayed)rearrangement=new FormationChange(displayed,danceFrame()); render(); });
 bigTurn.addEventListener('change', render);
 for (const option of [stepBack,loopInside]) option.addEventListener('change', () => {
   trails.clear();
@@ -412,7 +420,7 @@ async function changeRecording(id: string) {
   musicEnabled = id !== '';
   const selected = recordingsByDance[dance.id]?.find(track => track.videoId === selectedRecordingId);
   if (selected) recording = selected;
-  musicError = ''; musicEnded = false; awaitingMusicRestart = false; progress = 0; cycle = 0; chaos.reset();
+  musicError = ''; musicEnded = false; awaitingMusicRestart = false; musicClock.set(recording.beats[0]!); progress = 0; cycle = 0; chaos.reset();
   updateMusicStatus(); showTempo(); render();
   if (selected) await youtube.load(recording.videoId, recording.beats[0]!);
   loadingRecording = false; updateMusicStatus(); showTempo(); render();
@@ -450,7 +458,9 @@ function animate(time: number) {
   if (withMusic() && !rearrangement) {
     playing = youtube.playing && youtube.state === 1;
     if (youtube.ready) {
-      followMusic();
+      const elapsed = previousTime === undefined ? 0 : (time-previousTime)/1000;
+      if (!playing && !youtube.held && youtube.state === 2) musicClock.settle(Math.max(youtube.time, recording.beats[0]!), elapsed);
+      followMusic(playing ? elapsed*youtube.rate : 0);
       if (playing && !awaitingMusicRestart && youtube.time >= recording.beats.at(-1)!) {
         youtube.pause(); playing = false; musicEnded = true;
       }

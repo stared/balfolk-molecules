@@ -129,6 +129,8 @@ export function createYouTubePlayer(container: HTMLElement, changed: () => void,
       lastTime = Number.isFinite(time) ? time : 0;
       return lastTime;
     },
+    /** Paused or placed by the app, so the reported time is deliberately frozen. */
+    get held() { return heldTime !== undefined; },
     get rate() { const rate = ready ? player!.getPlaybackRate() : 1; return Number.isFinite(rate) && rate > 0 ? rate : 1; },
     play() {
       // A tap during iframe setup belongs only to this load generation.
