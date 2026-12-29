@@ -163,7 +163,7 @@ const initialPairCount = Number.isInteger(requestedPairs) && requestedPairs > 0 
 const frontPageDance = 'chapelloise';
 let dance = dances.find(d => d.id === (danceAtLocation() ?? frontPageDance))!;
 const variablePairs = (dance: Dance) => !!dance.roles && dance.category !== 'set';
-const circles = new Map(dances.filter(variablePairs).map(d=>[d.id,new CircleLive(initialPairCount,d.frame,d.progression)]));
+const circles = new Map(dances.filter(variablePairs).map(d=>[d.id,new CircleLive(initialPairCount,d.frame,d.progression,d.cycleTurn)]));
 function activeCircle(): CircleLive {
   const circle=circles.get(dance.id) ?? circles.get('chapelloise');
   if(!circle)throw new Error('Missing circle');

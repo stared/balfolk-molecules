@@ -15,5 +15,6 @@ test('each dance uses musical beats, including the two-beat bourrée step', () =
   expected['congo-de-captieux']=120;
   expected['repasseado']=150;
   expected['madison']=120;
+  expected['bal-limousine']=75;
   for(const dance of dances)assert.equal(defaultBpm(dance),expected[dance.id],dance.id);
 });

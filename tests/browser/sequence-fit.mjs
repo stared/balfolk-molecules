@@ -12,7 +12,7 @@ const geometry = page => page.locator('#phrase-score button,.floor-area,.player-
 try {
   for (const width of [320,390,768,1440]) {
     const page = await browser.newPage({viewport:{width,height:900}, reducedMotion:'reduce'});
-    for (const dance of ['drumul-dracului','tzadik-katamar','chapelloise','bourree','waltz','cercle','madison','repasseado','hanter-dro','an-dro','mazurka','schottische','branle-de-noirmoutier','congo-de-captieux']) {
+    for (const dance of ['drumul-dracului','tzadik-katamar','chapelloise','bourree','waltz','cercle','madison','repasseado','hanter-dro','an-dro','mazurka','schottische','branle-de-noirmoutier','congo-de-captieux','bal-limousine']) {
       await page.goto(`${origin}/?dance=${dance}`, {waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>document.querySelector('#phrase-score .phrase-label'));
       await page.evaluate(()=>new Promise(requestAnimationFrame));
@@ -45,9 +45,9 @@ try {
         assert.equal(await page.locator('.phrase-section').count(),16);
         assert.equal(await page.locator('.phrase-action').count(),0);
       }
-      if (dance==='repasseado' || dance==='tzadik-katamar') {
+      if (['repasseado','tzadik-katamar','bal-limousine'].includes(dance)) {
         const rows=['.phrase-group','.phrase-section'];
-        if (dance==='repasseado') rows.push('.phrase-action');
+        if (dance!=='tzadik-katamar') rows.push('.phrase-action');
         for (const row of rows) {
           const cells=await page.locator(row).evaluateAll(es=>es.map(e=>e.getBoundingClientRect().toJSON()));
           const score=await page.locator('#phrase-score').boundingBox();
@@ -62,7 +62,7 @@ try {
     }
     await page.close();
   }
-  console.log('PASS complete sequences and contained labels: 14 dances at four widths');
+  console.log('PASS complete sequences and contained labels: 15 dances at four widths');
 
   const page = await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
   page.setDefaultTimeout(5000);

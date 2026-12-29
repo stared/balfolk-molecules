@@ -23,6 +23,7 @@ const phoneLabels: Record<string, Record<string,string>> = {
   'drumul-dracului': {Stamps:'St'},
   repasseado: {Greetings:'Greet',Claps:'Clap',Partner:'Pair','In place':'Step'},
   'congo-de-captieux': {},
+  'bal-limousine': {Step:'S',Partner:'New',Pass:'P',In:'I'},
 };
 
 /** Static phrase boundaries share the scrubber's exact horizontal scale. */
@@ -185,7 +186,7 @@ export function createPhraseStructure(seek: (time: number) => void) {
       document.body.classList.toggle('has-footwork', footwork);
       // Nested scores expose figure, movement and action; Bourrée groups repeats.
       const detailsOnDemand = ['drumul-dracului', 'congo-de-captieux', 'tzadik-katamar'].includes(dance.id);
-      const nested = supports.some(span => span.depth === 3) || detailsOnDemand || dance.id === 'repasseado';
+      const nested = supports.some(span => span.depth === 3) || detailsOnDemand || dance.id === 'repasseado' || dance.id === 'bal-limousine';
       const bourree = dance.id === 'bourree';
       document.body.classList.toggle('phrase-bourree', bourree);
       const grouped = bourree || nested;

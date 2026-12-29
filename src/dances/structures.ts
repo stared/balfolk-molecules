@@ -126,6 +126,16 @@ export const danceStructures: Record<string, Phrase> = {
     sequence('Forward',action('Step',1,'Step forward on the left.'),action('Tap',1,'Tap the right foot without taking weight.'),
       action('Step',1,'Step right. For the big turn, wind up to the right.'),
       action('Turn',1,'Switch feet and turn 90° right, or 270° left with Big turn.'))),
+  // One beat is one bar of three-time: three footfalls.
+  'bal-limousine': cycle(
+    sequence('Circle',repeat(4,{
+      ...sequence('Go left',repeat(4,action('Step',2,'Left, right, left travelling; then right, left, right almost on the spot.'))),
+      detail:'Hands joined, eight three-steps to the left, every other one closing.'})),
+    sequence('Crossings',repeat(8,{
+      ...sequence('Partner',
+        action('In',2,'Leaders dance two three-steps to the centre. Followers wait in place.'),
+        action('Pass',2,'Leaders come back out. Followers turn left across in front to the next leader.')),
+      detail:'Followers move on to the next leader on their left.'}))),
   repasseado: cycle(
     sequence('Ring',
       sequence('Opening',action('Claps',4,'Three claps toward the centre. Open out on four.'),greetPartner),
