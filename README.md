@@ -15,6 +15,10 @@ teaching videos. Her feedback corrected the direction dancers spin in Repasseado
 and the moment Branle de Noirmoutier changes direction, and replaced videos that
 showed the steps wrongly with better ones.
 
+**Patrick Verhaeghe** remarked on Bal limousine that followers do not stand still
+while the leaders step in: they dance two bourrée steps, left and right, which
+build the momentum for changing places.
+
 ## Materials
 
 The dance catalog, movement descriptions, and music selection draw on these general references:

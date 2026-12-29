@@ -48,7 +48,7 @@ The animation was then measured the same way, from the screen: 60 screenshots a 
 
 ## The two steps before the crossing
 
-The first published version had followers wait. A dancer corrected this: they keep dancing, from left to right in two bourrée steps, and this builds the momentum for changing places. Dancers often forget it on the floor.
+The first published version had followers wait. Patrick Verhaeghe corrected this: they keep dancing, from left to right in two bourrée steps, and this builds the momentum for changing places. Dancers often forget it on the floor.
 
 Our error had two causes. We took the wait from the one lesson where followers do step in place. The Etournias followers were recorded as “not tracked”, although their tracks do cover these two bars. The written notes already said that followers step left-right-left, right-left-right.
 

@@ -126,7 +126,7 @@ test('followers cross at a dancing pace, whatever the size of the ring', () => {
   }
 });
 test('followers dance left, then right, before they cross', () => {
-  // A dancer's correction: nobody waits here. Tracked followers are
+  // Patrick Verhaeghe's remark: nobody waits here. Tracked followers are
   // furthest left just after the first beat and furthest right late in the
   // second bar, 0.1 to 0.5 m apart, and have mostly crossed after three bars.
   for (const pairs of [3, 5, 8, 12]) for (let figure = 1; figure < crossings; figure++) {
