@@ -43,7 +43,7 @@ In Lombers the end dancers move through the gap as the lines reform. Compare the
 The workshop and deck close-ups show short closing steps. The New York chain has a shared pulse with individual differences in bounce. The deep collective dip in Klamm is a distinct variant.
 
 * 2oPcCYtzECM [14–18 s](https://www.youtube.com/watch?v=2oPcCYtzECM&t=14s)
-* 94qL6c0wVUA [126–130 s](https://www.youtube.com/watch?v=94qL6c0wVUA&t=126s)
+* 94qL6c0wVUA [126–130 s](https://www.youtube.com/watch?v=94qL6c0wVUA&t=126s) Rejected by a teacher in December 2026, see [the correction](teaching-review.md#correction-after-a-teachers-review).
 * jL9VIbuE3gk [14–18 s](https://www.youtube.com/watch?v=jL9VIbuE3gk&t=14s)
 * 6_RRLdmzacY [27–31 s](https://www.youtube.com/watch?v=6_RRLdmzacY&t=27s)
 
@@ -84,8 +84,8 @@ The lesson opens the swing into promenade. At Le Bal de l’Aube neighbouring co
 
 The single row shows the supporting knee yielding under the kicks. In Paris the rows release and pass. The workshop gives a clear approach and retreat. These views support the pulse more strongly than an exact split of the turn into two halves.
 
-* eQNkqVfkG4o [34–39 s](https://www.youtube.com/watch?v=eQNkqVfkG4o&t=34s)
-* Ui6s1Xsz7bc [55–61 s](https://www.youtube.com/watch?v=Ui6s1Xsz7bc&t=55s)
+* eQNkqVfkG4o [34–39 s](https://www.youtube.com/watch?v=eQNkqVfkG4o&t=34s) Rejected by a teacher in December 2026, see [the correction](teaching-review.md#correction-after-a-teachers-review).
+* Ui6s1Xsz7bc [55–61 s](https://www.youtube.com/watch?v=Ui6s1Xsz7bc&t=55s) Rejected by a teacher in December 2026, see [the correction](teaching-review.md#correction-after-a-teachers-review).
 * sHsbVJ3AOTM [8–12 s](https://www.youtube.com/watch?v=sHsbVJ3AOTM&t=8s)
 
 ## Waltz

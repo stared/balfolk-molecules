@@ -10,6 +10,11 @@ animations. Her feedback shaped Chapelloise's spring and beat alignment, Branle
 de Noirmoutier's movement and hand reconnection, and Hanter-dro's pace and
 movement timing across recordings.
 
+**Krystyna Krupiszewska**, who teaches at Numinosum, reviewed the animations and
+teaching videos. Her feedback corrected the direction dancers spin in Repasseado
+and the moment Branle de Noirmoutier changes direction, and replaced videos that
+showed the steps wrongly with better ones.
+
 ## Materials
 
 The dance catalog, movement descriptions, and music selection draw on these general references:
@@ -34,7 +39,7 @@ Recording choices and animation checks: [shortlist](docs/recording-shortlist.md)
 
 **Learn this dance** opens a selection of lessons, demonstrations, social dancing and written guides. Choosing a link pauses playback and opens the resource in a new tab.
 
-Before adding a link to [videos.ts](src/dances/videos.ts), try learning a specific movement from it. Check the figure against the animation and label variations. A second video should teach something distinct, such as how couples adjust their spacing on a crowded floor. Choose footage independently of the music used for playback.
+Before adding a link to [videos.ts](src/dances/videos.ts), try learning a specific movement from it. Check that the steps are right, against a trusted teacher's film, and read the comments. Check the figure against the animation and label variations. A second video should teach something distinct, such as how couples adjust their spacing on a crowded floor. Choose footage independently of the music used for playback.
 
 Give each video a short title and credit the uploading channel. Link to the beginning unless the dance appears partway through a longer programme. Use `stepGuides` for direct links to written instructions. Keep timestamps and selection decisions in the [teaching review](research/motion/teaching-review.md).
 

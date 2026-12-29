@@ -19,15 +19,34 @@ test('Noirmoutier: opposite fronts travel together with a four-count phase offse
     }
   }
 });
-test('Noirmoutier: holds and hops retain support, each released turn is a full left turn', () => {
-  for (const [beat, weight] of [[0.4,-1],[0.9,1],[1.4,-1],[2.4,1],[3.8,1],[4.4,-1],[5.8,-1],[6.4,1],[7.8,1]])
-    assert.equal(lower(beat!).weight, weight);
-  assert.ok(lower(3).y > lower(4).y);
-  for (const beat of [20,28]) {
-    assert.equal(lower(beat+4).angle-lower(beat).angle,-360);
-    assert.ok(frame((beat+2)/4).hands.slice(0,4).every(h=>h.reach===0));
+// Timed on three dancers in two films (Pacher and Wieser, Murzeau); see
+// research/motion/noirmoutier-direction.md. These are facts about the dance.
+const forward = (beat: number) => (72 - lower(beat).y) / 80;
+test('Noirmoutier: the body turns back just after the third step, not on the next bar', () => {
+  for (const start of [0, 8, 16, 24]) {
+    const counts = Array.from({length: 161}, (_, i) => i * 0.05);
+    const furthest = counts.reduce((a, b) => forward(start + b) > forward(start + a) ? b : a);
+    assert.ok(furthest >= 2 && furthest <= 3, `furthest forward at ${furthest}`);
+    // Every filmed cycle is on its way back by 4 and past halfway by 5.
+    assert.ok(forward(start + 4) < 0.86 && forward(start + 5) < 0.5);
+    const halfway = counts.find(c => c > furthest && forward(start + c) < 0.5)!;
+    assert.ok(halfway > 4 && halfway < 5, `halfway back at ${halfway}`);
   }
-  assert.equal(lower(0).angle, lower(16).angle);
+});
+test('Noirmoutier: left lands behind before 4, right on 6, and each released turn is a full left turn', () => {
+  for (const [beat, weight] of [[0.4,-1],[0.9,1],[1.4,-1],[2.4,1],[3.4,1],[4,-1],[5.8,-1],[6.4,1],[7.8,1]])
+    assert.equal(lower(beat!).weight, weight);
+  for (const start of [16, 24]) {
+    const turned = (count: number) => lower(start).angle - lower(start + count).angle;
+    assert.equal(turned(2.5), 0);
+    assert.ok(Math.abs(turned(4) - 90) < 25, 'side-on at 4');
+    assert.ok(Math.abs(turned(4.8) - 180) < 25, 'back turned just before 5');
+    assert.ok(turned(6.4) > 345, 'facing the front again by 6.4');
+    assert.equal(turned(7.9), 360);
+    for (let count = 3; count < 6.4; count += 0.1)
+      assert.equal(frame((start + count) / 4).hands[0]!.reach, 0, 'hands free while turning');
+  }
+  for (let beat = 0; beat <= 16; beat += 0.5) assert.equal(lower(beat).angle, 0);
 });
 test('Noirmoutier: positions, facing, support and connections are continuous across cycles', () => {
   assert.deepEqual(frame(8,0),frame(0,1));
@@ -39,34 +58,26 @@ test('Noirmoutier: positions, facing, support and connections are continuous acr
   });
 });
 
-test('Noirmoutier: travel continues through both half-pivots, fronts have distinct colors', () => {
-  for (const beat of [20,28]) {
-    const start=lower(beat),outward=lower(beat+1),arrived=lower(beat+3),end=lower(beat+4);
-    assert.equal(outward.angle-start.angle,-180);
-    assert.ok(outward.y>start.y);
-    assert.equal(arrived.angle,outward.angle);
-    assert.ok(arrived.y>outward.y);
-    assert.ok(end.y>arrived.y);
-    assert.equal(end.angle-arrived.angle,-180);
-  }
+test('Noirmoutier: fronts have distinct colors', () => {
   const state=frame(0);
   assert.ok(state.dancers.slice(0,5).every(d=>d.front===0));
   assert.ok(state.dancers.slice(5).every(d=>d.front===1));
 });
 
-test('Noirmoutier: advance and retreat stay connected without mid-phrase pauses', () => {
-  for (let beat=0;beat<32;beat+=0.125) {
-    const state=frame(beat/4);
-    // A close chase with room for the two different step patterns to breathe.
-    const gap=state.dancers[0]!.y-state.dancers[5]!.y;
-    assert.ok(gap>40 && gap<85);
-    const delta=lower(beat+0.0625).y-lower(beat).y;
-    assert.ok(beat%8<4 ? delta<0 : delta>0);
+test('Noirmoutier: each front goes out and back once, and the fronts never collide or drift apart', () => {
+  const speed=(beat:number)=>(forward(beat+.01)-forward(beat-.01))/.02;
+  let changes=0, before=Math.sign(speed(8.5));
+  for (let beat=8.5;beat<16.5;beat+=0.02) {
+    const state=frame(beat/4), gap=state.dancers[0]!.y-state.dancers[5]!.y;
+    assert.ok(gap>50 && gap<90);
+    const now=Math.abs(speed(beat))<1e-3 ? before : Math.sign(speed(beat));
+    if (now!==before) { changes++; before=now; }
   }
+  assert.equal(changes,2);
 });
 
 test('Noirmoutier: backward strides carry momentum through the middle rebound', () => {
   const speed=(beat:number)=>(lower(beat+.001).y-lower(beat-.001).y)/.002;
-  const speeds=Array.from({length:25},(_,i)=>speed(4.5+i*.125));
-  assert.ok(Math.min(...speeds)>Math.max(...speeds)/3);
+  const between=Array.from({length:21},(_,i)=>speed(4+i*.125));
+  assert.ok(Math.min(...between)>Math.max(...between)/3);
 });

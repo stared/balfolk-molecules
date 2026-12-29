@@ -40,7 +40,7 @@ The UI shows two levels, with unnamed brackets spanning repeated phrases. Deeper
 
 ### Branle de Noirmoutier
 
-[Lannig's collected variants](https://lannig.e-monsite.com/pages/pays-nantais/retz/branle-de-noirmoutiers.html) distinguish several steps. This visualization uses the Mme Raymond step in a contemporary double-front arrangement, also called Branle de l'Épine. The teal front supplies the timeline; ochre is four beats ahead. That offset is not claimed as a feature established for all collected forms. The accepted half-pivot, travel, half-pivot interpretation remains. Precise pivot timing, hop compression, crossed legs and arm swing are schematic. The French Wikipedia stub remains excluded from the UI.
+[Lannig's collected variants](https://lannig.e-monsite.com/pages/pays-nantais/retz/branle-de-noirmoutiers.html) distinguish several steps. This visualization uses the Mme Raymond step in a contemporary double-front arrangement, also called Branle de l'Épine. The teal front supplies the timeline; ochre is four beats ahead. That offset is not claimed as a feature established for all collected forms. The change of direction and the turn follow filmed dancers, see [the timing note](../research/motion/noirmoutier-direction.md); this replaces the earlier half-pivot, travel, half-pivot reading. Hop compression, crossed legs and arm swing are schematic. The French Wikipedia stub remains excluded from the UI.
 
 ### Waltz
 
@@ -90,7 +90,7 @@ The follow-up reviewed every score:
 - **Mazurka:** retain the two-beat lowering and third-beat transfer; expose all three subsequent walking supports instead of a single Walk block.
 - **Tzadik:** only the two turning counts are labelled Turn. The subsequent six counts become two three-count Rock groups instead of being included in an eight-count Turning block.
 - **Drumul:** expose stamps and holds independently of the right/left travel and crossing passages. The five travelling steps and four-count crossing rocks retain their internal step descriptions.
-- **Branle de Noirmoutier:** retain the previously accepted Forward/Back and Forward/Turn layout. Its four-count phrases describe complete passages, and the turn includes the approved pivot–travel–pivot movement rather than claiming constant rotation.
+- **Branle de Noirmoutier:** Forward takes three counts, Back or Turn five. The turn is one continuous left turn during the return.
 
 These changes describe the existing selected movement more accurately; they do not substitute new choreography. The extra boundaries share the same time axis.
 

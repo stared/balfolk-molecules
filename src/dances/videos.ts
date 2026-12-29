@@ -16,7 +16,7 @@ export const teachingVideos: Record<string, TeachingVideo[]> = {
   'hanter-dro': [
     { title: 'Workshop on the basic step', url: 'https://www.youtube.com/watch?v=2oPcCYtzECM', channel: 'cancoillottefolk' },
     { title: 'Lesson in Polish, feet and arm holds', url: 'https://www.youtube.com/watch?v=gHR2A44Z-lM', channel: 'Dom Bretanii' },
-    { title: 'Fest-noz with Bagad New York', url: 'https://www.youtube.com/watch?v=94qL6c0wVUA', channel: 'scanditube' },
+    { title: 'Long line at a fest-deiz in Theix, near Vannes', url: 'https://www.youtube.com/watch?v=GyCvdGnGZaU', channel: 'FestBreizh' },
     { title: 'Sung round in Rhuys, hands held high', url: 'https://www.youtube.com/watch?v=3osWhCs27bI', channel: 'Muzik-Dañs de Bretagne' },
   ],
   'an-dro': [
@@ -50,9 +50,10 @@ export const teachingVideos: Record<string, TeachingVideo[]> = {
     { title: 'Fest-noz at Yaouank in Rennes', url: 'https://www.youtube.com/watch?v=fQvseDO8rXw', channel: 'avelenn' },
   ],
   'branle-de-noirmoutier': [
+    { title: 'Steps shown by Christian Pacher', url: 'https://www.youtube.com/watch?v=13UD8GVFcMg', channel: 'Julien Wieser' },
+    { title: 'Steps and turns, one dancer', url: 'https://www.youtube.com/watch?v=irwosIDSCoM', channel: 'Sabine Murzeau' },
     { title: 'Footwork with Maxime Chevrier', url: 'https://www.youtube.com/watch?v=7KMtjBA5XZI', channel: 'Daniel Giffard' },
-    { title: 'Two facing rows, kicks and turns', url: 'https://www.youtube.com/watch?v=ZXBxbCdlg6U', channel: 'Retz Celtic Danse' },
-    { title: 'Two rows passing at a ball in Paris', url: 'https://www.youtube.com/watch?v=Ui6s1Xsz7bc', channel: 'Folk en Seine' },
+    { title: 'Outdoor rows at Tradethik', url: 'https://www.youtube.com/watch?v=HVtu2KdPZEk', channel: 'Flavien Lo' },
     { title: 'Long rows at Prague Balfolk Immersion', url: 'https://www.youtube.com/watch?v=xBbyg_Aehzk', channel: 'agnyr' },
   ],
   waltz: [

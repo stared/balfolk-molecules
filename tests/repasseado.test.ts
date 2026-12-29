@@ -80,3 +80,20 @@ test('crossings swap neighbours and bring everyone home, leaders inside first', 
     assert.equal(frame(bar + 0.42).hands.length, 0, 'Nobody is held');
   }
 });
+
+test('crossing dancers roll the way they travel: moving left over the left shoulder, right over the right', () => {
+  // Seen in both the Trad Mad Dublin and the JAM.PT film, for both roles.
+  for (const bar of [8, 10, 12, 14]) for (let i = 0; i < 4; i++) {
+    const start = itemAt(frame(bar).dancers, i), heading = Math.atan2(-start.x, start.y) * 180 / Math.PI;
+    let turn = 0, sideways = 0;
+    for (let time = bar + 0.005; time <= bar + 0.9; time += 0.005) {
+      const was = itemAt(frame(time - 0.005).dancers, i), now = itemAt(frame(time).dancers, i);
+      turn += turned(was.angle, now.angle);
+      // Travel to the right of someone facing the centre from the starting place.
+      sideways += (now.x - was.x) * Math.cos(heading * Math.PI / 180) + (now.y - was.y) * Math.sin(heading * Math.PI / 180);
+    }
+    assert.ok(Math.abs(sideways) > 40);
+    assert.equal(Math.sign(turn), Math.sign(sideways), `bar ${bar}, dancer ${i}`);
+    assert.ok(Math.abs(turn) > 240 && Math.abs(turn) < 420, `bar ${bar}, dancer ${i}: ${turn}`);
+  }
+});

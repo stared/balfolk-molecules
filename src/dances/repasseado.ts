@@ -7,8 +7,10 @@ import type { Dance, Dancer, LiveFrame, Position } from '../model.ts';
 // Step notes: https://ballifolk.altervista.org/repasseado.html. Counts, the two
 // turns of the ring and who passes inside were read beat by beat from the Trad
 // Mad Dublin film of the dance (https://www.youtube.com/watch?v=mlELdda0XNE).
-// Floor distances, the size of each turn toward a neighbour and the direction
-// dancers spin while crossing are illustrative.
+// While crossing, everyone rolls the way they travel: moving to their own left
+// they turn over the left shoulder, moving right over the right. That film and
+// JAM.PT at Gennetines (https://www.youtube.com/watch?v=Lu4T4oup7eA) agree.
+// Floor distances and the size of each turn toward a neighbour are illustrative.
 const ring = 62;
 const degrees = 180 / Math.PI;
 const quarter = Math.PI / 2;
@@ -87,7 +89,8 @@ export function repasseadoFrame(time: number): LiveFrame {
       const settled = -partnerSide * toNeighbour, original = partnerSide * toNeighbour;
       const from = block === 0 ? -original : away ? original : settled;
       facing = lerp(from, away ? settled : original, u);
-      spin = (away ? direction : -direction) * 360 * u;
+      // Growing `around` is travel to the dancer's own left; positive spin turns right.
+      spin = (away ? -direction : direction) * 360 * u;
       // Face the centre again in time for the next claps.
       if (block === 3) facing *= 1 - blend((within - 6.5) / 1.5);
       // Arms drop for the crossing and come up again for the partner.
@@ -132,6 +135,6 @@ export const repasseadoDance: Dance = {
   guides: `<circle class="guide" r="${ring}"/>`,
   viewBox: '-170 -150 340 300',
   note: '64 counts · Four counts per bar · Arms up, fingers snapping.',
-  sources: '<a href="https://ballifolk.altervista.org/repasseado.html" target="_blank" rel="noreferrer">Steps: Balli Folk</a> · <a href="https://www.youtube.com/watch?v=mlELdda0XNE" target="_blank" rel="noreferrer">Film: Trad Mad Dublin</a> · Counts and the two turns of the ring follow the film. Nobody holds hands: the two arm lines of each dancer are their own arms, hands meeting in front for each clap, out to the sides when raised, flicking out on each finger snap and close to the body while crossing. Arm height, the hop on each greeting and the lifted leg of the step on the spot cannot be shown from above; the spin while crossing is schematic.',
+  sources: '<a href="https://ballifolk.altervista.org/repasseado.html" target="_blank" rel="noreferrer">Steps: Balli Folk</a> · <a href="https://www.youtube.com/watch?v=mlELdda0XNE" target="_blank" rel="noreferrer">Film: Trad Mad Dublin</a> · Counts and the two turns of the ring follow the film. Nobody holds hands: the two arm lines of each dancer are their own arms, hands meeting in front for each clap, out to the sides when raised, flicking out on each finger snap and close to the body while crossing. Arm height, the hop on each greeting and the lifted leg of the step on the spot cannot be shown from above. While crossing, everyone turns once over the shoulder that leads: left when moving left, right when moving right.',
   frame: repasseadoFrame,
 };

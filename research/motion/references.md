@@ -14,7 +14,7 @@ See the [animation review](README.md), [player recordings](recordings.md) and [i
 
 ## Hanter Dro
 
-* [New York Fest Noz · 1:02](https://www.youtube.com/watch?v=94qL6c0wVUA&t=62s) · Crowded floor with different amounts of rise and fall along the chain.
+* [New York Fest Noz · 1:02](https://www.youtube.com/watch?v=94qL6c0wVUA&t=62s) · Crowded floor with different amounts of rise and fall along the chain. Rejected by a teacher in December 2026, see [the correction](teaching-review.md#correction-after-a-teachers-review).
 * [Workshop from the PDF · 0:15](https://www.youtube.com/watch?v=2oPcCYtzECM&t=15s) · Feet first, then relative positions.
 * [Marins à Marner · 0:15](https://www.youtube.com/watch?v=jL9VIbuE3gk&t=15s) · Foot spacing on boards, hips outside the frame.
 * [Hanter-Dro Klamm · 0:28](https://www.youtube.com/watch?v=6_RRLdmzacY&t=28s) · Distinct shared dip and recovery in this named variant.
@@ -56,8 +56,8 @@ See the [animation review](README.md), [player recordings](recordings.md) and [i
 
 ## Branle de Noirmoutier
 
-* [Paris · 0:52](https://www.youtube.com/watch?v=Ui6s1Xsz7bc&t=52s) · Two rows release and pass. Other Paris clips may show the same event.
-* [PDF demonstration · 0:35](https://www.youtube.com/watch?v=eQNkqVfkG4o&t=35s) · One demonstration row. Knee bends and kicks are visible.
+* [Paris · 0:52](https://www.youtube.com/watch?v=Ui6s1Xsz7bc&t=52s) · Two rows release and pass. Other Paris clips may show the same event. Rejected by a teacher in December 2026, see [the correction](teaching-review.md#correction-after-a-teachers-review).
+* [PDF demonstration · 0:35](https://www.youtube.com/watch?v=eQNkqVfkG4o&t=35s) · One demonstration row. Knee bends and kicks are visible. Rejected by a teacher in December 2026, see [the correction](teaching-review.md#correction-after-a-teachers-review).
 * [Mathilde Héas and Stéphane Vincent · 0:07](https://www.youtube.com/watch?v=sHsbVJ3AOTM&t=7s) · High view of advances and retreats.
 * [Labelled Vendée · 0:14](https://www.youtube.com/watch?v=blbNdYElWoM&t=14s) · Two dancers facing each other. Distinguish knee lift from leg extension.
 

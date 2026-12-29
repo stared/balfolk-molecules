@@ -51,7 +51,7 @@ Includes rejected candidates. The mixed mazurka and waltz video counts once unde
 
 ## Hanter Dro
 
-* Social · [New York Fest Noz](https://www.youtube.com/watch?v=94qL6c0wVUA) · Long chain with varying movement amplitude.
+* Social · [New York Fest Noz](https://www.youtube.com/watch?v=94qL6c0wVUA) · Long chain with varying movement amplitude. Rejected by a teacher in December 2026, see [the correction](teaching-review.md#correction-after-a-teachers-review).
 * Demonstration · [PDF](https://www.youtube.com/watch?v=2oPcCYtzECM) · Feet at 15–35 s, then the line.
 
 ## An Dro
@@ -88,7 +88,7 @@ Includes rejected candidates. The mixed mazurka and waltz video counts once unde
 ## Branle de Noirmoutier
 
 * Social · [Paris 2021](https://www.youtube.com/watch?v=Z-fQ2v9zuM4) · Two rows and visible legs.
-* Demonstration · [PDF, Breton version](https://www.youtube.com/watch?v=eQNkqVfkG4o&t=35s) · Single row, knee bends and kicks.
+* Demonstration · [PDF, Breton version](https://www.youtube.com/watch?v=eQNkqVfkG4o&t=35s) · Single row, knee bends and kicks. Rejected by a teacher in December 2026, see [the correction](teaching-review.md#correction-after-a-teachers-review).
 
 ## Waltz in three
 
