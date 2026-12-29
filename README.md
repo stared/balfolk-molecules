@@ -5,9 +5,9 @@ BPM controls, and adjustable couple counts.
 
 ## Credits
 
-- **Monika Lipska**: reviews of Chapelloise, Branle de Noirmoutier and Hanter-dro
+- **Monika Lipska**: dance expertise and reviews: spring and beat alignment in Chapelloise, movement and hand reconnection in Branle de Noirmoutier, pace and timing in Hanter-dro
 - **Krystyna Krupiszewska**: review of Repasseado, Branle de Noirmoutier and teaching videos
-- **Patrick Verhaeghe**: remark on Bal limousine
+- **Patrick Verhaeghe**: remark on Bal limousine: followers keep dancing, left and right, while leaders step in
 
 ## Materials
 
