@@ -167,11 +167,12 @@ const chaos = new BourreeChaos();
 const chaosControl = $<HTMLInputElement>('#chaos');
 const pairParameter = new URLSearchParams(location.search).get('pairs');
 const requestedPairs = pairParameter === null ? NaN : Number(pairParameter);
-const initialPairCount = Number.isInteger(requestedPairs) && requestedPairs > 0 && requestedPairs <= maxPairCount ? requestedPairs : defaultPairCount;
+const askedPairs = Number.isInteger(requestedPairs) && requestedPairs > 0 && requestedPairs <= maxPairCount ? requestedPairs : undefined;
+const usualPairs = (dance: Dance) => dance.pairs ?? defaultPairCount;
 const frontPageDance = 'chapelloise';
 let dance = dances.find(d => d.id === (danceAtLocation() ?? frontPageDance))!;
 const variablePairs = (dance: Dance) => !!dance.roles && dance.category !== 'set';
-const circles = new Map(dances.filter(variablePairs).map(d=>[d.id,new CircleLive(initialPairCount,d.frame,d.progression,d.cycleTurn)]));
+const circles = new Map(dances.filter(variablePairs).map(d=>[d.id,new CircleLive(askedPairs ?? usualPairs(d),d.frame,d.progression,d.cycleTurn)]));
 function activeCircle(): CircleLive {
   const circle=circles.get(dance.id) ?? circles.get('chapelloise');
   if(!circle)throw new Error('Missing circle');
@@ -528,7 +529,7 @@ function changePairs(action:'add'|'remove'): void {
  * the number of pairs only when it differs from the default. */
 function danceAddress(): string {
   const url = new URL(dancePath(base, dance.id), location.origin);
-  if (variablePairs(dance) && live.count !== defaultPairCount) url.searchParams.set('pairs', String(live.count));
+  if (variablePairs(dance) && live.count !== usualPairs(dance)) url.searchParams.set('pairs', String(live.count));
   return url.href;
 }
 window.addEventListener('popstate', () => selectDance(danceAtLocation() ?? frontPageDance, false));

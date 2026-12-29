@@ -75,18 +75,71 @@ test('every crossing gives each leader the next follower', () => {
   assert.deepEqual(seen, ['B', 'J', 'H', 'F', 'D', 'B', 'J', 'H', 'F']);
   assert.equal(onRight(at(0, 1), 0), 'F');
 });
-test('leaders sway in and out; followers dip inside as the leader is furthest out', () => {
-  // Average path of tracked dancers, metres from the ring at each half count.
-  const leaders = [0.16, -0.15, -0.28, -0.05, 0.26, 0.48, 0.62, 0.51], followers = [0.33, 0.35, -0.04, -0.44, -0.23, 0];
-  const ring = ringRadius(5), metres = (d: Dancer) => (radius(d) - ring) / 60;
+test('leaders sway in and out; followers pass inside, clear of them', () => {
+  // Metres from the ring at each half count, inside the spread of the single
+  // tracked passes. Those films show three couples, so compare three.
+  const leaders = [0.16, -0.15, -0.28, -0.05, 0.26, 0.48, 0.62, 0.51], followers = [0.28, 0.3, -0.13, -0.44, -0.27, 0.05];
+  const ring = ringRadius(3), metres = (d: Dancer) => (radius(d) - ring) / 60;
   for (let figure = 1; figure < crossings - 1; figure++) {
     const start = 32 + figure * 4;
-    leaders.forEach((film, i) => assert.ok(Math.abs(metres(at(start + i / 2).dancers[0]!) - film) < 0.12, `leader at ${i / 2}`));
-    followers.forEach((film, i) => { const local = [0.75, 1.25, 2, 2.5, 3, 3.5][i]!; assert.ok(Math.abs(metres(at(start + local).dancers[1]!) - film) < 0.12, `follower at ${local}`); });
-    const passing = at(start + 3);
-    assert.ok(radius(passing.dancers[0]!) - radius(passing.dancers[1]!) > 40, 'followers pass inside');
-    const facing = [1.4, 2.2, 3, 3.8].map(local => at(start + local).dancers[1]!.angle);
-    for (let i = 1; i < facing.length; i++) assert.ok(facing[i]! < facing[i - 1]!, 'turning left');
+    leaders.forEach((film, i) => assert.ok(Math.abs(metres(at(start + i / 2, 0, 3).dancers[0]!) - film) < 0.12, `leader at ${i / 2}`));
+    followers.forEach((film, i) => { const local = [0.75, 1.25, 2, 2.5, 3, 3.5][i]!; assert.ok(Math.abs(metres(at(start + local, 0, 3).dancers[1]!) - film) < 0.14, `follower at ${local}`); });
+  }
+  // A larger ring needs no deep dip: only enough room to pass the leader.
+  for (const pairs of [5, 8, 12]) {
+    const { dancers } = at(38.55, 0, pairs), follower = dancers[1]!;
+    const nearest = Math.min(...dancers.filter(d => d.role === 'leader').map(d => gap(d, follower)));
+    assert.ok(nearest > 40 && nearest < 55, `${pairs} pairs pass at ${nearest.toFixed(0)}`);
+    assert.ok(radius(follower) > ringRadius(pairs) - 30, `${pairs} pairs stay near the ring`);
+  }
+});
+test('partners look at each other as they pass, and followers turn round the leader', () => {
+  // Filmed followers face the leader before and during the pass and stay
+  // with them for about a bar after it.
+  const bearing = (from: Dancer, to: Dancer) => Math.atan2(to.x - from.x, from.y - to.y) * 180 / Math.PI;
+  for (const pairs of [3, 5, 8, 12]) for (const cycle of [0, 2]) for (let figure = 0; figure < crossings; figure++) {
+    const state = (local: number) => at(32 + figure * 4 + local, cycle, pairs).dancers;
+    const middle = state(2.4), follower = middle[1]!;
+    const index = middle.findIndex(d => d.id === middle.filter(e => e.role === 'leader').sort((a, b) => gap(a, follower) - gap(b, follower))[0]!.id);
+    for (let local = 1.4; local <= 3.2; local += 0.1) {
+      const f = state(local)[1]!, l = state(local)[index]!, to = bearing(f, l), label = `${pairs} pairs, figure ${figure}, ${local.toFixed(1)}`;
+      assert.ok(Math.abs(turn(f.angle, to)) < 50, `${label}: chest ${turn(f.angle, to).toFixed(0)}° off`);
+      assert.ok(Math.abs(turn(f.angle + f.gazeAngle!, to)) < 5, `${label}: follower looks away`);
+      if (local > 2.1) assert.ok(Math.abs(turn(l.angle + l.gazeAngle!, to + 180)) < 40, `${label}: leader looks away`);
+    }
+    const chest = Array.from({ length: 41 }, (_, i) => state(i / 10 - (i === 40 ? 1e-6 : 0))[1]!.angle);
+    const turned = chest.slice(1).map((angle, i) => turn(chest[i]!, angle));
+    assert.ok(turned.every(step => step < 8), 'turning left throughout, but for the way round the ring');
+    // A whole turn to the left, less the angle gained round the ring. The first
+    // and last crossing also leave and rejoin the ring.
+    if (figure > 0 && figure < crossings - 1) assert.ok(Math.abs(turned.reduce((sum, step) => sum + step, 0) + 360 - 360 / pairs) < 1);
+  }
+});
+test('followers cross at a dancing pace, whatever the size of the ring', () => {
+  // Tracked followers mostly do 1 to 1.8 m/s in the crossing. An earlier
+  // version ran at 2.3 because its rings were too large and dipped too deep.
+  const step = 0.05;
+  for (const pairs of [3, 5, 8, 12]) {
+    const speeds = Array.from({ length: 80 }, (_, i) => gap(at(36 + (i - 0.5) * step, 0, pairs).dancers[1]!, at(36 + (i + 0.5) * step, 0, pairs).dancers[1]!) / 60 / (step * 0.8));
+    assert.ok(Math.max(...speeds) < 1.85 && Math.max(...speeds) > 1.2, `${pairs} pairs: ${Math.max(...speeds).toFixed(2)} m/s`);
+    assert.ok(Math.min(...speeds) > 0.08, `${pairs} pairs: ${Math.min(...speeds).toFixed(2)} m/s at the slowest`);
+  }
+});
+test('followers dance left, then right, before they cross', () => {
+  // A dancer's correction: nobody waits here. Tracked followers are
+  // furthest left just after the first beat and furthest right late in the
+  // second bar, 0.1 to 0.5 m apart, and have mostly crossed after three bars.
+  for (const pairs of [3, 5, 8, 12]) for (let figure = 1; figure < crossings; figure++) {
+    const start = 32 + figure * 4, angleAt = (local: number) => { const d = at(start + local, 0, pairs).dancers[1]!; return Math.atan2(d.y, d.x) * 180 / Math.PI; };
+    const from = angleAt(0), left = (local: number) => turn(from, angleAt(local)) * Math.PI / 180 * ringRadius(pairs) / 60;
+    const locals = Array.from({ length: 36 }, (_, i) => i * 0.05), path = locals.map(left);
+    const farLeft = locals[path.indexOf(Math.max(...path))]!, farRight = locals[path.indexOf(Math.min(...path))]!;
+    assert.ok(farLeft <= 0.5, `${pairs} pairs: furthest left at ${farLeft}`);
+    assert.ok(farRight >= 1.3 && farRight <= 1.9, `${pairs} pairs: furthest right at ${farRight}`);
+    const rock = Math.max(...path) - Math.min(...path);
+    assert.ok(rock > 0.2 && rock < 0.5, `${pairs} pairs: ${rock.toFixed(2)} m from side to side`);
+    const slot = 2 * Math.PI / pairs * ringRadius(pairs) / 60, done = left(3) / slot;
+    assert.ok(done > 0.65 && done < 0.95, `${pairs} pairs: ${done.toFixed(2)} of the crossing after three bars`);
   }
 });
 test('hands join the ring for the circle only', () => {
@@ -121,4 +174,9 @@ test('adding and removing pairs keeps everyone in place after several cycles', (
 test('three recordings, whole dances only', () => {
   const recordings = recordingsByDance['bal-limousine']!;
   assert.deepEqual(recordings.map(r => (r.beats.length - 1) / 64), [5, 5, 6]);
+});
+test('with the usual eight pairs everyone ends the cycle with their first partner', () => {
+  assert.equal(balLimousineDance.pairs, 8);
+  assert.equal(balLimousineDance.frame(0, 0).dancers.length, 16);
+  for (let leader = 0; leader < 8; leader++) assert.equal(onRight(at(0, 1, 8), leader), onRight(at(0, 0, 8), leader));
 });

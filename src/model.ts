@@ -73,9 +73,11 @@ export interface Dance {
   roles?: boolean;
   /** One open chain whose dancer order survives a change of dance; not facing lines. */
   formation?: 'chain';
+  /** Pairs to start with, where the usual five would show the dance less well. */
+  pairs?: number;
   /** Leaders each follower moves on by in one cycle, in list order. */
   progression?: number;
   /** Radians the whole ring turns in one cycle; by default half a place back. */
-  cycleTurn?: number;
+  cycleTurn?: (pairs: number) => number;
   frame(time: number, cycle: number, pairCount?: number): LiveFrame;
 }

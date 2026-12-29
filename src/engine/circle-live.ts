@@ -22,8 +22,8 @@ export class CircleLive {
   private nextIdentity = 0;
   private readonly choreography: (time: number, cycle: number, pairs: number) => LiveFrame;
   private readonly progression: number;
-  private readonly cycleTurn: number | undefined;
-  constructor(count: number, choreography: (time: number, cycle: number, pairs: number) => LiveFrame = chapelloiseFrame, progression = 1, cycleTurn?: number) {
+  private readonly cycleTurn: ((pairs: number) => number) | undefined;
+  constructor(count: number, choreography: (time: number, cycle: number, pairs: number) => LiveFrame = chapelloiseFrame, progression = 1, cycleTurn?: (pairs: number) => number) {
     this.choreography=choreography;
     this.progression=progression;
     this.cycleTurn=cycleTurn;
@@ -43,7 +43,7 @@ export class CircleLive {
     if(action==='add' && count>=maxPairCount || action!=='add' && count===0)return false;
     const offset=this.progression!==0 && count>1?cycle-old.origin:0;
     // Preserve the pairs at the start of this cycle when rebasing the ring.
-    const to: Formation={leaders:[...old.leaders],followers:old.leaders.map((_,i)=>itemAt(old.followers,mod(i-this.progression*offset,count))),rotation:old.rotation+(count>1?offset*(this.cycleTurn??-Math.PI/count):0),origin:this.progression===0?old.origin:cycle};
+    const to: Formation={leaders:[...old.leaders],followers:old.leaders.map((_,i)=>itemAt(old.followers,mod(i-this.progression*offset,count))),rotation:old.rotation+(count>1?offset*(this.cycleTurn?.(count)??-Math.PI/count):0),origin:this.progression===0?old.origin:cycle};
     const from=this.frame(time,cycle);
     if(action==='add')this.append(to);
     else {to.leaders.pop();to.followers.pop();}
