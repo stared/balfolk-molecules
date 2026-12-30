@@ -25,14 +25,14 @@ const leader: Part = {
     [15.1,17.9,19,19],             // to the opposite's palms
     [18.3,19.6,25,16],             // aside to the right
     [19.7,23.4,20,73],             // away
-    [24,27.9,-20,28,[0,18]],       // back to the first side, behind the partner
-    [28,31.4,-20,60],              // turn on the way back
-    [32,35.7,-45,-9,[-13,0]],       // up the short side
-    [35.6,39.6,28,-6,[0,-13]],      // across behind the followers, right shoulders
-    [39.7,43.4,28,-47],            // up, side by side with the opposite
-    [43.8,47.6,28,-22],            // turn, coming back down with the opposite
-    [47.9,51.7,47,9,[17,0]],       // outside, making room for the followers
-    [51.8,55.8,-28,22,[0,3]],      // across behind the followers
+    [24,27.9,-26,28,[0,18]],       // back to the first side, behind the partner
+    [28,31.4,-29,60],              // turn on the way back
+    [32.9,37,-29,-6],              // straight up the side as the followers clear it
+    [36.1,40,29,-6,[0,-13]],       // across behind the followers, right shoulders
+    [39.7,43.4,29,-47],            // up, side by side with the opposite
+    [43.8,47.6,29,-44],            // turn almost on the spot
+    [49.6,53.2,29,4],              // straight back down the side
+    [52.4,56.2,-28,22,[0,3]],      // across behind the followers
     [55.9,59.1,-12,12],            // to the other leader, right sides together
     [59.7,62.3,-19,47],            // to the waiting partner
     [64.5,67.6,-19,21],            // forward
@@ -49,8 +49,8 @@ const leader: Part = {
     [50,52,45],
     [53.2,55.9,-90],
     [56.2,58.9,-180],
-    [59.7,61.9,-135],
-    [62.5,64.7,-180],
+    [59.7,61.3,-90],               // left, to the partner
+    [61.8,64.2,135],               // right, keeping the partner in front
   ],
   looks:[
     [15,20,'opposite'],[22,25,'partner'],[26.5,30,'opposite'],[33.8,36.2,'same'],
@@ -68,12 +68,13 @@ const follower: Part = {
     [19.7,23.2,-20,73],
     [23.3,27.1,20,12],             // first, across the middle
     [27.9,31.3,20,60],
-    [31.4,37.8,-22,-60,[18,-6]],   // the whole diagonal, left shoulders
+    [30.9,36.3,-22,-60,[17.5,0]],     // the whole diagonal, left shoulders
     [39.7,43.2,-28,7],             // side by side with the opposite
     [43.4,47,-28,-46],
-    [47.5,54.2,28,54,[-19,3]],     // the whole diagonal back
-    [56,60.4,-17,83,[0,8]],        // round the outside, close to the partner
-    [62.2,64.7,19,47,[8,5]],       // the jump
+    [47,52.8,28,54,[-16,0]],       // the whole diagonal back
+    [55.2,60,-45,68,[0,12]],       // behind the partner, to the far side
+    [60.2,63.4,-17,13,[-24,-3]],  // round the partner into the middle
+    [62.8,64.9,19,47,[6,-7]],      // the jump, home from the middle
     [64.5,67.6,19,21],
   ],
   turns:[
@@ -87,7 +88,8 @@ const follower: Part = {
     [40.2,42.8,-180],
     [43.5,47.3,-315],
     [51.6,56.4,-195],
-    [58.4,61,60],
+    [58.2,60.4,-210],              // left, to look back at the partner
+    [61.8,65,270],                 // right, facing the partner all the way round
   ],
   looks:[
     [15,20,'opposite'],[22,25,'partner'],[26.5,29,'opposite'],[30.7,35,'same'],
@@ -95,23 +97,6 @@ const follower: Part = {
   ],
 };
 
-/** The written ending: the follower goes round behind the leader and meets them from inside. */
-const followerInside: Part = {
-  ...follower,
-  travels:[
-    ...follower.travels.filter(([from]) => from<55),
-    [55.8,59.4,-46,50,[0,16]],
-    [59.2,62.2,-19,13,[-14,-10]],
-    [62.2,64.9,19,47,[14,-6]],
-    [64.5,67.6,19,21],
-  ],
-  turns:[...follower.turns.filter(([from]) => from<55),[57.4,60.6,-120],[62.4,64.8,180]],
-};
-const leaderInside: Part = {
-  ...leader,
-  travels:leader.travels.map(travel => travel[0]===59.7 ? [59.7,62.6,-19,47,[12,0]] : travel),
-  turns:[...leader.turns.filter(([from]) => from<59),[59.9,62,45],[62.5,64.7,0]],
-};
 /** Step back from the palms without the full turn. */
 const stepBackTurns = {
   leader:(turns: readonly Turn[]) => turns.filter(([from]) => from!==19.4),
@@ -143,17 +128,17 @@ const facing = (turns: readonly Turn[], c: number) =>
 
 export const congoContacts = [0,2,2.5,3] as const;
 export function congoFrame(time: number): LiveFrame {
-  return congoVariantFrame(time,false,false);
+  return congoVariantFrame(time,false);
 }
 
-export function congoVariantFrame(time: number, stepBack: boolean, loopInside: boolean): LiveFrame {
+export function congoVariantFrame(time: number, stepBack: boolean): LiveFrame {
   // Count 65 is the downbeat of the next round.
   const c = 1+Math.max(0,Math.min(time,16))*4;
   const beat = (c-1)%4;
   const weight = countedSupport(beat,congoContacts,4,0.22,-1);
   const event = (a:number,b:number,d:number,e:number) =>
     blend((c-a)/(b-a))*(1-blend((c-d)/(e-d)));
-  const parts = loopInside ? [leaderInside,followerInside] : [leader,follower];
+  const parts = [leader,follower];
   const roles = parts.map((part,i) => {
     const turns = !stepBack ? part.turns : stepBackTurns[i===0 ? 'leader' : 'follower'](part.turns);
     return {
@@ -172,8 +157,8 @@ export function congoVariantFrame(time: number, stepBack: boolean, loopInside: b
   const lean = event(58.2,59.2,59.6,60.5);
   // Partners brace on 63, then the follower jumps to their own place.
   const brace = event(61.9,62.7,62.8,63.2);
-  const rise = loopInside ? 0 : event(62.9,63.5,63.9,64.6);
-  const landing = loopInside ? 0 : blend((c-64.5)/0.5)+1-blend((c-1)/0.45);
+  const rise = event(62.9,63.5,63.9,64.6);
+  const landing = blend((c-64.5)/0.5)+1-blend((c-1)/0.45);
   const dancers: Dancer[] = bodies.map((body,slot) => {
     const leads = slot%2===0;
     // The eyes stay on that person as far as the neck allows, and come back to
@@ -215,14 +200,14 @@ const figures = [
   ['Separate','Move apart and face your own partner for the exchange.'],
   ['Pass','Tiroir. Change sides again. The leader passes behind the follower.'],
   ['Turn','Turn left. Followers look across the diagonal.'],
-  ['Diagonal','Followers pass left shoulders as leaders travel up the short sides.'],
+  ['Diagonal','Followers pass left shoulders across the middle. Leaders walk straight up the sides behind them.'],
   ['Cross','Leaders pass right shoulders behind the followers.'],
   ['Chase','Travel beside your counterpartner and turn left to look back at them.'],
   ['Turn','Leaders turn left once and a quarter. Followers turn later and lead off diagonally.'],
-  ['Diagonal','Followers cross first while leaders round the outside.'],
+  ['Diagonal','Followers cross first. Leaders walk straight back down the sides.'],
   ['Cross','Leaders cross back. Followers turn along the outside.'],
-  ['Lean','Leaders lean towards each other, right sides together. Followers travel around the outside.'],
-  ['Reunite','Face your partner, take hands and spring back into place.'],
+  ['Lean','Leaders lean towards each other, right sides together. Followers walk round behind their partners.'],
+  ['Reunite','Followers come round into the middle, take their partner’s hands and jump home.'],
 ] as const;
 const sections = ['Partners','Opposites','Outward','Return'].map((name,i) => ({
   name, start:i*4, duration:4, detail:figures.slice(i*4,i*4+4).map(([title])=>title).join(', '),

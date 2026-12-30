@@ -69,15 +69,20 @@ test('Noirmoutier: each front goes out and back once, and the fronts never colli
   let changes=0, before=Math.sign(speed(8.5));
   for (let beat=8.5;beat<16.5;beat+=0.02) {
     const state=frame(beat/4), gap=state.dancers[0]!.y-state.dancers[5]!.y;
-    assert.ok(gap>50 && gap<90);
+    assert.ok(gap>50 && gap<110);
     const now=Math.abs(speed(beat))<1e-3 ? before : Math.sign(speed(beat));
     if (now!==before) { changes++; before=now; }
   }
   assert.equal(changes,2);
 });
 
-test('Noirmoutier: backward strides carry momentum through the middle rebound', () => {
-  const speed=(beat:number)=>(lower(beat+.001).y-lower(beat-.001).y)/.002;
-  const between=Array.from({length:21},(_,i)=>speed(4+i*.125));
-  assert.ok(Math.min(...between)>Math.max(...between)/3);
+// In all three filmed dancers the median change of depth from 5 to 6 is under a
+// tenth of the path, after a stride back that covers more than half of it.
+test('Noirmoutier: one brisk stride back, then the last three counts stay in place', () => {
+  for (const start of [0, 8, 16, 24]) {
+    assert.ok(forward(start + 3.5) - forward(start + 5) > 0.6);
+    assert.ok(forward(start + 5) < 0.12);
+    for (let count = 5.5; count < 7.3; count += 0.05)
+      assert.ok(Math.abs(forward(start + count)) < 0.02, `still travelling at ${count}`);
+  }
 });

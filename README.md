@@ -6,7 +6,7 @@ BPM controls, and adjustable couple counts.
 ## Credits
 
 - **Monika Lipska**: timing and beat alignment in Chapelloise and Hanter-dro, movement in Branle de Noirmoutier
-- **Krystyna Krupiszewska**: spins in Repasseado, timing in Branle de Noirmoutier, choice of videos
+- **Krystyna Krupiszewska**: spins in Repasseado, timing in Branle de Noirmoutier, paths in Congo de Captieux, choice of videos
 - **Patrick Verhaeghe**: followers' steps in Bal limousine while leaders step in
 
 ## Materials

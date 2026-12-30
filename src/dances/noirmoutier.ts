@@ -7,8 +7,8 @@ import { blend } from '../engine/rhythm.ts';
 // Christian Pacher and Julien Wieser (https://www.youtube.com/watch?v=13UD8GVFcMg)
 // and Sabine Murzeau (https://www.youtube.com/watch?v=irwosIDSCoM). All three are
 // fully forward just after the step on 2, hang there while the free foot lifts,
-// and are well on their way back by 4. Written notes that place the first step
-// back on count 4 name the beat, not the start of the movement.
+// and are well on their way back by 4. The way back is one brisk stride, over
+// soon after 5. Dancers count it one-based: 1 2 3 forward, 4 5 back, 6 7 8 in place.
 // Distances and the hop compression are schematic.
 /** Place between the back (0) and the front (1) of an eight-count passage. */
 function depthAt(motif: number) {
@@ -17,8 +17,8 @@ function depthAt(motif: number) {
     + 0.22 * blend((count - 0.1) / 1.2)
     + 0.25 * blend((count - 0.55) / 1.2)
     + 0.35 * blend((count - 1) / 1.6);
-  // Two strides back that overlap, so momentum carries through the rebound.
-  const back = 0.6 * blend((motif - 2.7) / 2.7) + 0.4 * blend((motif - 4.2) / 3.2);
+  // One stride back onto the left foot. The rest of the passage stays in place.
+  const back = blend((motif - 2.8) / 2.7);
   return forward(motif) + forward(motif - 8) - back;
 }
 /** Share of the left turn completed: side-on at 4, backs turned just before 5. */
@@ -76,10 +76,10 @@ export const noirmoutierDance: Dance = {
   description: 'Two facing lines advance and retreat in turn, then release hands for individual left turns.',
   duration: 8, millisecondsPerPhrase: 2500,
   sections: [
-    { name: 'Straight', start: 0, duration: 2, detail: 'Three steps forward, then back from the third.' },
-    { name: 'Straight', start: 2, duration: 2, detail: 'Three steps forward, then back from the third.' },
-    { name: 'Turning', start: 4, duration: 2, detail: 'Forward, then a full left turn on the way back.' },
-    { name: 'Turning', start: 6, duration: 2, detail: 'Forward, then a full left turn on the way back.' },
+    { name: 'Straight', start: 0, duration: 2, detail: 'Three steps forward, back, then in place.' },
+    { name: 'Straight', start: 2, duration: 2, detail: 'Three steps forward, back, then in place.' },
+    { name: 'Turning', start: 4, duration: 2, detail: 'Forward, then a full left turn while going back, ending in place.' },
+    { name: 'Turning', start: 6, duration: 2, detail: 'Forward, then a full left turn while going back, ending in place.' },
   ],
   // Nominal counts of the teal front; the animation delays the first three slightly.
   phraseContacts: Array.from({length: 8}, (_, phrase) => phrase % 2 ? [2] : [0, 0.5, 1, 2, 3.5]),
@@ -87,7 +87,8 @@ export const noirmoutierDance: Dance = {
   structure: {
     phrase: { kind: 'sequence', name: 'Cycle', parts: [
       { kind: 'repeat', times: 2, phrase: { kind: 'sequence', name: 'Straight', parts: [
-        { kind: 'action', name: 'Forward', beats: 3 }, { kind: 'action', name: 'Back', beats: 5 },
+        { kind: 'action', name: 'Forward', beats: 3 }, { kind: 'action', name: 'Back', beats: 2 },
+        { kind: 'action', name: 'In place', beats: 3 },
       ] } },
       { kind: 'repeat', times: 2, phrase: { kind: 'sequence', name: 'Turning', parts: [
         { kind: 'action', name: 'Forward', beats: 3 }, { kind: 'action', name: 'Turn', beats: 5 },

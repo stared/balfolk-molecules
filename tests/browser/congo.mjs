@@ -38,9 +38,9 @@ try {
     assert.ok(layout.bottom<=height,`Controls below viewport at ${width}×${height}`);
     for(const {cell,label} of layout.cells)assert.ok(label.left>=cell.left-0.6&&label.right<=cell.right+0.6);
     await page.locator('#settings-toggle').click();
-    const exit = page.locator('#congo-step-back'), loop = page.locator('#congo-loop-inside');
-    assert.ok(await exit.isVisible() && await loop.isVisible());
-    assert.ok(!await exit.isChecked() && !await loop.isChecked());
+    const exit = page.locator('#congo-step-back');
+    assert.ok(await exit.isVisible());
+    assert.ok(!await exit.isChecked());
     const panel = await page.locator('#settings-panel').boundingBox();
     assert.ok(panel.y>=0 && panel.x>=0 && panel.x+panel.width<=width);
     await seek(page,5.25);
@@ -49,14 +49,8 @@ try {
     await exit.check();
     assert.notEqual(await facing(),beforeExit);
     await exit.uncheck();
-    await seek(page,15);
-    const beforeCatch = await facing();
-    await loop.check();
-    assert.notEqual(await facing(),beforeCatch);
     await seek(page,15.7);
     const lifted = () => page.locator('#dancers ellipse').evaluateAll(nodes=>nodes.filter(n=>Number(n.getAttribute('opacity'))>0.2).length);
-    assert.equal(await lifted(),0);
-    await loop.uncheck();
     assert.equal(await lifted(),2);
     await seek(page,14.5);
     assert.equal(await lifted(),0);

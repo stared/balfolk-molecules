@@ -90,7 +90,7 @@ The follow-up reviewed every score:
 - **Mazurka:** retain the two-beat lowering and third-beat transfer; expose all three subsequent walking supports instead of a single Walk block.
 - **Tzadik:** only the two turning counts are labelled Turn. The subsequent six counts become two three-count Rock groups instead of being included in an eight-count Turning block.
 - **Drumul:** expose stamps and holds independently of the right/left travel and crossing passages. The five travelling steps and four-count crossing rocks retain their internal step descriptions.
-- **Branle de Noirmoutier:** Forward takes three counts, Back or Turn five. The turn is one continuous left turn during the return.
+- **Branle de Noirmoutier:** Forward takes three counts, Back two and In place three. In the turning half, Turn covers the last five: one continuous left turn that starts on the way back and ends in place.
 
 These changes describe the existing selected movement more accurately; they do not substitute new choreography. The extra boundaries share the same time axis.
 

@@ -61,7 +61,7 @@ test('Congo exchanges sides twice, with the leader inside first and behind on th
 });
 
 test('Congo followers clear the diagonal before leaders pass right shoulders',()=>{
-  const diagonal=congoFrame(8.3).dancers;
+  const diagonal=congoFrame(8.1).dancers;
   // B faces NW: D is on B's left (SW), not a head-on crossing.
   assert.ok(diagonal[1]!.x>diagonal[3]!.x);
   assert.ok(diagonal[1]!.y<diagonal[3]!.y);
@@ -96,14 +96,41 @@ test('Congo opposites meet in the pass, and followers cross each diagonal before
     assert.ok(nearest(0,2,from,to).count>nearest(1,3,from,to).count+2);
 });
 
-test('Congo options leave out one turn and bring the follower round behind the leader',()=>{
+test('Congo option leaves out one turn after the palms',()=>{
   const turn=(stepBack:boolean,i:number)=>{
-    const at=(count:number)=>congoVariantFrame((count-1)/4,stepBack,false).dancers[i]!.angle;
+    const at=(count:number)=>congoVariantFrame((count-1)/4,stepBack).dancers[i]!.angle;
     return at(26)-at(18);
   };
   for(const i of [0,1])assert.ok(Math.abs(turn(true,i)-turn(false,i)-360)<1e-6);
-  const [leader,follower]=congoVariantFrame(15.4,false,true).dancers;
-  assert.ok(follower!.y<leader!.y-20);
-  const jump=congoFrame(62.7/4).dancers;
-  assert.deepEqual(jump.map(d=>d.elevation),[0,1,0,1]);
+});
+
+// Both couples in every film where the ending is visible, and Pécheux's steps 7 and 8.
+test('Congo followers go round behind the leader into the middle and jump home from there',()=>{
+  const couple=(count:number)=>{
+    const [leader,follower]=congoFrame((count-1)/4).dancers;
+    return {x:follower!.x-leader!.x,y:follower!.y-leader!.y};
+  };
+  // The first couple faces up the page: larger y is outside the set, smaller x the far side.
+  assert.ok(couple(60).y>40&&couple(60).x<-20,'waits behind');
+  assert.ok(couple(61.5).x<-30,'passes the far side');
+  assert.ok(couple(63).y<-30,'arrives in the middle');
+  assert.ok(couple(64.9).x>30,'lands at home');
+  let turned=0;
+  for(let c=60;c<64.9;c+=0.05) {
+    const a=couple(c),b=couple(c+0.05);
+    turned+=Math.atan2(a.x*b.y-a.y*b.x,a.x*b.x+a.y*b.y);
+  }
+  assert.ok(turned>Math.PI,'the long way round, clockwise');
+  assert.deepEqual(congoFrame(62.7/4).dancers.map(d=>d.elevation),[0,1,0,1]);
+});
+
+// Leaders walk the short side without swinging out of its line.
+test('Congo leaders go straight along the side while the followers cross',()=>{
+  for(const [from,to] of [[31.4,36.1],[47.6,52.4]] as const) {
+    const xs:number[]=[],ys:number[]=[];
+    for(let c=from;c<=to;c+=0.05) {const a=congoFrame((c-1)/4).dancers[0]!;xs.push(a.x);ys.push(a.y);}
+    assert.ok(Math.max(...xs)-Math.min(...xs)<1.5,`sideways ${Math.max(...xs)-Math.min(...xs)}`);
+    assert.ok(Math.max(...ys)-Math.min(...ys)>35);
+    ys.slice(1).forEach((y,i)=>assert.ok(from<40 ? y<=ys[i]!+0.01 : y>=ys[i]!-0.01));
+  }
 });
