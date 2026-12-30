@@ -60,7 +60,9 @@ Krystyna pointed out two wrong paths. The films and the notation agree with both
 
 **Reunion.** The animation sent followers the short way, along the outside. In the films listed above, every follower who can be seen passes behind the leader, round the far side, into the middle, and jumps home from there. The one exception is the film that cuts to another set before the ending. Pécheux writes the same: second part, step 7, to position 8 passing south of position 1. An earlier setting called this route an option. The outside route has no support, so the setting is gone.
 
-**Diagonal.** Leaders swung about a body width outwards on both crossings. Pécheux sends them straight along the short side, from 8 to 5, and the eight films checked closely for the first crossing and five for the return show no swing. It had been added to avoid a collision, because followers crossed late. The notation stresses the real solution: followers must already be on the diagonal, so that leaders can pass behind them. Followers now leave about half a count earlier and leaders step off on 33 and just after 49. Dots are larger than people for a set of this size, so leaders reach the middle up to a count later than in the films.
+**Diagonal.** Leaders swung about a body width outwards on both crossings. Pécheux sends them straight along the short side, from 8 to 5, and the eight films checked closely for the first crossing and five for the return show no swing. It had been added to avoid a collision, because followers crossed late. The notation stresses the real solution: followers must already be on the diagonal, so that leaders can pass behind them. Followers now leave about half a count earlier.
+
+**Size.** Krystyna also noted that this needs smaller dots. The set had been drawn at about three quarters of its real size for the bodies in it, in a closer view than other dances. It is now about 1.3 times wider and shown in the common view, so dots are as large as in the circle and couple dances. Distances for palms, lean and jump stay at arm's length. With the added room leaders step off at about 32 and 49, close to the films.
 
 ## Lift and release
 

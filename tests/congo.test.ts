@@ -126,7 +126,7 @@ test('Congo followers go round behind the leader into the middle and jump home f
 
 // Leaders walk the short side without swinging out of its line.
 test('Congo leaders go straight along the side while the followers cross',()=>{
-  for(const [from,to] of [[31.4,36.1],[47.6,52.4]] as const) {
+  for(const [from,to] of [[31.4,35.3],[47.6,52]] as const) {
     const xs:number[]=[],ys:number[]=[];
     for(let c=from;c<=to;c+=0.05) {const a=congoFrame((c-1)/4).dancers[0]!;xs.push(a.x);ys.push(a.y);}
     assert.ok(Math.max(...xs)-Math.min(...xs)<1.5,`sideways ${Math.max(...xs)-Math.min(...xs)}`);

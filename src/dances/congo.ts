@@ -19,23 +19,23 @@ interface Part { travels: readonly Travel[]; turns: readonly Turn[]; looks: read
 
 const leader: Part = {
   travels:[
-    [3.7,7.4,-19,68],              // back
-    [7.7,11.2,-19,21],             // forward
-    [11.6,15.2,19,44,[0,-14]],     // inside, the partner goes under the arm
-    [15.1,17.9,19,19],             // to the opposite's palms
-    [18.3,19.6,25,16],             // aside to the right
-    [19.7,23.4,20,73],             // away
-    [24,27.9,-26,28,[0,18]],       // back to the first side, behind the partner
-    [28,31.4,-29,60],              // turn on the way back
-    [32.9,37,-29,-6],              // straight up the side as the followers clear it
-    [36.1,40,29,-6,[0,-13]],       // across behind the followers, right shoulders
-    [39.7,43.4,29,-47],            // up, side by side with the opposite
-    [43.8,47.6,29,-44],            // turn almost on the spot
-    [49.6,53.2,29,4],              // straight back down the side
-    [52.4,56.2,-28,22,[0,3]],      // across behind the followers
-    [55.9,59.1,-12,12],            // to the other leader, right sides together
-    [59.7,62.3,-19,47],            // to the waiting partner
-    [64.5,67.6,-19,21],            // forward
+    [3.7,7.4,-24,88],              // back
+    [7.7,11.2,-24,27],             // forward
+    [11.6,15.2,24,56,[0,-18]],     // inside, the partner goes under the arm
+    [15.1,17.9,24,20],             // to the opposite's palms
+    [18.3,19.6,31,20],             // aside to the right
+    [19.7,23.4,26,94],             // away
+    [24,27.9,-32,30,[0,26]],       // back to the first side, behind the partner
+    [28,31.4,-37,78],              // turn on the way back
+    [32.2,36.2,-37,-6],            // straight up the side as the followers clear it
+    [35.3,39.4,37,-6,[0,-15]],     // across behind the followers, right shoulders
+    [39.7,43.4,37,-61],            // up, side by side with the opposite
+    [43.8,47.6,37,-52],            // turn almost on the spot
+    [48.8,52.8,37,5],              // straight back down the side
+    [52,55.8,-36,28,[0,3]],        // across behind the followers
+    [55.9,59.1,-12,13],            // to the other leader, right sides together
+    [59.7,62.3,-24,61],            // back home, as the partner comes round
+    [64.5,67.6,-24,27],            // forward
   ],
   turns:[
     [10.2,11.9,90],                // right, to the partner
@@ -60,22 +60,22 @@ const leader: Part = {
 
 const follower: Part = {
   travels:[
-    [3.7,7.4,19,68],
-    [7.7,11.2,19,21],
-    [11,14.7,-19,44,[0,20]],     // outside, under the arm
-    [15.1,17.9,-19,19],
-    [18.3,19.6,-12,20],
-    [19.7,23.2,-20,73],
-    [23.3,27.1,20,12],             // first, across the middle
-    [27.9,31.3,20,60],
-    [30.9,36.3,-22,-60,[17.5,0]],     // the whole diagonal, left shoulders
-    [39.7,43.2,-28,7],             // side by side with the opposite
-    [43.4,47,-28,-46],
-    [47,52.8,28,54,[-16,0]],       // the whole diagonal back
-    [55.2,60,-45,68,[0,12]],       // behind the partner, to the far side
-    [60.2,63.4,-17,13,[-24,-3]],  // round the partner into the middle
-    [62.8,64.9,19,47,[6,-7]],      // the jump, home from the middle
-    [64.5,67.6,19,21],
+    [3.7,7.4,24,88],
+    [7.7,11.2,24,27],
+    [11,14.7,-24,56,[0,26]],     // outside, under the arm
+    [15.1,17.9,-24,20],
+    [18.3,19.6,-16,25],
+    [19.7,23.2,-26,94],
+    [23.3,27.1,26,12],             // first, across the middle
+    [27.9,31.3,27,78],
+    [30.8,36.4,-28,-78,[19,0]],    // the whole diagonal, left shoulders
+    [39.7,43.2,-36,12],            // side by side with the opposite
+    [43.4,47,-36,-60],
+    [46.7,53.3,36,70,[-17,0]],     // the whole diagonal back
+    [55,60,-55,84,[0,14]],         // behind the partner, to the far side
+    [60.2,63.4,-22,24,[-26,-4]],   // round the partner into the middle
+    [62.8,64.9,24,61,[8,-8]],      // the jump, home from the middle
+    [64.5,67.6,24,27],
   ],
   turns:[
     [10.2,11.7,-90],
@@ -229,7 +229,7 @@ export const congoDance: Dance = {
   description:'Two couples exchange places, chase their opposite dancers and find their way back to their partners.',
   sections, phrases:figures.map(([,detail])=>detail),
   structure:{phrase,note:'Sixteen rondeau steps. Rise on the long left support, then step right, left, right.'},
-  guides:'', viewBox:'-160 -150 320 300',
+  guides:'',
   note:'Two facing couples, 64 beats.',
   sources:'<a href="https://www.dansetrad.fr/fiches/fiches_pdf/Congo_de_Captieux.pdf">Notation by Olivier Pécheux</a> <a href="https://www.youtube.com/watch?v=821fuchnscU">J-M Bonin demonstration</a> <a href="https://www.youtube.com/watch?v=M0vr8fQoyCQ">Frisse Folk demonstration</a> <a href="https://www.youtube.com/watch?v=ZHovppdfZBk">Gennetines workshop</a>',
   frame:congoFrame,
