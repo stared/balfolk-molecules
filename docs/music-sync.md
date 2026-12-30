@@ -304,3 +304,25 @@ One count is one bar of three-time, so these tempos are bars a minute.
 **Playback.** All three uploads played in the embedded player, and seeks in the first 25 seconds matched the animation clock. YouTube did not deliver later parts of any video to the automated browser, including a Madison already in the app, so late positions were checked with a simulated player only.
 
 Also measured, not included: Ciac Boum in London, 2015 (SwwCtPoiuTk) and at Ététrad, 2018 (flG36hk0El0), the same band and tune; an unnamed band filmed by girando49 (Fdk3kn6us0U); L’Air Inconnu at CaDansa 2023 (rQWNLQ4CLaI) and Bargainatt at Gennetines 2019 (5j7r8hEzpL8), which have steady maps but other tunes and no clear view of a changeover to fix the origin.
+
+## Gavotte de Grenoble
+
+One count is one beat, eight to a step, four steps to a cycle.
+
+| Recording | Video | Pulse | Selected start | Selected end | Dance cycles |
+| --- | --- | --- | --- | --- | --- |
+| Folk Knock — Uncertainty gavotte | QSJzpQL0jkY | about 90, between 87 and 91 | 0.277 s | 256.846 s | 12 |
+| TriOblique — La Neige et La Brume | 4cl_29JbjSA | about 94, between 89 and 97 | 6.393 s | 232.616 s | 11 |
+| Wouter en de Draak — Gavotte de grenoble | VVBLLPyodBo | about 81, between 78 and 84 | 1.507 s | 214.738 s | 9 |
+
+**Pulse.** Beat This (`final0`) on the Opus streams. The second model (`small0`) has a beat within 45 ms of 97 to 98% of them. Each beat was smoothed by a straight line through the three on either side. The onset envelope peaked 0 to 35, 20 to 40 and 25 to 45 ms after the maps, so they were moved 15, 30 and 35 ms later.
+
+**Count 1.** In three films the dancers’ feet fix count 1. The places where the tune starts to repeat, found from the music alone, fall on that count: 67 to 71% of the votes on one position out of eight. Two of the films play *Ivoirine* itself. Aligned with Djal’s recording by chroma (similarity 0.72 and 0.69), their count 1 is the first beat of its eight-beat phrases. For the recordings in the app only the music was used. For Folk Knock one position has 45 to 57% of the votes in every fifth of the track, and the next at most 14%. For TriOblique one position leads in every fifth of the track, with 35 to 49% of the votes; the next has about 20%. Wouter en de Draak is less so: the repeats are split between two neighbouring beats and the downbeats decide.
+
+**Wouter en de Draak stops early.** After about count 320 the downbeats fall one beat earlier, by the tune or by an error in tracking. The map ends at 288.
+
+**Ivoirine is missing** because YouTube refuses to embed it: Djal’s recording (fZwvSC-BI8c) and Duo Brotto Milleret’s own release (0Zd5pFf3la0) both were refused in the player. Espiral’s live version (IfiT2adxmyw) plays, but its count is lost in the middle.
+
+**Playback.** All three recordings in the app played in the embedded player and the dance followed them for the first seconds. Later parts were not checked.
+
+Also measured, not included: Rémi Geffroy, *Maladire* (-7ejhE1HZoA), Les Zéoles, *Galatée* (0Jy3-Vr-FUo) and Trio Baladins, *L’Ami* (Vv1LnRWKhbg). Their pulse is steady, but the start of the eight counts was not clear.

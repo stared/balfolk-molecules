@@ -25,6 +25,12 @@ export const teachingVideos: Record<string, TeachingVideo[]> = {
     { title: 'Circle at the Fête de la Bretagne', url: 'https://www.youtube.com/watch?v=YTqUY-ghtwY', channel: 'Graciane Franciane' },
     { title: 'Sung An Dro at the Gourin championship', url: 'https://www.youtube.com/watch?v=nZKuPpwQhv4', channel: 'Muzik-Dañs de Bretagne' },
   ],
+  'gavotte-de-grenoble': [
+    { title: 'Lesson in French, left foot forward on six', url: 'https://www.youtube.com/watch?v=u2XHMwyYJEM', channel: 'Thierry Girod' },
+    { title: 'Lesson in Italian, to Ivoirine', url: 'https://www.youtube.com/watch?v=JToKFgIDdYc', channel: 'Juan Carlos Battilani' },
+    { title: 'Italian ball, the whole floor in view', url: 'https://www.youtube.com/watch?v=IzMT-x1cHJg', channel: 'Bagaretta' },
+    { title: 'Outdoors in Dublin, feet up close', url: 'https://www.youtube.com/watch?v=SGB2NMZVDIw', channel: 'Karawana Tańca' },
+  ],
   'drumul-dracului': [
     { title: 'Circle and footwork close-ups', url: 'https://www.youtube.com/watch?v=nZiFSGN6dAg', channel: 'Begodanzas' },
     { title: 'Stage circle and feet up close', url: 'https://www.youtube.com/watch?v=HQrRUCGMSJU', channel: 'Így tedd rá! Program' },
@@ -112,6 +118,7 @@ function pecheux(title: string, file: string): StepGuide {
 
 export const stepGuides: Partial<Record<string, StepGuide>> = {
   'hanter-dro': pecheux('French guide to steps and hold', 'Hanter_dro.pdf'),
+  'gavotte-de-grenoble': { title: 'French step notes', author: 'AccroFolk', url: 'https://www.accrofolk.net/danses-folks/gavotte' },
   'congo-de-captieux': pecheux('French guide to crossings', 'Congo_de_Captieux.pdf#page=4'),
   'bal-limousine': { title: 'English step notes', author: 'Suzanne Davoust', url: 'https://www.evansvillefolkdancers.com/resources/Notes/B/Bal%20Limousine.pdf' },
   cercle: pecheux('French guide to figure counts', 'Cercle_circassien.pdf'),

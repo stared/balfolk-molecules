@@ -7,6 +7,7 @@ import { frame, sections, duration } from './bourree.ts';
 import { repasseadoDance } from './repasseado.ts';
 import { madisonDance } from './madison.ts';
 import { balLimousineDance } from './bal-limousine.ts';
+import { gavotteDance } from './gavotte.ts';
 import type { Dance } from '../model.ts';
 import { chapelloiseFrame } from './chapelloise.ts';
 import { cercleFrame } from './cercle.ts';
@@ -72,6 +73,7 @@ const catalog: Dance[] = [
     sources:'<a href="https://www.accrofolk.net/danses-folks/an-dro" target="_blank" rel="noreferrer">Hold and movement: AccroFolk</a> · Lateral version: travel left, then step in place. Hand curves suggest forward/back motion; little-finger grip, arm height and the full rolling gesture cannot be shown from above. The four-beat motif is also taught using eight half-beat counts.',
     frame:anDroFrame,
   },
+  gavotteDance,
   {
     id:'tzadik-katamar',category:'circle',title:'Tzadik Katamar',origin:'Israel',description:'A circle walks, sways, crosses and turns together, without partners.',duration:12,
     millisecondsPerPhrase:2000,

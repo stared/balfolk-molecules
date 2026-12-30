@@ -26,6 +26,7 @@ export const previewMoments: Record<string, number> = {
   'mazurka': 2.5,
   'hanter-dro': 1.5,
   'an-dro': 1.5,
+  'gavotte-de-grenoble': 1.4,
   'tzadik-katamar': 6.5,
   'drumul-dracului': 2.5,
   'congo-de-captieux': 5.5,

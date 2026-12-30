@@ -16,6 +16,7 @@ const expected = {
   mazurka: {beats:12, starts:[0,6]},
   'hanter-dro': {beats:12, starts:[0,3,6,9]},
   'an-dro': {beats:16, starts:[0,4,8,12]},
+  'gavotte-de-grenoble': {beats:32, starts:[0,8,16,24]},
   'tzadik-katamar': {beats:48, starts:[0,8,16,32]},
   'drumul-dracului': {beats:64, starts:[0,16,32,48]},
   repasseado: {beats:64, starts:[0,32]},
@@ -113,7 +114,7 @@ test('footwork preserves complete movement blocks and mirrored Mazurka bars', ()
   }
 });
 
-for (const id of ['schottische', 'mazurka', 'hanter-dro', 'an-dro']) {
+for (const id of ['schottische', 'mazurka', 'hanter-dro', 'an-dro', 'gavotte-de-grenoble']) {
   test(`${id}: foot labels match every contact and the animated supporting foot`, () => {
     const dance = dances.find(d => d.id === id)!;
     const beats = musicalBeatsPerPhrase(dance);

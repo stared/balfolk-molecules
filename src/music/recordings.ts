@@ -3,6 +3,7 @@ import { anDroBeats } from './andro-beats.ts';
 import { hanterPianoBeats } from './hanter-piano-beats.ts';
 import { repertoireMaps } from './repertoire-beats.ts';
 import { ciacBoumLimousineBeats, shepherdLimousineBeats, thebautLimousineBeats } from './bal-limousine-beats.ts';
+import { folkKnockUncertaintyBeats, triObliqueNeigeBeats, wouterGrenobleBeats } from './gavotte-beats.ts';
 import { bottinesMadisonBeats, briavalMadisonBeats, tenBalMadisonBeats } from './madison-beats.ts';
 export interface Recording {
   videoId: string;
@@ -100,6 +101,13 @@ export const recordingsByDance: Readonly<Record<string, readonly Recording[]>> =
     {videoId:'_Zj8kWGUxp0',title:'Alio (Tandem)',artist:'Naragonia',...repertoireMaps.alio},
     {videoId:'OkT2h14eO6A',title:'Mazurská',artist:'ba.fnu',...repertoireMaps.mazurska},
     {videoId:'DLb8aH3CSAY',title:'Šapito perdu',artist:'Folk Knock',...repertoireMaps['folk-mazurka']},
+  ],
+  // All three start on the beat where their tunes repeat, which is count 1 for
+  // the filmed dancers. Ivoirine, the best-known tune, cannot be embedded.
+  'gavotte-de-grenoble': [
+    {videoId:'QSJzpQL0jkY',title:'Uncertainty gavotte',artist:'Folk Knock',bpm:90,variableTempo:true,beats:folkKnockUncertaintyBeats},
+    {videoId:'4cl_29JbjSA',title:'La Neige et La Brume',artist:'TriOblique',bpm:94,variableTempo:true,beats:triObliqueNeigeBeats},
+    {videoId:'VVBLLPyodBo',title:'Gavotte de Grenoble',artist:'Wouter en de Draak',bpm:82,variableTempo:true,beats:wouterGrenobleBeats},
   ],
   // One count is a bar of three. The filmed dancers set the start of the cycle
   // for the two ball recordings; the album follows the same tune.

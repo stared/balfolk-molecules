@@ -103,7 +103,7 @@ Chapelloise shows the fourth-step turns, the three moving counts of each exchang
 
 ### Footwork on the beat ruler
 
-For Schottische, Mazurka, Hanter-dro and An dro, brackets group movements. The shaded strip below them shows which foot takes weight and for how long. L and R refer to the dancer’s feet, with the leader shown for couples. A quick step spans half a beat. Selecting a foot cue seeks to that exact contact.
+For Schottische, Mazurka, Hanter-dro, An dro and Gavotte de Grenoble, brackets group movements. The shaded strip below them shows which foot takes weight and for how long. L and R refer to the dancer’s feet, with the leader shown for couples. A quick step spans half a beat. Selecting a foot cue seeks to that exact contact.
 
 - **Schottische** groups the two travelling triples by colour. Four even steps carry the continuous turn.
 - **Mazurka** keeps the two mirrored leads. In each weight shift, the sink occupies two beats and the transfer in place takes the third. Three small steps follow.
