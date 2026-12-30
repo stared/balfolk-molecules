@@ -40,13 +40,17 @@ export interface LiveFrame { dancers: Dancer[]; hands: HandReach[]; weight: numb
   /** Radius of the guide circle, where it depends on how many people dance. */
   ring?: number;
   /** How much more floor to show than usual, for a large group. */
-  view?: number }
+  view?: number;
+  /** Middle of each set, when there are several. */
+  centres?: Position[] }
 /** How many people can dance, for dances that are not made of couples. */
 export interface GroupSize {
-  unit: 'dancer' | 'line';
+  unit: 'dancer' | 'line' | 'set';
   usual: number; min: number; max: number;
   /** How many join or leave at once; one when omitted. */
   step?: number;
+  /** Floor for one set, where sets dance side by side. */
+  floor?: Position;
   /** Everyone moves round the middle of the floor, so the whole group may turn. */
   round?: boolean;
 }

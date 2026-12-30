@@ -67,6 +67,6 @@ export class FormationChange {
     add(this.from,1-blend(this.elapsed/350));
     add(this.to,blend((this.elapsed-(this.duration-650))/650));
     const view=(this.from.view??1)+((this.to.view??1)-(this.from.view??1))*travel;
-    return {dancers,hands,weight:0,section:this.to.section,view,...(this.to.ring===undefined?{}:{ring:this.to.ring})};
+    return {dancers,hands,weight:0,section:this.to.section,view,...(this.to.ring===undefined?{}:{ring:this.to.ring}),...(this.to.centres?{centres:this.to.centres}:{})};
   }
 }

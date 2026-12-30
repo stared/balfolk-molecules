@@ -1,3 +1,4 @@
+import { inSets, setGroup } from '../engine/sets.ts';
 import { danceStructures } from './structures.ts';
 import { congoDance } from './congo.ts';
 import { noirmoutierDance } from './noirmoutier.ts';
@@ -14,8 +15,8 @@ import { cercleFrame } from './cercle.ts';
 import { anDroFrame, hanterDroFrame, chainContacts, chainGroup } from './chains.ts';
 
 const catalog: Dance[] = [
-  {
-    id: 'bourree', category: 'set', title: 'Bourrée for six (La Bancale)', origin: 'France', description: 'Six dancers, changing lines and crossing four sides.', duration,
+  inSets({
+    id: 'bourree', category: 'set', group: setGroup(410, 390), title: 'Bourrée for six (La Bancale)', origin: 'France', description: 'Six dancers, changing lines and crossing four sides.', duration,
     millisecondsPerPhrase: 5000, beatsPerPhrase: 8, sections,
     contacts: [0,0.25,0.5,1,1.25,1.5,2,2.25,2.5,3,3.25,3.5],
     phrases: ['Approach, change, retreat', 'Approach, change, retreat', 'Approach, change, retreat', 'Approach, change, retreat', 'Approach, meet, pass, turn', 'Approach, meet, pass, turn', 'Approach, meet, pass, turn', 'Approach, meet, pass, turn'],
@@ -23,7 +24,7 @@ const catalog: Dance[] = [
     note: 'Each phrase has four bourrée steps.',
     sources: '<a href="https://www.folkabourk.fr/apprendre" target="_blank" rel="noreferrer">Choreography</a> · <a href="https://dansetrad.fr/fiches/fiches_pdf/Bourree_du_Berry.pdf" target="_blank" rel="noreferrer">Step reference</a>',
     frame(time, cycle) { const state = frame(time, cycle); return { ...state, weight: state.rhythm.weight }; },
-  },
+  }),
   {
     // The Swedish attribution is contested: https://en.wikipedia.org/wiki/Chapelloise#History
     id: 'chapelloise', category: 'circle', title: 'Chapelloise', origin: 'France', description: 'Couples in a circle: walk, turn, exchange sides, then join the partner behind.', duration: 8,

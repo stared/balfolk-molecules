@@ -20,6 +20,7 @@ import { congoVariantFrame } from './dances/congo.ts';
 import { BourreeChaos } from './dances/bourree-chaos.ts';
 import { CircleLive } from './engine/circle-live.ts';
 import { GroupLive } from './engine/group-live.ts';
+import { besideEachOther } from './engine/sets.ts';
 import type { Dance, LiveFrame } from './model.ts';
 import { FormationChange } from './engine/formation-change.ts';
 import { DancerAssignment } from './engine/dancer-assignment.ts';
@@ -163,13 +164,14 @@ const navigation = createDanceNavigation(dances, id => dancePath(base, id), id =
 const structure = createPhraseStructure(time => seekDance(time));
 const stepBack = $<HTMLInputElement>('#congo-step-back');
 const bigTurn = $<HTMLInputElement>('#big-turn');
-const chaos = new BourreeChaos();
+/** Every set improvises its own encounters. */
+const chaos = Array.from({ length: dances.find(d => d.id === 'bourree')!.group!.max }, () => new BourreeChaos());
 const chaosControl = $<HTMLInputElement>('#chaos');
 const usualView = '-210 -200 420 400';
 const frontPageDance = 'chapelloise';
 let dance = dances.find(d => d.id === (danceAtLocation() ?? frontPageDance))!;
-/** What joins or leaves together. Sets such as Congo or Bourrée have a fixed number. */
-const unitOf = (dance: Dance) => dance.group?.unit ?? (dance.roles && dance.category !== 'set' ? 'pair' : undefined);
+/** What joins or leaves together. */
+const unitOf = (dance: Dance) => dance.group?.unit ?? (dance.roles ? 'pair' : undefined);
 const usualCount = (dance: Dance) => dance.group?.usual ?? dance.pairs ?? defaultPairCount;
 /** The number asked for in the address, such as `?pairs=8` or `?lines=6`. */
 function askedCount(unit: string): number | undefined {
@@ -181,11 +183,18 @@ const groups = new Map(dances.flatMap((d): [string, CircleLive | GroupLive][] =>
   if (!unit) return [];
   const asked = askedCount(unit);
   // Another dance would not have the same number of dancers in its circle or lines.
-  if (d.group) return [[d.id, new GroupLive(d.group, d.id === 'madison' ? madisonFor : d.frame, d.id === dance.id ? asked : undefined)]];
+  if (d.group) return [[d.id, new GroupLive(d.group, choreographyOf(d), d.id === dance.id ? asked : undefined)]];
   return [[d.id, new CircleLive(asked !== undefined && asked <= maxPairCount ? asked : usualCount(d), d.frame, d.progression, d.cycleTurn)]];
 }));
-function madisonFor(time: number, cycle: number, count: number): LiveFrame {
-  return (bigTurn.checked ? madisonBigTurnFrame : madisonFrame)(time, cycle, count);
+/** The dance with the options chosen in the settings. */
+function choreographyOf(d: Dance): (time: number, cycle: number, count: number) => LiveFrame {
+  if (d.id === 'madison') return (time, cycle, count) => (bigTurn.checked ? madisonBigTurnFrame : madisonFrame)(time, cycle, count);
+  if (d.id === 'congo-de-captieux') return (time, _, count) => besideEachOther(Array.from({ length: count }, () => congoVariantFrame(time, stepBack.checked)), d);
+  if (d.id === 'bourree') return (time, cycle, count) => besideEachOther(chaos.slice(0, count).map(set => {
+    const state = set.frame(time, cycle);
+    return { ...state, weight: state.rhythm.weight };
+  }), d);
+  return d.frame;
 }
 let live = groups.get(dance.id);
 function sectionAt(time:number) {
@@ -264,7 +273,7 @@ function setup() {
   showTempo();
   $('#roles').hidden = !dance.roles;
   scrub.max = String(dance.duration);
-  $('#guides').innerHTML = dance.guides;
+  $('#guides').replaceChildren();
   $('#sections').innerHTML = dance.sections.map((section, i) => `<button type="button" style="flex:${section.duration}" data-section="${i}" title="${section.detail}">${section.name}</button>`).join('');
   const totalBeats = dance.duration * musicalBeatsPerPhrase(dance);
   $('#ticks').innerHTML = timelineTicks(dance).map(tick =>
@@ -286,13 +295,15 @@ const identities=new DancerAssignment();
 const trails = new Trails();
 const trailSlider = $<HTMLInputElement>('#trail-length');
 function rawDanceFrame(): LiveFrame {
-  if (dance.id === 'congo-de-captieux') return congoVariantFrame(progress,stepBack.checked);
-  const improvised = dance.id === 'bourree' ? chaos.frame(progress, cycle) : undefined;
-  return improvised ? {...improvised,weight:improvised.rhythm.weight} : live ? live.frame(progress, cycle) : dance.frame(progress, cycle);
+  return live ? live.frame(progress, cycle) : dance.frame(progress, cycle);
 }
 function danceFrame(): LiveFrame {return identities.apply(rawDanceFrame());}
-/** Fit the guide circle and the view to the number of people. */
+/** Fit the floor marks and the view to the number of people. */
 function showSize(state: LiveFrame): void {
+  const centres = state.centres ?? [{ x: 0, y: 0 }], marks = $('#guides');
+  if (marks.childElementCount !== centres.length)
+    marks.innerHTML = centres.map(() => `<g>${dance.guides}<path class="center" d="M -5 0 H 5 M 0 -5 V 5"/></g>`).join('');
+  centres.forEach(({ x, y }, i) => marks.children[i]!.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`));
   if (state.ring !== undefined) $('#guides').querySelector('circle')?.setAttribute('r', state.ring.toFixed(1));
   const box = (dance.viewBox ?? usualView).split(' ').map(side => Number(side) * (state.view ?? 1));
   $('#dance-floor').setAttribute('viewBox', box.map(side => Number(side.toFixed(1))).join(' '));
@@ -341,14 +352,14 @@ $('#play').addEventListener('click', () => {
   } else playing = true;
   render();
 });
-$('#reset').addEventListener('click', () => { if (withMusic()) { youtube.pause(); youtube.seek(recording.beats[0]!); musicClock.set(recording.beats[0]!); playing = false; musicEnded = false; } progress = 0; cycle = 0; chaos.reset(); live?.restart(); if(withMusic()) followMusic(); if(rearrangement && displayed)rearrangement=new FormationChange(displayed,danceFrame()); render(); });
+$('#reset').addEventListener('click', () => { if (withMusic()) { youtube.pause(); youtube.seek(recording.beats[0]!); musicClock.set(recording.beats[0]!); playing = false; musicEnded = false; } progress = 0; cycle = 0; for (const set of chaos) set.reset(); live?.restart(); if(withMusic()) followMusic(); if(rearrangement && displayed)rearrangement=new FormationChange(displayed,danceFrame()); render(); });
 bigTurn.addEventListener('change', render);
 stepBack.addEventListener('change', () => {
   trails.clear();
   render();
 });
 chaosControl.addEventListener('input', () => {
-  chaos.setProbability(Number(chaosControl.value)/100);
+  for (const set of chaos) set.setProbability(Number(chaosControl.value)/100);
   $('#chaos-value').textContent = `${chaosControl.value}%`;
 });
 function showLetters() { $('#dancers').classList.toggle('hide-letters', !letters.checked); }
@@ -444,7 +455,7 @@ async function changeRecording(id: string) {
   musicEnabled = id !== '';
   const selected = recordingsByDance[dance.id]?.find(track => track.videoId === selectedRecordingId);
   if (selected) recording = selected;
-  musicError = ''; musicEnded = false; awaitingMusicRestart = false; musicClock.set(recording.beats[0]!); progress = 0; cycle = 0; chaos.reset();
+  musicError = ''; musicEnded = false; awaitingMusicRestart = false; musicClock.set(recording.beats[0]!); progress = 0; cycle = 0; for (const set of chaos) set.reset();
   updateMusicStatus(); showTempo(); render();
   if (selected) await youtube.load(recording.videoId, recording.beats[0]!);
   loadingRecording = false; updateMusicStatus(); showTempo(); render();
@@ -535,7 +546,7 @@ function selectDance(id: string, record = true): void {
   // A chain that goes on to another chain dance keeps its people.
   if (live instanceof GroupLive) live.restart(chainOrder && dance.formation === 'chain' ? people : undefined);
   else live?.restart();
-  chaos.reset();
+  for (const set of chaos) set.reset();
   const target=chainOrder && dance.formation==='chain'
     ? identities.rearrangeChain(from,rawDanceFrame(),chainOrder)
     : identities.rearrange(from,rawDanceFrame());

@@ -1,3 +1,4 @@
+import { inSets, setGroup } from '../engine/sets.ts';
 import { blend, countedSupport } from '../engine/rhythm.ts';
 import type { Phrase } from '../engine/phrase-structure.ts';
 import type { Dance, Dancer, HandReach, LiveFrame, Position } from '../model.ts';
@@ -223,9 +224,9 @@ const phrase: Phrase = {
     })),
   })),
 };
-export const congoDance: Dance = {
+export const congoDance: Dance = inSets({
   id:'congo-de-captieux', title:'Congo de Captieux', aliases:['Congo'], origin:'Captieux, Gascony, France',
-  category:'set', roles:true, duration:16, millisecondsPerPhrase:2000, contacts:congoContacts,
+  category:'set', group:setGroup(215,275), roles:true, duration:16, millisecondsPerPhrase:2000, contacts:congoContacts,
   description:'Two couples exchange places, chase their opposite dancers and find their way back to their partners.',
   sections, phrases:figures.map(([,detail])=>detail),
   structure:{phrase,note:'Sixteen rondeau steps. Rise on the long left support, then step right, left, right.'},
@@ -233,4 +234,4 @@ export const congoDance: Dance = {
   note:'Two facing couples, 64 beats.',
   sources:'<a href="https://www.dansetrad.fr/fiches/fiches_pdf/Congo_de_Captieux.pdf">Notation by Olivier Pécheux</a> <a href="https://www.youtube.com/watch?v=821fuchnscU">J-M Bonin demonstration</a> <a href="https://www.youtube.com/watch?v=M0vr8fQoyCQ">Frisse Folk demonstration</a> <a href="https://www.youtube.com/watch?v=ZHovppdfZBk">Gennetines workshop</a>',
   frame:congoFrame,
-};
+});

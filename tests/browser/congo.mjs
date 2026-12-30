@@ -19,7 +19,7 @@ try {
     await page.locator('#music-toggle').click();
     await page.locator('[data-recording=""]').click();
     assert.equal(await page.locator('#dancers .dancer').count(),4);
-    assert.equal(await page.locator('#pairs-control').isVisible(),false);
+    assert.match(await page.locator('#pairs-control').innerText(),/1\s*set\b/);
     assert.equal(await page.locator('#roles').isVisible(),true);
     assert.equal(await page.locator('.phrase-group').count(),4);
     assert.equal(await page.locator('.phrase-section').count(),16);
@@ -95,12 +95,14 @@ try {
       await page.locator('[data-dance="congo-de-captieux"]').click();
       await page.waitForFunction(()=>document.querySelector('#dance-status').hidden);
       assert.equal(await page.locator('#dancers .dancer').count(),4);
-      assert.equal(await page.locator('#pairs-control').isVisible(),false);
+      await page.locator('#add-pair').click();await page.locator('#add-pair').click();
+      assert.equal(await page.locator('#dancers .dancer').count(),12);
+      assert.equal(new URL(page.url()).searchParams.get('sets'),'3');
       assert.ok(!new URL(page.url()).searchParams.has('pairs'));
       await page.locator('#reset').click();
     }
     assert.deepEqual(errors,[]);
     await page.close();
   }
-  console.log('PASS Congo: five viewports, complete timeline, hover/tap, fixed set, playback, and dance transitions');
+  console.log('PASS Congo: five viewports, complete timeline, hover/tap, one and three sets, playback, and dance transitions');
 } finally {await browser.close();}

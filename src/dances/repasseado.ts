@@ -1,3 +1,4 @@
+import { inSets, setGroup } from '../engine/sets.ts';
 import { blend, countedSupport } from '../engine/rhythm.ts';
 import { stepTravel } from '../engine/step-travel.ts';
 import type { Dance, Dancer, LiveFrame, Position } from '../model.ts';
@@ -122,10 +123,10 @@ export function repasseadoFrame(time: number): LiveFrame {
 }
 
 const crossingPhrases = ['Leaders through the middle', 'On the spot, to your partner', 'Followers through the middle', 'On the spot, to your partner'];
-export const repasseadoDance: Dance = {
+export const repasseadoDance: Dance = inSets({
   id: 'repasseado', category: 'set', title: 'Repasseado', origin: 'Miranda do Douro, Trás-os-Montes, Portugal',
   description: 'Two couples clap, turn as a ring with raised arms greeting each neighbour, then change places by crossing.',
-  duration: 16, millisecondsPerPhrase: 1600, roles: true,
+  group: setGroup(235, 235), duration: 16, millisecondsPerPhrase: 1600, roles: true,
   sections: [
     { name: 'Ring', start: 0, duration: 8, detail: 'Three claps, then the ring turns anticlockwise: greet your partner, then your other neighbour, bar by bar.' },
     { name: 'Crossings', start: 8, duration: 8, detail: 'Change places with your other neighbour, then step on the spot facing your partner. Four times.' },
@@ -137,4 +138,4 @@ export const repasseadoDance: Dance = {
   note: '64 counts · Four counts per bar · Arms up, fingers snapping.',
   sources: '<a href="https://ballifolk.altervista.org/repasseado.html" target="_blank" rel="noreferrer">Steps: Balli Folk</a> · <a href="https://www.youtube.com/watch?v=mlELdda0XNE" target="_blank" rel="noreferrer">Film: Trad Mad Dublin</a> · Counts and the two turns of the ring follow the film. Nobody holds hands: the two arm lines of each dancer are their own arms, hands meeting in front for each clap, out to the sides when raised, flicking out on each finger snap and close to the body while crossing. Arm height, the hop on each greeting and the lifted leg of the step on the spot cannot be shown from above. While crossing, everyone turns once over the shoulder that leads: left when moving left, right when moving right.',
   frame: repasseadoFrame,
-};
+});

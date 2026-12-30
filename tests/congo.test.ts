@@ -21,7 +21,7 @@ test('Congo stays within a compact walking scale without late sprints or spin bu
 
 test('Congo keeps four identities and their roles, with no collisions or leaving the floor',()=>{
   for (let t=0;t<=16;t+=0.005) {
-    const {dancers}=congoDance.frame(t,3,12);
+    const {dancers}=congoDance.frame(t,3);
     assert.deepEqual(dancers.map(d=>[d.id,d.role]),[['A','leader'],['B','follower'],['C','leader'],['D','follower']]);
     for (const [i,a] of dancers.entries()) {
       assert.ok(Number.isFinite(a.angle));

@@ -1,11 +1,12 @@
 import { blend } from './rhythm.ts';
 import { itemAt } from '../utils/indexed.ts';
-import type { Dancer, GroupSize, HandReach, LiveFrame } from '../model.ts';
+import type { Dancer, GroupSize, HandReach, LiveFrame, Position } from '../model.ts';
 
 type Choreography = (time: number, cycle: number, count: number) => LiveFrame;
 /** A group of one size, or one still changing into another. */
-interface Group { count: number; rotation: number; change?: { from: Group; elapsed: number } }
+interface Group { count: number; rotation: number; change?: { from: Group; elapsed: number; duration: number } }
 
+/** For the usual floor; a larger one takes longer to cross. */
 const changeDuration = 5500;
 /** Just out of sight, from the middle of the floor. */
 const outside = 460;
@@ -49,14 +50,15 @@ export class GroupLive {
       }
       next.rotation = Math.atan2(cross, dot);
     }
-    this.group = { ...next, change: { from, elapsed: 0 } };
+    const view = Math.max(1, this.evaluate(next, time, cycle).view ?? 1);
+    this.group = { ...next, change: { from, elapsed: 0, duration: changeDuration * view } };
     return true;
   }
   advance(milliseconds: number): void {
     for (let group = this.group; group.change; group = group.change.from) group.change.elapsed += Math.max(0, milliseconds);
     // Earlier changes last until the latest is over: someone on the way out may
     // have been called back, and must not vanish in between.
-    if (this.group.change && this.group.change.elapsed >= changeDuration) delete this.group.change;
+    if (this.group.change && this.group.change.elapsed >= this.group.change.duration) delete this.group.change;
   }
   /** Settle at once, back in the opening position. */
   restart(count = this.count): void {
@@ -70,23 +72,26 @@ export class GroupLive {
     const to: LiveFrame = !rotation ? state : { ...state, dancers: state.dancers.map(d => ({
       ...d, x: d.x * cos - d.y * sin, y: d.x * sin + d.y * cos, angle: d.angle + rotation * 180 / Math.PI,
     })) };
-    return change ? join(this.evaluate(change.from, time, cycle), to, change.elapsed) : to;
+    return change ? join(this.evaluate(change.from, time, cycle), to, change.elapsed, change.duration) : to;
   }
 }
 
 /** The people who come or go together walk along one line, away from the middle. */
-function offstage(group: readonly Dancer[]): Map<string, Dancer> {
+function wayOut(group: readonly Dancer[], view: number): Position {
   const x = group.reduce((sum, d) => sum + d.x, 0), y = group.reduce((sum, d) => sum + d.y, 0);
-  const away = Math.hypot(x, y), walk = Math.max(0, outside - away / Math.max(1, group.length));
-  const out = away > 1 ? { x: x / away * walk, y: y / away * walk } : { x: walk, y: 0 };
-  return new Map(group.map(d => [d.id, { ...d, x: d.x + out.x, y: d.y + out.y }]));
+  const away = Math.hypot(x, y), walk = Math.max(0, outside * view - away / Math.max(1, group.length));
+  return away > 1 ? { x: x / away * walk, y: y / away * walk } : { x: walk, y: 0 };
 }
 
-function join(from: LiveFrame, to: LiveFrame, elapsed: number): LiveFrame {
-  const share = Math.min(1, elapsed / changeDuration), u = blend(share);
+function join(from: LiveFrame, to: LiveFrame, elapsed: number, duration: number): LiveFrame {
+  const share = Math.min(1, elapsed / duration), u = blend(share);
   const old = new Map(from.dancers.map(d => [d.id, d])), next = new Map(to.dancers.map(d => [d.id, d]));
-  const entrances = offstage(to.dancers.filter(d => !old.has(d.id)));
-  const exits = offstage(from.dancers.filter(d => !next.has(d.id)));
+  const view = Math.max(1, from.view ?? 1, to.view ?? 1);
+  const arriving = to.dancers.filter(d => !old.has(d.id)), leaving = from.dancers.filter(d => !next.has(d.id));
+  const wayIn = wayOut(arriving, view), away = wayOut(leaving, view);
+  const moved = <T extends Position>(place: T, by: Position): T => ({ ...place, x: place.x + by.x, y: place.y + by.y });
+  const entrances = new Map(arriving.map(d => [d.id, moved(d, wayIn)]));
+  const exits = new Map(leaving.map(d => [d.id, moved(d, away)]));
   const step = elapsed / 500, foot = Math.floor(step) % 2 ? 1 : -1;
   const walking = -foot + 2 * foot * blend((step % 1) / 0.3);
   const dancers = [...new Set([...old.keys(), ...next.keys()])].map((id): Dancer => {
@@ -113,6 +118,14 @@ function join(from: LiveFrame, to: LiveFrame, elapsed: number): LiveFrame {
   for (const [key, hand] of wanted) if (!held.has(key)) hands.push({ ...hand, reach: hand.reach * blend((share - 0.75) / 0.25) });
   const state: LiveFrame = { ...to, dancers, hands };
   if (from.ring !== undefined && to.ring !== undefined) state.ring = mix(from.ring, to.ring, u);
-  if (from.view !== undefined && to.view !== undefined) state.view = mix(from.view, to.view, u);
+  if (from.view !== undefined || to.view !== undefined) state.view = mix(from.view ?? 1, to.view ?? 1, u);
+  if (from.centres || to.centres) {
+    // The floor marks of a set come and go with its dancers.
+    const middle = [{ x: 0, y: 0 }], a = from.centres ?? middle, b = to.centres ?? middle;
+    state.centres = Array.from({ length: Math.max(a.length, b.length) }, (_, i) => {
+      const start = a[i] ?? moved(b[i]!, wayIn), end = b[i] ?? moved(a[i]!, away);
+      return { x: mix(start.x, end.x, u), y: mix(start.y, end.y, u) };
+    });
+  }
   return state;
 }
