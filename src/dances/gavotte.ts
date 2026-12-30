@@ -1,5 +1,6 @@
 import type { Dance, Dancer, HandReach, LiveFrame } from '../model.ts';
 import { countedSupport } from '../engine/rhythm.ts';
+import { label } from '../utils/label.ts';
 
 // Gavotte de Grenoble, the slow balfolk form of the Gavotte de l'Aven. Short
 // lines hold forearms and go clockwise round the room, one step every eight
@@ -18,7 +19,7 @@ export const stepCounts = 8;
 const repeats = 4;
 /** Shoulder to shoulder, forearms joined: 0.6 m. */
 const spacing = 0.6 * metre;
-/** Middle of the lines to the middle of the room. */
+/** Middle of the lines to the middle of the room, for the usual five lines or fewer. */
 export const radius = 124;
 export const lineCount = 5;
 export const lineLength = 4;
@@ -63,30 +64,34 @@ const along = (count: number) => forward(count) * Math.sin(turn) + left(count) *
 /** Metres toward the centre. */
 const inward = (count: number) => forward(count) * Math.cos(turn) - left(count) * Math.sin(turn);
 
-export function gavotteFrame(time: number, cycle = 0): LiveFrame {
+/** More lines need a larger room, so that nobody has to hurry or squeeze in. */
+const roomFor = (lines: number) => radius * Math.max(1, lines / lineCount);
+
+export function gavotteFrame(time: number, cycle = 0, lines = lineCount): LiveFrame {
+  const ring = roomFor(lines);
   const count = (cycle * repeats + Math.max(0, Math.min(repeats, time))) * stepCounts;
   const support = (at: number) => countedSupport(at, contacts, stepCounts, 0.45, -1);
   const dancers: Dancer[] = [];
   const hands: HandReach[] = [];
   // Clockwise on the floor is a dancer's left while facing in.
   const length = (lineLength - 1) * spacing;
-  for (let line = 0; line < lineCount; line++) {
-    const middle = line * 2 * Math.PI / lineCount - 1.7;
+  for (let line = 0; line < lines; line++) {
+    const middle = line * 2 * Math.PI / lines - 1.7;
     for (let place = 0; place < lineLength; place++) {
       const slot = dancers.length;
-      const around = middle + along(count) * metre / radius;
-      const depth = radius - inward(count) * metre;
+      const around = middle + along(count) * metre / ring;
+      const depth = ring - inward(count) * metre;
       const offset = length / 2 - place * spacing;
       const facing = around - Math.PI / 2 - turn, side = facing - Math.PI / 2;
       dancers.push({
-        id: String.fromCharCode(65 + slot), slot, angle: facing * 180 / Math.PI, weight: support(count),
+        id: label(slot), slot, angle: facing * 180 / Math.PI, weight: support(count),
         x: depth * Math.cos(around) + offset * Math.sin(side),
         y: depth * Math.sin(around) - offset * Math.cos(side),
       });
       if (place > 0) hands.push({ dancers: [slot - 1, slot], reach: 1, arch: -8 });
     }
   }
-  return { dancers, hands, weight: support(count), section: 0 };
+  return { dancers, hands, weight: support(count), section: 0, ring, view: (ring + 64) / (radius + 64) };
 }
 
 const link = (url: string, text: string) => `<a href="${url}" target="_blank" rel="noreferrer">${text}</a>`;
@@ -95,6 +100,7 @@ export const gavotteDance: Dance = {
   aliases: ['Gavotte caresse', 'Gavotte de l’Aven (slow balfolk form)'],
   origin: 'Balfolk; slowed from the Gavotte de l’Aven of southern Finistère, Brittany',
   description: 'Short lines go clockwise round the room: three slow steps, a hang, then back and on.',
+  group: { unit: 'line', usual: lineCount, min: 1, max: 8, round: true },
   duration: repeats, countsPerPhrase: stepCounts, millisecondsPerPhrase: 5000, contacts,
   sections: [{ name: 'Basic step', start: 0, duration: repeats, detail: 'Left, right, left along the room; the right foot circles on 4. Right behind, left back, right forward; hang on 8.' }],
   phrases: Array<string>(repeats).fill('Left, right, left, circle · right behind, left back, right forward, hang'),

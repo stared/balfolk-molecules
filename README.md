@@ -1,7 +1,7 @@
 # Balfolk Molecules
 
 Interactive SVG diagrams of balfolk dances, with continuous playback, a beat timeline,
-BPM controls, and adjustable couple counts.
+BPM controls, and an adjustable number of dancers, pairs or lines.
 
 ## Credits
 

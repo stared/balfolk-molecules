@@ -1,8 +1,10 @@
 import { blend } from '../engine/rhythm.ts';
-import type { Dancer, HandReach } from '../model.ts';
+import { label } from '../utils/label.ts';
+import type { Dancer, GroupSize, HandReach } from '../model.ts';
 
 export type ChainDance = 'hanter-dro' | 'an-dro';
-export const chainDancerCount = 10;
+/** The chain stays open: twenty people leave a gap between its ends. */
+export const chainGroup: GroupSize = {unit:'dancer',usual:10,min:3,max:20,round:true};
 export const chainRepeats = 4;
 
 interface Step { beat: number; foot: -1 | 1; distance: number; duration: number }
@@ -21,7 +23,7 @@ const steps: Record<ChainDance, readonly Step[]> = {
 export const chainBeats = (kind: ChainDance): number => kind === 'hanter-dro' ? 3 : 4;
 export const chainContacts = (kind: ChainDance): readonly number[] => steps[kind].map(step=>step.beat);
 
-export function chainFrame(kind: ChainDance, time: number, cycle = 0) {
+export function chainFrame(kind: ChainDance, time: number, cycle = 0, count = chainGroup.usual) {
   const bounded=Math.max(0,Math.min(chainRepeats,time));
   const repeat=Math.min(chainRepeats-1,Math.floor(bounded));
   const beat=(bounded-repeat)*chainBeats(kind);
@@ -45,16 +47,16 @@ export function chainFrame(kind: ChainDance, time: number, cycle = 0) {
   // Index 0 leads at the left end; all travel to their own left (clockwise).
   // A circular track isolates the shared step; free-form leading is not modeled.
   const head=Math.PI*1.15+total/radius;
-  const dancers:Dancer[]=Array.from({length:chainDancerCount},(_,i)=>{
+  const dancers:Dancer[]=Array.from({length:count},(_,i)=>{
     const theta=head-i*spacing;
-    return {x:radius*Math.cos(theta),y:radius*Math.sin(theta),angle:theta*180/Math.PI-90,id:String.fromCharCode(65+i),slot:i,weight};
+    return {x:radius*Math.cos(theta),y:radius*Math.sin(theta),angle:theta*180/Math.PI-90,id:label(i),slot:i,weight};
   });
   // Top-down projection only: An dro hands move forward then return, while
   // Hanter-dro's bent armhold stays close. Height and elbow rolling are omitted.
   const curl=kind==='an-dro'?(beat<2?blend(beat/2):1-blend((beat-2)/2)):0;
   const arch=kind==='an-dro'?-4-24*curl:-8;
-  const hands:HandReach[]=Array.from({length:chainDancerCount-1},(_,i)=>({dancers:[i,i+1],reach:1,arch}));
+  const hands:HandReach[]=Array.from({length:count-1},(_,i)=>({dancers:[i,i+1],reach:1,arch}));
   return {dancers,hands,weight,section:0};
 }
-export const hanterDroFrame=(time:number,cycle=0)=>chainFrame('hanter-dro',time,cycle);
-export const anDroFrame=(time:number,cycle=0)=>chainFrame('an-dro',time,cycle);
+export const hanterDroFrame=(time:number,cycle=0,count?:number)=>chainFrame('hanter-dro',time,cycle,count);
+export const anDroFrame=(time:number,cycle=0,count?:number)=>chainFrame('an-dro',time,cycle,count);

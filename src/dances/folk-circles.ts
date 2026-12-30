@@ -1,11 +1,15 @@
 import { itemAt } from '../utils/indexed.ts';
 import { blend } from '../engine/rhythm.ts';
-import type { Dancer, HandReach } from '../model.ts';
+import { label } from '../utils/label.ts';
+import type { Dancer, GroupSize, HandReach } from '../model.ts';
 
 // Counted body-centre sketches, not foot-placement notation. Distances are
 // illustrative; each entry ends one musical count. Positive travel = own right.
 interface Pose { travel: number; depth: number; facing: number; weight: -1 | 1; leanX?:number; leanY?:number }
 interface Count extends Pose { stamp?: -1 | 1 }
+/** A closed circle: with fewer than ten people it is smaller, with more they stand closer. */
+export const circleGroup: GroupSize = {unit:'dancer',usual:10,min:4,max:16,round:true};
+const circleRadius=(count:number)=>Math.min(145,14.5*count);
 const start: Pose = {travel:0,depth:0,facing:0,weight:-1};
 const repeat = <T>(items: readonly T[], times: number): T[] => Array.from({length:times},()=>items).flat();
 
@@ -71,7 +75,7 @@ function stride(t:number):number {
   if(t>1-ramp)return 1-(1-t)**2/(2*ramp*(1-ramp));
   return (t-ramp/2)/(1-ramp);
 }
-function countedFrame(kind:'tzadik'|'drumul',time:number,cycle:number) {
+function countedFrame(kind:'tzadik'|'drumul',time:number,cycle:number,count=circleGroup.usual) {
   const score=kind==='tzadik'?tzadik:drumul;
   const initial=kind==='tzadik'?{...start,facing:90}:start;
   const beat=Math.max(0,Math.min(score.length,time*4));
@@ -81,7 +85,8 @@ function countedFrame(kind:'tzadik'|'drumul',time:number,cycle:number) {
   const mix=(from:number,to:number)=>from+(to-from)*stride(phase);
   const last=itemAt(score,score.length-1);
   const travel=cycle*last.travel+mix(a.travel,b.travel);
-  const radius=145-mix(a.depth,b.depth);
+  const ring=circleRadius(count);
+  const radius=ring-mix(a.depth,b.depth);
   // Centre the transfer on the count; prepare the next support before it.
   // Use the preceding cycle's last support at zero to keep the seam smooth.
   const supportBeat = (beat % score.length) + 0.14;
@@ -98,11 +103,11 @@ function countedFrame(kind:'tzadik'|'drumul',time:number,cycle:number) {
   const stampPose=phase>=0.88?itemAt(score,(index+1)%score.length):b;
   const stampPhase=phase>=0.88?phase-1:phase;
   const stamp=stampPose.stamp===undefined?0:blend((stampPhase+0.12)/0.12)*(1-blend((stampPhase-0.18)/0.25));
-  const dancers:Dancer[]=Array.from({length:10},(_,i)=>{
+  const dancers:Dancer[]=Array.from({length:count},(_,i)=>{
     // Both selected variants form a closed ring with equal neighbour spacing.
-    const spacing=2*Math.PI/10;
-    const theta=Math.PI*1.15-i*spacing-travel/145;
-    return {id:String.fromCharCode(65+i),slot:i,x:radius*Math.cos(theta),y:radius*Math.sin(theta),angle:theta*180/Math.PI-90+facing,weight,bodyLean,hipAngle:kind==='drumul'?facing*1.5:0,
+    const spacing=2*Math.PI/count;
+    const theta=Math.PI*1.15-i*spacing-travel/ring;
+    return {id:label(i),slot:i,x:radius*Math.cos(theta),y:radius*Math.sin(theta),angle:theta*180/Math.PI-90+facing,weight,bodyLean,hipAngle:kind==='drumul'?facing*1.5:0,
       stampLeft:stampPose.stamp===-1?stamp:0,stampRight:stampPose.stamp===1?stamp:0};
   });
   let reach=1;
@@ -111,12 +116,12 @@ function countedFrame(kind:'tzadik'|'drumul',time:number,cycle:number) {
     reach=local<4?1-blend((local-3)/0.7):local<6?0:blend((local-6)/0.7);
   }
   const shoulderHold=beat<16||beat>47?Math.max(0,Math.sin(facing*Math.PI/180)):0;
-  const hands:HandReach[]=Array.from({length:10},(_,i)=>({dancers:[i,(i+1)%10],reach,
+  const hands:HandReach[]=Array.from({length:count},(_,i)=>({dancers:[i,(i+1)%count],reach,
     ...(kind==='tzadik'?{shoulderHold}:{}),
   }));
-  return {dancers,hands,weight,section:kind==='tzadik'?(beat<16?0:1):(beat<32?0:1)};
+  return {dancers,hands,weight,ring,section:kind==='tzadik'?(beat<16?0:1):(beat<32?0:1)};
 }
-export const tzadikFrame=(time:number,cycle=0)=>countedFrame('tzadik',time,cycle);
-export const drumulFrame=(time:number,cycle=0)=>countedFrame('drumul',time,cycle);
+export const tzadikFrame=(time:number,cycle=0,count?:number)=>countedFrame('tzadik',time,cycle,count);
+export const drumulFrame=(time:number,cycle=0,count?:number)=>countedFrame('drumul',time,cycle,count);
 export const tzadikPhrases=['Walk R L R L','Sway R L R L','Walk R L R L','Sway R L R L',...repeat(['Forward · forward · backward · backward','Right turn · side · cross','Rock back · side · cross · back','Sway R L R L'],2)];
 export const drumulPhrases=[...repeat(['Right · close · right · close','Right · stamp · stamp · hold','Left · close · left · close','Left · stamp · stamp · hold'],2),...repeat(['Cross + twist · recover · open + twist · recover','Cross + twist · recover · open + twist · recover','Cross + twist · recover · open + twist · recover','Stamp · stamp · stamp · hold'],2)];

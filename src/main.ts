@@ -15,10 +15,11 @@ import { itemAt } from './utils/indexed.ts';
 import { stepGuides, teachingVideos } from './dances/videos.ts';
 import { dances } from './dances/catalog.ts';
 import { defaultPairCount, maxPairCount } from './dances/chapelloise.ts';
-import { madisonBigTurnFrame } from './dances/madison.ts';
+import { madisonBigTurnFrame, madisonFrame } from './dances/madison.ts';
 import { congoVariantFrame } from './dances/congo.ts';
 import { BourreeChaos } from './dances/bourree-chaos.ts';
 import { CircleLive } from './engine/circle-live.ts';
+import { GroupLive } from './engine/group-live.ts';
 import type { Dance, LiveFrame } from './model.ts';
 import { FormationChange } from './engine/formation-change.ts';
 import { DancerAssignment } from './engine/dancer-assignment.ts';
@@ -164,20 +165,29 @@ const stepBack = $<HTMLInputElement>('#congo-step-back');
 const bigTurn = $<HTMLInputElement>('#big-turn');
 const chaos = new BourreeChaos();
 const chaosControl = $<HTMLInputElement>('#chaos');
-const pairParameter = new URLSearchParams(location.search).get('pairs');
-const requestedPairs = pairParameter === null ? NaN : Number(pairParameter);
-const askedPairs = Number.isInteger(requestedPairs) && requestedPairs > 0 && requestedPairs <= maxPairCount ? requestedPairs : undefined;
-const usualPairs = (dance: Dance) => dance.pairs ?? defaultPairCount;
+const usualView = '-210 -200 420 400';
 const frontPageDance = 'chapelloise';
 let dance = dances.find(d => d.id === (danceAtLocation() ?? frontPageDance))!;
-const variablePairs = (dance: Dance) => !!dance.roles && dance.category !== 'set';
-const circles = new Map(dances.filter(variablePairs).map(d=>[d.id,new CircleLive(askedPairs ?? usualPairs(d),d.frame,d.progression,d.cycleTurn)]));
-function activeCircle(): CircleLive {
-  const circle=circles.get(dance.id) ?? circles.get('chapelloise');
-  if(!circle)throw new Error('Missing circle');
-  return circle;
+/** What joins or leaves together. Sets such as Congo or Bourrée have a fixed number. */
+const unitOf = (dance: Dance) => dance.group?.unit ?? (dance.roles && dance.category !== 'set' ? 'pair' : undefined);
+const usualCount = (dance: Dance) => dance.group?.usual ?? dance.pairs ?? defaultPairCount;
+/** The number asked for in the address, such as `?pairs=8` or `?lines=6`. */
+function askedCount(unit: string): number | undefined {
+  const text = new URLSearchParams(location.search).get(unit + 's'), count = Number(text);
+  return text !== null && Number.isInteger(count) && count > 0 ? count : undefined;
 }
-let live=activeCircle();
+const groups = new Map(dances.flatMap((d): [string, CircleLive | GroupLive][] => {
+  const unit = unitOf(d);
+  if (!unit) return [];
+  const asked = askedCount(unit);
+  // Another dance would not have the same number of dancers in its circle or lines.
+  if (d.group) return [[d.id, new GroupLive(d.group, d.id === 'madison' ? madisonFor : d.frame, d.id === dance.id ? asked : undefined)]];
+  return [[d.id, new CircleLive(asked !== undefined && asked <= maxPairCount ? asked : usualCount(d), d.frame, d.progression, d.cycleTurn)]];
+}));
+function madisonFor(time: number, cycle: number, count: number): LiveFrame {
+  return (bigTurn.checked ? madisonBigTurnFrame : madisonFrame)(time, cycle, count);
+}
+let live = groups.get(dance.id);
 function sectionAt(time:number) {
   return dance.sections.find(section=>time<section.start+section.duration) ?? itemAt(dance.sections,dance.sections.length-1);
 }
@@ -238,13 +248,18 @@ function setup() {
   navigation.setActive(dance.id);
   structure.setup(dance);
   $('#dance-title').textContent = dance.title;
-  $('#pairs-control').hidden = !variablePairs(dance);
+  const unit = unitOf(dance);
+  $('#pairs-control').hidden = !unit;
+  if (unit) {
+    const together = dance.group?.step === 2 ? `two ${unit}s` : unit;
+    $('#add-pair').setAttribute('aria-label', `Add ${together}`);
+    $('#remove-pair').setAttribute('aria-label', `Remove ${together}`);
+  }
   $('#congo-options').hidden = dance.id !== 'congo-de-captieux';
   $('#big-turn-control').hidden = dance.id !== 'madison';
   $('#chaos-control').hidden = dance.id !== 'bourree';
   document.title = `Balfolk Molecules: ${dance.title}`;
   $('#dance-floor').setAttribute('aria-label', dance.description);
-  $('#dance-floor').setAttribute('viewBox', dance.viewBox ?? '-210 -200 420 400');
   tempoSlider.value = String(positionAtBpm(tempos.get(dance.id) ?? defaultBpm(dance)));
   showTempo();
   $('#roles').hidden = !dance.roles;
@@ -272,11 +287,16 @@ const trails = new Trails();
 const trailSlider = $<HTMLInputElement>('#trail-length');
 function rawDanceFrame(): LiveFrame {
   if (dance.id === 'congo-de-captieux') return congoVariantFrame(progress,stepBack.checked);
-  if (dance.id === 'madison' && bigTurn.checked) return madisonBigTurnFrame(progress, cycle);
   const improvised = dance.id === 'bourree' ? chaos.frame(progress, cycle) : undefined;
-  return improvised ? {...improvised,weight:improvised.rhythm.weight} : variablePairs(dance) ? live.frame(progress, cycle) : dance.frame(progress, cycle);
+  return improvised ? {...improvised,weight:improvised.rhythm.weight} : live ? live.frame(progress, cycle) : dance.frame(progress, cycle);
 }
 function danceFrame(): LiveFrame {return identities.apply(rawDanceFrame());}
+/** Fit the guide circle and the view to the number of people. */
+function showSize(state: LiveFrame): void {
+  if (state.ring !== undefined) $('#guides').querySelector('circle')?.setAttribute('r', state.ring.toFixed(1));
+  const box = (dance.viewBox ?? usualView).split(' ').map(side => Number(side) * (state.view ?? 1));
+  $('#dance-floor').setAttribute('viewBox', box.map(side => Number(side.toFixed(1))).join(' '));
+}
 function render() {
   const state = rearrangement?.frame() ?? danceFrame();
   displayed=state;
@@ -292,9 +312,13 @@ function render() {
   const position=Math.min(progress,dance.duration-1e-9),section=sectionAt(position);
   scrub.setAttribute('aria-valuetext', `${section.name}, phrase ${Math.floor(position-section.start)+1}, beat ${Math.floor(position*musicalBeatsPerPhrase(dance))+1}`);
   updatePlayButton();
-  $('#pair-count').textContent = String(live.count);
-  $<HTMLButtonElement>('#add-pair').disabled = live.count >= maxPairCount;
-  $<HTMLButtonElement>('#remove-pair').disabled = live.count === 0;
+  showSize(state);
+  if (live) {
+    $('#pair-count').textContent = String(live.count);
+    $('#pair-unit').textContent = unitOf(dance) + (live.count === 1 ? '' : 's');
+    $<HTMLButtonElement>('#add-pair').disabled = !live.canAdd;
+    $<HTMLButtonElement>('#remove-pair').disabled = !live.canRemove;
+  }
 }
 $('#sections').addEventListener('click', event => {
   const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-section]') : null;
@@ -317,7 +341,7 @@ $('#play').addEventListener('click', () => {
   } else playing = true;
   render();
 });
-$('#reset').addEventListener('click', () => { if (withMusic()) { youtube.pause(); youtube.seek(recording.beats[0]!); musicClock.set(recording.beats[0]!); playing = false; musicEnded = false; } progress = 0; cycle = 0; chaos.reset(); live.restart(); if(withMusic()) followMusic(); if(rearrangement && displayed)rearrangement=new FormationChange(displayed,danceFrame()); render(); });
+$('#reset').addEventListener('click', () => { if (withMusic()) { youtube.pause(); youtube.seek(recording.beats[0]!); musicClock.set(recording.beats[0]!); playing = false; musicEnded = false; } progress = 0; cycle = 0; chaos.reset(); live?.restart(); if(withMusic()) followMusic(); if(rearrangement && displayed)rearrangement=new FormationChange(displayed,danceFrame()); render(); });
 bigTurn.addEventListener('change', render);
 stepBack.addEventListener('change', () => {
   trails.clear();
@@ -455,6 +479,9 @@ function followPointer(time: number): boolean {
 }
 function animate(time: number) {
   const glancing = followPointer(time);
+  // People walk in and out in their own time: with music, without it, or paused.
+  const entering = !rearrangement && !!live?.moving;
+  if (entering && previousTime !== undefined) live!.advance(Math.min(time - previousTime, 100));
   if (withMusic() && !rearrangement) {
     playing = youtube.playing && youtube.state === 1;
     if (youtube.ready) {
@@ -471,13 +498,13 @@ function animate(time: number) {
     return;
   }
   if (!playing) {
-    if (glancing && displayed) renderFloor(displayed, dance.id, !rearrangement, trails.discs(), id => gaze.look(id));
+    if (entering) render();
+    else if (glancing && displayed) renderFloor(displayed, dance.id, !rearrangement, trails.discs(), id => gaze.look(id));
     previousTime = time;
     requestAnimationFrame(animate);
     return;
   }
   const elapsed=previousTime===undefined?0:Math.min(time-previousTime,100)*(tempos.get(dance.id) ?? defaultBpm(dance))/defaultBpm(dance);
-  const entering=variablePairs(dance)&&live.moving;
   if(rearrangement) {
     rearrangement.advance(elapsed);
     if(rearrangement.done)rearrangement=undefined;
@@ -486,7 +513,6 @@ function animate(time: number) {
     requestAnimationFrame(animate);
     return;
   }
-  if(entering)live.advance(elapsed);
   if (previousTime !== undefined && playing) {
     progress += elapsed / dance.millisecondsPerPhrase;
     if (progress >= dance.duration) { progress %= dance.duration; cycle += 1; }
@@ -504,8 +530,11 @@ function selectDance(id: string, record = true): void {
   const chainOrder=dance.formation==='chain'?danceFrame().dancers.map(d=>d.id):undefined;
   dance = dances.find(d => d.id === id) ?? itemAt(dances, 0);
   progress = 0; cycle = 0;
-  live=activeCircle();
-  live.restart();
+  const people = live?.count;
+  live = groups.get(dance.id);
+  // A chain that goes on to another chain dance keeps its people.
+  if (live instanceof GroupLive) live.restart(chainOrder && dance.formation === 'chain' ? people : undefined);
+  else live?.restart();
   chaos.reset();
   const target=chainOrder && dance.formation==='chain'
     ? identities.rearrangeChain(from,rawDanceFrame(),chainOrder)
@@ -517,7 +546,7 @@ function selectDance(id: string, record = true): void {
   danceOpened(dance.id, record ? 'list' : 'history');
 }
 function changePairs(action:'add'|'remove'): void {
-  if(!variablePairs(dance))return;
+  if(!live)return;
   const from=displayed ?? danceFrame();
   if(!live.change(action,cycle,progress))return;
   if(rearrangement){live.restart();rearrangement=new FormationChange(from,danceFrame());}
@@ -525,10 +554,10 @@ function changePairs(action:'add'|'remove'): void {
   render();
 }
 /** The address of what is on screen: the dance's own page, plus
- * the number of pairs only when it differs from the default. */
+ * the number of people only when it differs from the default. */
 function danceAddress(): string {
   const url = new URL(dancePath(base, dance.id), location.origin);
-  if (variablePairs(dance) && live.count !== usualPairs(dance)) url.searchParams.set('pairs', String(live.count));
+  if (live && live.count !== usualCount(dance)) url.searchParams.set(`${unitOf(dance)}s`, String(live.count));
   return url.href;
 }
 window.addEventListener('popstate', () => selectDance(danceAtLocation() ?? frontPageDance, false));

@@ -1,4 +1,5 @@
 import type { Dance, Dancer, HandReach } from '../model.ts';
+import { label } from '../utils/label.ts';
 import { blend } from '../engine/rhythm.ts';
 
 // Mme Raymond step in the contemporary double-front arrangement. Counts are
@@ -48,19 +49,25 @@ function frontAt(beat: number) {
   return { depth, angle, weight, reach, sink: 0.18 * hop };
 }
 
-export function noirmoutierFrame(time: number, cycle = 0) {
+const usualLine = 5;
+/** A name that a dancer keeps when the lines grow or shrink. */
+const nameOf = (front: number, place: number) => label(place < usualLine ? front * usualLine + place : place * 2 + front);
+
+/** `count` people in two equal lines. */
+export function noirmoutierFrame(time: number, cycle = 0, count = usualLine * 2) {
+  const line = count / 2;
   const beat = time * 4 + cycle * 32;
   const dancers: Dancer[] = [];
   const hands: HandReach[] = [];
   for (let front = 0; front < 2; front++) {
     const pose = frontAt(beat + front * 4);
     const direction = front === 0 ? 1 : -1;
-    for (let i = 0; i < 5; i++) {
-      const slot = front * 5 + i;
-      dancers.push({ id: String.fromCharCode(65 + slot), slot, front: front as 0 | 1,
-        x: (i - 2) * 58, y: direction * (72 - pose.depth),
+    for (let i = 0; i < line; i++) {
+      const slot = front * line + i;
+      dancers.push({ id: nameOf(front, i), slot, front: front as 0 | 1,
+        x: (i - (line - 1) / 2) * 58, y: direction * (72 - pose.depth),
         angle: front * 180 + pose.angle, weight: pose.weight, sink: pose.sink });
-      if (i < 4) hands.push({ dancers: [slot, slot + 1], reach: pose.reach });
+      if (i < line - 1) hands.push({ dancers: [slot, slot + 1], reach: pose.reach });
     }
   }
   return { dancers, hands, weight: dancers[0]!.weight!, section: Math.floor((beat % 32) / 8) };
@@ -75,6 +82,8 @@ export const noirmoutierDance: Dance = {
   ],
   description: 'Two facing lines advance and retreat in turn, then release hands for individual left turns.',
   duration: 8, millisecondsPerPhrase: 2500,
+  // One more in each line, so that everyone still has somebody opposite.
+  group: { unit: 'dancer', usual: usualLine * 2, min: 4, max: 14, step: 2 },
   sections: [
     { name: 'Straight', start: 0, duration: 2, detail: 'Three steps forward, back, then in place.' },
     { name: 'Straight', start: 2, duration: 2, detail: 'Three steps forward, back, then in place.' },

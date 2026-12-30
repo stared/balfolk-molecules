@@ -36,7 +36,20 @@ export interface HandReach { dancers: [number, number]; reach: number; arch?: nu
    * opens into the single line of a plain hold. */
   promenade?: number }
 
-export interface LiveFrame { dancers: Dancer[]; hands: HandReach[]; weight: number; section: number }
+export interface LiveFrame { dancers: Dancer[]; hands: HandReach[]; weight: number; section: number;
+  /** Radius of the guide circle, where it depends on how many people dance. */
+  ring?: number;
+  /** How much more floor to show than usual, for a large group. */
+  view?: number }
+/** How many people can dance, for dances that are not made of couples. */
+export interface GroupSize {
+  unit: 'dancer' | 'line';
+  usual: number; min: number; max: number;
+  /** How many join or leave at once; one when omitted. */
+  step?: number;
+  /** Everyone moves round the middle of the floor, so the whole group may turn. */
+  round?: boolean;
+}
 export interface Dance {
   id: string;
   title: string;
@@ -73,11 +86,13 @@ export interface Dance {
   roles?: boolean;
   /** One open chain whose dancer order survives a change of dance; not facing lines. */
   formation?: 'chain';
+  /** Dances without couples whose size can change; `frame` then takes the count. */
+  group?: GroupSize;
   /** Pairs to start with, where the usual five would show the dance less well. */
   pairs?: number;
   /** Leaders each follower moves on by in one cycle, in list order. */
   progression?: number;
   /** Radians the whole ring turns in one cycle; by default half a place back. */
   cycleTurn?: (pairs: number) => number;
-  frame(time: number, cycle: number, pairCount?: number): LiveFrame;
+  frame(time: number, cycle: number, count?: number): LiveFrame;
 }

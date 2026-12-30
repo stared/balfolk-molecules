@@ -1,6 +1,7 @@
 import { blend, countedSupport } from '../engine/rhythm.ts';
 import { stepTravel } from '../engine/step-travel.ts';
 import type { Dance, Dancer, LiveFrame } from '../model.ts';
+import { label } from '../utils/label.ts';
 
 // Madison, the bal folk version: a line dance, everyone alone and facing the
 // same wall. Sixteen counts, then the same again facing the wall that was on
@@ -18,7 +19,13 @@ import type { Dance, Dancer, LiveFrame } from '../model.ts';
 // camera. Utrecht teaches a quarter turn right. The optional big turn
 // reaches the same wall via a rightward wind-up and a net 270° left turn.
 // Distances, swing amplitudes and within-count timing are illustrative.
-const rows = 3, columns = 4, spacing = 64;
+const spacing = 64;
+const usualCount = 12;
+/** Rows of four fill up from the front; past twelve a fifth column, then a fourth row. */
+function spot(index: number) {
+  if (index < 12) return { row: Math.floor(index / 4), column: index % 4 };
+  return index < 15 ? { row: index - 12, column: 4 } : { row: 3, column: index - 15 };
+}
 /** The turn on the switch, in degrees to the left. */
 export const madisonTurn = 270;
 /** The body winds this far to the right on count 15, before the turn. */
@@ -35,15 +42,15 @@ export const madisonContacts = [[0, 1, 2], [0, 1, 2], [0, 1, 2], [0, 2, 3]] as c
 const pulse = (sinceCount: number, length = 0.6) =>
   sinceCount < 0 || sinceCount > length ? 0 : Math.sin(Math.PI * sinceCount / length) ** 2;
 
-export function madisonFrame(time: number, cycle = 0): LiveFrame {
-  return pose(time, cycle, false);
+export function madisonFrame(time: number, cycle = 0, people = usualCount): LiveFrame {
+  return pose(time, cycle, false, people);
 }
 
-export function madisonBigTurnFrame(time: number, cycle = 0): LiveFrame {
-  return pose(time, cycle, true);
+export function madisonBigTurnFrame(time: number, cycle = 0, people = usualCount): LiveFrame {
+  return pose(time, cycle, true, people);
 }
 
-function pose(time: number, cycle: number, bigTurn: boolean): LiveFrame {
+function pose(time: number, cycle: number, bigTurn: boolean, people: number): LiveFrame {
   const count = Math.max(0, Math.min(16, time * 4));
   // To the dancer's own right, then back; behind, then back.
   const side = count < 4 ? reach * stepTravel(count, 3, 1, 0.45, 0) : reach * (1 - stepTravel(count - 4, 3, 1, 0.45, 0));
@@ -69,13 +76,14 @@ function pose(time: number, cycle: number, bigTurn: boolean): LiveFrame {
   // The body leans into the wind-up and comes upright as it unwinds.
   const bodyLean = { x: 3 * windUp * (1 - turning), y: 0 };
   const dancers: Dancer[] = [];
-  for (let row = 0; row < rows; row++) for (let column = 0; column < columns; column++) {
-    const identity = row * columns + column;
+  const spots = Array.from({ length: people }, (_, i) => spot(i));
+  const rows = 1 + Math.max(...spots.map(({ row }) => row)), columns = 1 + Math.max(...spots.map(({ column }) => column));
+  for (const [identity, { row, column }] of spots.entries()) {
     const home = { x: (column - (columns - 1) / 2) * spacing, y: (row - (rows - 1) / 2) * spacing };
     dancers.push({
       x: home.x + right.x * side - forward.x * back, y: home.y + right.y * side - forward.y * back,
       angle, weight, hipAngle, bodyLean, sink: -0.4 * lift, stampRight: pulse(count - 13, 0.5),
-      slot: identity, id: String.fromCharCode(65 + identity),
+      slot: identity, id: label(identity),
     });
   }
   return { dancers, hands: [], weight: 0, section: count < 8 ? 0 : count < 12 ? 1 : 2 };
@@ -84,6 +92,7 @@ function pose(time: number, cycle: number, bigTurn: boolean): LiveFrame {
 export const madisonDance: Dance = {
   id: 'madison', category: 'solo', title: 'Madison', origin: 'United States; bal folk version',
   description: 'Danced alone in lines: side to side, back, forward, then turn to face the wall on the right.',
+  group: { unit: 'dancer', usual: usualCount, min: 1, max: 20 },
   duration: 4, millisecondsPerPhrase: 2000, phraseContacts: madisonContacts,
   sections: [
     { name: 'Sides', start: 0, duration: 2, detail: 'Three steps to the right and swing the free leg across; three steps to the left and swing.' },

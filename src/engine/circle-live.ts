@@ -1,6 +1,7 @@
 import { chapelloiseFrame, maxPairCount } from '../dances/chapelloise.ts';
 import { blend } from './rhythm.ts';
 import { itemAt } from '../utils/indexed.ts';
+import { label } from '../utils/label.ts';
 import type { Dancer, HandReach, LiveFrame } from '../model.ts';
 
 interface Formation { leaders: string[]; followers: string[]; rotation: number; origin: number }
@@ -9,11 +10,6 @@ interface Transition { from: LiveFrame; to: Formation; elapsed: number; exits: M
 const transitionDuration = 3200;
 const mod = (n: number, size: number) => ((n%size)+size)%size;
 const turn = (a: number,b: number,u: number) => a+(((b-a)%360+540)%360-180)*u;
-const label = (index: number): string => {
-  let text='';
-  for(let n=index+1;n>0;n=Math.floor((n-1)/26))text=String.fromCharCode(65+(n-1)%26)+text;
-  return text;
-};
 
 /** The roster owns identity; the choreography only supplies moving places. */
 export class CircleLive {
@@ -37,6 +33,8 @@ export class CircleLive {
   }
   get count(): number { return (this.transition?.to ?? this.formation).leaders.length; }
   get moving(): boolean { return this.transition !== undefined; }
+  get canAdd(): boolean { return this.count < maxPairCount; }
+  get canRemove(): boolean { return this.count > 0; }
 
   change(action: 'add'|'remove', cycle: number, time = 0): boolean {
     const old=this.transition?.to ?? this.formation, count=old.leaders.length;

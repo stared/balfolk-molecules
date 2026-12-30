@@ -2,7 +2,7 @@ import { danceStructures } from './structures.ts';
 import { congoDance } from './congo.ts';
 import { noirmoutierDance } from './noirmoutier.ts';
 import { coupleDances } from './couples.ts';
-import { tzadikFrame, drumulFrame, tzadikPhrases, drumulPhrases } from './folk-circles.ts';
+import { tzadikFrame, drumulFrame, tzadikPhrases, drumulPhrases, circleGroup } from './folk-circles.ts';
 import { frame, sections, duration } from './bourree.ts';
 import { repasseadoDance } from './repasseado.ts';
 import { madisonDance } from './madison.ts';
@@ -11,7 +11,7 @@ import { gavotteDance } from './gavotte.ts';
 import type { Dance } from '../model.ts';
 import { chapelloiseFrame } from './chapelloise.ts';
 import { cercleFrame } from './cercle.ts';
-import { anDroFrame, hanterDroFrame, chainContacts } from './chains.ts';
+import { anDroFrame, hanterDroFrame, chainContacts, chainGroup } from './chains.ts';
 
 const catalog: Dance[] = [
   {
@@ -54,7 +54,7 @@ const catalog: Dance[] = [
   noirmoutierDance,
   ...coupleDances,
   {
-    id:'hanter-dro',category:'chain',formation:'chain',title:'Hanter-dro',origin:'Pays vannetais (Morbihan), Brittany, France',description:'An open chain moves to its left with a close, steady armhold and a three-beat repeating step.',duration:4,
+    id:'hanter-dro',category:'chain',group:chainGroup,formation:'chain',title:'Hanter-dro',origin:'Pays vannetais (Morbihan), Brittany, France',description:'An open chain moves to its left with a close, steady armhold and a three-beat repeating step.',duration:4,
     millisecondsPerPhrase:2000,countsPerPhrase:3,contacts:chainContacts('hanter-dro'),
     sections:[{name:'Basic step',start:0,duration:4,detail:'Repeat: left–right–left on 1 & 2; right closes slightly behind on 3.'}],
     phrases:Array.from({length:4},()=> '1 & 2: left–right–left travelling left · 3: right closes'),
@@ -64,7 +64,7 @@ const catalog: Dance[] = [
     frame:hanterDroFrame,
   },
   {
-    id:'an-dro',category:'chain',formation:'chain',title:'An dro',origin:'Pays vannetais (Morbihan), Brittany, France',description:'An open chain steps left, then on the spot, with hands rolling forward and back.',duration:4,
+    id:'an-dro',category:'chain',group:chainGroup,formation:'chain',title:'An dro',origin:'Pays vannetais (Morbihan), Brittany, France',description:'An open chain steps left, then on the spot, with hands rolling forward and back.',duration:4,
     millisecondsPerPhrase:2500,countsPerPhrase:4,contacts:chainContacts('an-dro'),
     sections:[{name:'Basic step',start:0,duration:4,detail:'Repeat: left–right–left on 1 & 2; right–left–right on 3 & 4.'}],
     phrases:Array.from({length:4},()=> '1 & 2: left–right–left travelling left · 3 & 4: right–left–right in place'),
@@ -75,7 +75,7 @@ const catalog: Dance[] = [
   },
   gavotteDance,
   {
-    id:'tzadik-katamar',category:'circle',title:'Tzadik Katamar',origin:'Israel',description:'A circle walks, sways, crosses and turns together, without partners.',duration:12,
+    id:'tzadik-katamar',category:'circle',group:circleGroup,title:'Tzadik Katamar',origin:'Israel',description:'A circle walks, sways, crosses and turns together, without partners.',duration:12,
     millisecondsPerPhrase:2000,
     sections:[{name:'Walk',start:0,duration:4,detail:'Four walking counts anticlockwise, four sways; twice.'},{name:'Rotation',start:4,duration:8,detail:'Forward/backward travel, travelling right turn, crossing rocks, four sways; twice.'}],
     phrases:tzadikPhrases,guides:'<circle class="guide" r="145"/>',
@@ -84,7 +84,7 @@ const catalog: Dance[] = [
     frame:tzadikFrame,
   },
   {
-    id:'drumul-dracului',category:'circle',title:'Drumul Dracului (Ördög útja)',origin:'Moldavia, Romania (Hungarian Csángó tradition)',description:'A closed circle travels right and left, stamps, then crosses and opens with a hip twist.',duration:16,
+    id:'drumul-dracului',category:'circle',group:circleGroup,title:'Drumul Dracului (Ördög útja)',origin:'Moldavia, Romania (Hungarian Csángó tradition)',description:'A closed circle travels right and left, stamps, then crosses and opens with a hip twist.',duration:16,
     millisecondsPerPhrase:1500,tempoNote:'Fixed practice tempo; recordings often accelerate.',
     sections:[{name:'Travel',start:0,duration:8,detail:'Five side/close steps, two stamps, hold; mirror left. Repeat.'},{name:'Crossing',start:8,duration:8,detail:'Cross right in front, recover; open right to the side/back, recover. Three times, then three stamps and hold. Repeat.'}],
     phrases:drumulPhrases,guides:'<circle class="guide" r="145"/>',
