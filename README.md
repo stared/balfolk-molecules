@@ -20,7 +20,10 @@ The dance catalog, movement descriptions, and music selection draw on these gene
 - [Tutos danse bretonne — Tamm Kreiz](https://www.youtube.com/playlist?list=PLwATTW_EfiwP5Bw3740ZqNSQRyxKBEuAe): a playlist of Breton dance tutorials.
 - [AccroFolk](https://www.accrofolk.net/): descriptions of balfolk dances, basic steps, and variants.
 - [Folk à Bourk — Apprendre](https://www.folkabourk.fr/apprendre): teaching notes, formation explanations, and group choreographies.
+- [Balfolk-Wiki](https://balfolk-wiki.org/) (Dutch): steps, variations and names as dancers in the Netherlands describe them; [compared with the app](docs/balfolk-wiki.md).
 - [Vitrifolk](https://www.vitrifolk.fr/): a collection of dance descriptions, music, and sheet music; we use its written step descriptions for cross-checking.
+
+None of these sources is authoritative; where they differ, we look at films of many groups.
 
 The animations show selected variants with schematic movement. References for
 individual dances and interpretation choices are recorded in the

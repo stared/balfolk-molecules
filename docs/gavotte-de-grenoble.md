@@ -1,6 +1,6 @@
 # Gavotte de Grenoble
 
-The slow balfolk form of the Gavotte de l’Aven, also called Gavotte caresse. Balls often still announce it as Gavotte de l’Aven, which is a different dance. [AccroFolk](https://www.accrofolk.net/danses-folks/gavotte) traces the slow form to *Ivoirine*, a tune by the band Djal. The Breton dance from around Pont-Aven is faster and springier and belongs to a suite; it is not what the app shows.
+The slow balfolk form of the Gavotte de l’Aven, also called Gavotte caresse. Balls often still announce it as Gavotte de l’Aven, which is a different dance. [AccroFolk](https://www.accrofolk.net/danses-folks/gavotte) traces the slow form to *Ivoirine*, a tune by the band Djal. [Balfolk-Wiki](https://balfolk-wiki.org/dansen:gavottes:gavotte-de-grenoble) says the name comes from its composer, Stéphane Milleret, living in Grenoble then. The Breton dance from around Pont-Aven is faster and springier and belongs to a suite; it is not what the app shows.
 
 | Count | Foot | Movement |
 | --- | --- | --- |

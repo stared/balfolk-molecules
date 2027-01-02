@@ -59,7 +59,7 @@ const catalog: Dance[] = [
     },
   },
   {
-    id: 'cercle', category: 'circle', title: 'Cercle circassien', aliases: ['Circassian Circle', 'Circolo circassiano', 'Circolo circasso'], versions: ['Cercle circassien en chaîne'], origin: 'Britain; collected in Northumberland, England', description: 'A circle advances and retreats, followers then leaders approach, new partners swing and promenade.', duration: 16,
+    id: 'cercle', category: 'circle', title: 'Cercle circassien', aliases: ['Circassian Circle', 'Tovercirkel', 'Circolo circassiano', 'Circolo circasso'], versions: ['Cercle circassien en chaîne'], origin: 'Britain; collected in Northumberland, England', description: 'A circle advances and retreats, followers then leaders approach, new partners swing and promenade.', duration: 16,
     millisecondsPerPhrase: 2500, roles: true, progression: -1,
     sections: [
       {name:'Circle',start:0,duration:4,detail:'Four steps in, four out, twice.'},
