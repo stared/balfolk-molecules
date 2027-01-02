@@ -37,12 +37,10 @@ try {
     assert.ok(layout.content<=layout.timeline+1);
     assert.ok(layout.bottom<=height,`Controls below viewport at ${width}×${height}`);
     for(const {cell,label} of layout.cells)assert.ok(label.left>=cell.left-0.6&&label.right<=cell.right+0.6);
-    await page.locator('#settings-toggle').click();
+    // The dance's own switch is in view without opening the settings.
     const exit = page.locator('#dance-options [name=palms]');
     assert.ok(await exit.isVisible());
     assert.ok(!await exit.isChecked());
-    const panel = await page.locator('#settings-panel').boundingBox();
-    assert.ok(panel.y>=0 && panel.x>=0 && panel.x+panel.width<=width);
     await seek(page,5.25);
     const facing = () => page.locator('.dancer .body').first().getAttribute('transform');
     const beforeExit = await facing();
@@ -59,6 +57,9 @@ try {
     assert.equal(await lifted(),2);
     await seek(page,14.5);
     assert.equal(await lifted(),0);
+    await page.locator('#settings-toggle').click();
+    const panel = await page.locator('#settings-panel').boundingBox();
+    assert.ok(panel.y>=0 && panel.x>=0 && panel.x+panel.width<=width);
     await page.locator('#show-steps').uncheck();
     const lean = page.locator('.dancer .lean').first();
     assert.notEqual(await lean.evaluate(g=>getComputedStyle(g).transform),'none');

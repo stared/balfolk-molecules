@@ -263,9 +263,9 @@ function showTicks() {
     `<i class="${tick.kind === 'beat' ? 'step' : tick.kind}" style="left:${tick.beat / totalBeats * 100}%"></i>`
   ).join('');
 }
-/** One switch in the settings for each part that can go another way. */
+/** One switch under the player for each part that can go another way. */
 function showOptions() {
-  $('#dance-options').replaceChildren(...(dance.options ?? []).map(({ key, label, usual, name, ways }) => {
+  $('#dance-options').replaceChildren(...(dance.options ?? []).map(({ key, label, usual, ways }) => {
     const row = document.createElement('label'), now = chosen.get(dance.id)!.get(key);
     if (!usual) {
       const box = document.createElement('input');
@@ -276,12 +276,7 @@ function showOptions() {
     }
     const list = document.createElement('select');
     list.name = key; list.autocomplete = 'off';
-    const others = ways.map(way => new Option(way.label, way.value));
-    if (name) {
-      const version = document.createElement('optgroup');
-      version.label = name; version.append(...others);
-      list.append(new Option(usual, ''), version);
-    } else list.append(new Option(usual, ''), ...others);
+    list.append(new Option(usual, ''), ...ways.map(way => new Option(way.label, way.value)));
     list.value = now ?? '';
     row.append(label, list);
     return row;

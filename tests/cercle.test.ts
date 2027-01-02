@@ -167,7 +167,7 @@ test('the promenade is walked arm behind the back and hand on the shoulder, then
 test('the chain leads round both neighbours to the dancer met first, and everything else stays', () => {
   const near=(a:Dancer,b:Dancer)=>Math.hypot(a.x-b.x,a.y-b.y);
   for(let pairs=3;pairs<=12;pairs++) {
-    const at=(count:number,cycle=0)=>frame(count/4,cycle,pairs,{middle:'chain'}), mod=(n:number)=>(n+pairs)%pairs;
+    const at=(count:number,cycle=0)=>frame(count/4,cycle,pairs,true), mod=(n:number)=>(n+pairs)%pairs;
     for(let count=0;count<=16;count++) at(count).dancers.forEach((d,i)=>assert.ok(near(d,frame(count/4,0,pairs).dancers[i]!)<1e-8));
     // Partner, next, partner, the other side, partner (palms), then the swing.
     for(const [count,follower] of [[17.5,0],[21.15,-1],[25,0],[29.1,1],[32.3,0],[35,-1]] as const) {
@@ -189,18 +189,4 @@ test('the chain leads round both neighbours to the dancer met first, and everyth
       at(64,cycle).dancers.forEach((d,i)=>{assert.ok(near(d,next.dancers[i]!)<1e-8);assert.ok(angleDistance(d.angle,next.dancers[i]!.angle)<1e-6);});
     }
   }
-});
-
-test('under the arm the follower turns three quarters right into the circle', () => {
-  const at=(count:number)=>frame(count/4,0,5,{underarm:true}).dancers, usual=frame(16).dancers;
-  let turned=0,last=at(60)[3]!.angle;
-  for(let count=60;count<=64;count+=0.05){const now=at(count)[3]!.angle;turned+=((now-last)%360+540)%360-180;last=now;}
-  assert.ok(turned>200&&turned<270);
-  at(64).forEach((d,i)=>{assert.ok(distance(d,usual[i]!)<1e-8);assert.ok(angleDistance(d.angle,usual[i]!.angle)<1e-6);});
-});
-
-test('only leaders clap, on each count while followers are in', () => {
-  for(let time=0.02;time<16;time+=0.05)frame(time,0,5,{middle:'clap'}).dancers.forEach(d=>assert.equal(!!d.arms,d.role==='leader'&&time>4&&time<6));
-  const gap=(count:number)=>{const {left,right}=frame(count/4,0,5,{middle:'clap'}).dancers[0]!.arms!;return right.x-left.x;};
-  for(const count of [17,18,20,23]){assert.ok(gap(count)<7);assert.ok(gap(count+.5)>15||count===23);}
 });

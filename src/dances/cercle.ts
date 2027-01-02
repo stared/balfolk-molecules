@@ -25,19 +25,10 @@ function walkingWeight(count:number):number {
   return countedSupport(count, [0,1], 2, 0.22, 1);
 }
 
-/** Parts that differ between groups; docs/variations.md lists the films. */
-export interface CercleWays {
-  /** Counts 17–32: a chain round the circle instead of going in and out, or claps while the followers are in. */
-  middle?: 'chain' | 'clap';
-  /** The follower turns under the arm into the circle on the last counts. */
-  underarm?: boolean;
-  /** The follower turns under the arm out of the swing, into the promenade. */
-  unwind?: boolean;
-}
 /** Each cycle of the chain version moves the circle on by three quarters of a place more. */
 export const chainTurn = (pairs: number) => pairs ? -3*Math.PI/pairs : 0;
 
-// The chain, counts 0–18: in the films it runs on into the swing, which ends on time.
+// The chain of the “Cercle circassien en chaîne” (films: docs/variations.md), counts 0–18: in the films it runs on into the swing, which ends on time.
 // Partners pass by the right, go round the next dancer by the left and back, pass by the
 // right again, go round the dancer on the other side, and touch right palms in passing
 // on the way to the dancer they turned first. Nobody stops. Both partners walk the same
@@ -67,14 +58,8 @@ function chainPlace(c:number,half:number):{along:number;out:number} {
   const units=([share,more]:readonly [number,number])=>share*half+more;
   return {along:hermite(units(a.along),units([a.speed[0],a.speed[1]]),units(b.along),units([b.speed[0],b.speed[1]])),out:hermite(a.out,a.speed[2],b.out,b.speed[2])};
 }
-/** Arms up to a clap on each count, hands meeting in front. */
-const clapping=(count:number)=>{
-  const open=Math.sin(Math.PI*count)**2,up=blend((count-16)/0.5)*(1-blend((count-23.4)/0.6));
-  return {left:{x:-(3+9*open)*up-10*(1-up),y:-19*up},right:{x:(3+9*open)*up+10*(1-up),y:-19*up}};
-};
-
-export function cercleFrame(time:number,cycle=0,pairCount=defaultPairCount,{middle,underarm=false,unwind=false}:CercleWays={}) {
-  const chain=middle==='chain',way=chain?-1:1;
+export function cercleFrame(time:number,cycle=0,pairCount=defaultPairCount,chain=false) {
+  const way=chain?-1:1;
   if(!Number.isInteger(pairCount)||pairCount<1||pairCount>maxPairCount)throw new RangeError(`Cercle requires 1–${maxPairCount} pairs`);
   const count=Math.max(0,Math.min(64,time*4));
   const spacing=2*Math.PI/pairCount;
@@ -143,16 +128,12 @@ export function cercleFrame(time:number,cycle=0,pairCount=defaultPairCount,{midd
       pose=polar(radius+(ring-radius)*open,theta);
       const tangent=(centerAngle-spacing*u)*degrees;
       angle=turn(tangent+(follower?-90:90)-swingStance,tangent,blend(count-48));
-      if(underarm)angle=tangent+(theta*degrees-tangent)*open+(follower?270*stepTravel(count-60.4,3,1,0.3,0):-90*blend((count-62)/1.6))
-        +(follower?-90-swingStance:90-swingStance)*(1-blend(count-48));
-      else angle=turn(angle,theta*degrees-90,open);
+      angle=turn(angle,theta*degrees-90,open);
     }
-    // Once round to the right on top of opening out, as the first steps are walked.
-    if(unwind&&follower&&count>48)angle+=360*stepTravel(count-48,3,1,0.3,0)-360;
-    dancers.push({...pose,angle,weight,slot:pair,id:String.fromCharCode(65+identity),role:follower?'follower':'leader',...middle==='clap'&&!follower&&count>16&&count<24&&{arms:clapping(count)}});
+    dancers.push({...pose,angle,weight,slot:pair,id:String.fromCharCode(65+identity),role:follower?'follower':'leader'});
   }
   const connections=new Map<string,HandReach>();
-  const connect=(leader:number,follower:number,reach:number,hold:Pick<HandReach,'swing'|'promenade'|'arch'>={})=>{
+  const connect=(leader:number,follower:number,reach:number,hold:Pick<HandReach,'swing'|'promenade'>={})=>{
     const key=`${leader}:${follower}`,old=connections.get(key);
     if(old)old.reach=Math.max(old.reach,reach);
     else connections.set(key,{dancers:[leader,follower],reach,...hold});
@@ -163,9 +144,7 @@ export function cercleFrame(time:number,cycle=0,pairCount=defaultPairCount,{midd
   // free. That hold opens into the ring's single line as the circle re-forms
   // on the last two counts.
   const reachOut=chain?32.9:30,swinging=count>=reachOut&&count<48.25;
-  const crossed=count<48.25?0:unwind&&count<53?blend((count-50.6)/1.2):underarm?1-blend((count-59)/1.2):1-blend((count-62)/1.5);
-  // The joined hands go up over the follower's head.
-  const arch=(underarm?24*blend((count-59.4)/0.8)*(1-blend((count-62.6)/1.2)):0)+(unwind?24*blend((count-48.2)/0.6)*(1-blend((count-50.6)/1)):0);
+  const crossed=count<48.25?0:1-blend((count-62)/1.5);
   /** Hands given and let go again within the chain. */
   const given=(from:number,to:number)=>chain?blend((count-16-from)/0.5)*(1-blend((count-16-to+0.5)/0.5)):0;
   const partnerReach=count<reachOut?0:swinging?blend((count-reachOut)/((chain?chainEnd:32)-reachOut))*(1-blend((count-47.5)/0.75)):blend((count-48.25)/0.75);
@@ -177,7 +156,7 @@ export function cercleFrame(time:number,cycle=0,pairCount=defaultPairCount,{midd
     if(chain)connect(leader*2,left,Math.max(circleReach,given(10.9,14.9)));
     if(chain&&count<reachOut)connect(leader*2,beyond,given(2.9,7.3));
     else if(swinging)connect(leader*2,next,partnerReach,{swing:true});
-    else connect(leader*2,next,Math.max(chain?0:circleReach,partnerReach),{...crossed>0&&{promenade:crossed},...arch>0&&{arch}});
+    else connect(leader*2,next,Math.max(chain?0:circleReach,partnerReach),{...crossed>0&&{promenade:crossed}});
     // The swing partner becomes the right neighbour; reach to the new left.
     connect(leader*2,chain?right:mod(leader+2+cycle)*2+1,blend(count-63));
   }

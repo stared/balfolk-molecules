@@ -65,8 +65,6 @@ export interface DanceOption {
   label: string;
   /** The usual way, by name, where there are several others to pick from. */
   usual?: string;
-  /** What the dance is called when danced any of the other ways. */
-  name?: string;
   /** The other ways; `value` stands in the address, as in `?partner=front`. */
   ways: readonly { value: string; label: string }[];
 }

@@ -3,31 +3,30 @@
 What the settings switch, which films show it, and what was left out. The films were read frame by frame for this review in January 2027.
 
 - A way gets a setting only when at least three independent films show it. One group or uploader counts once.
-- Each part switches on its own. A name such as Belgijka does not fix the whole dance: films with that name differ in several parts.
+- A dance shows its main form. Where a variation has a name, the setting says it and changes only what that name stands for in the films. Ornaments stay out, even when many dancers do them. So far this is applied to the Chapelloise and the Cercle.
 - Film ids open at `https://www.youtube.com/watch?v=ID`.
 
 ## Chapelloise
 
-| Part | Usual way | Other ways | Films of the other ways |
-| --- | --- | --- | --- |
-| Follower goes to the next partner | Back, turning right under the arm (over 30 films) | On, under the arm, without a spin | HaoeHXMoQFo, zTX9Dryr8Tg, t6rea4u0VoM, FW2GOkw_JIY, 32-TIgnOPgQ |
-| | | On, arms low | xKdBNCp4HN8, -aujWAO2pXI, XQ6X1PHeROs, Y-l1aiev5Dg, GHfUd5g0fqE, TFUt-w_ImsE, mFRJSdAwdkQ |
-| | | On, with a free turn to the right | bb9EUmeQFpI, SFkKwFUHWlA, aw-nh1OeDLM and t-UQUwO9UrE (one group) |
-| Swapping sides | Arms low, the follower turns once to the left | Under a raised arm; the follower only turns to face the partner | HaoeHXMoQFo, FW2GOkw_JIY, t6rea4u0VoM, Fulq1drR3os |
-| Together and apart | Side steps | Jumps with both feet | HaoeHXMoQFo, mFRJSdAwdkQ, -aujWAO2pXI, t6rea4u0VoM, FW2GOkw_JIY |
+One setting: **Belgijka**, where the follower goes forward to the next partner instead of back.
 
-Jumps were seen only where followers go on, mostly in Poland. Combining them with going back is allowed here, but not seen.
+| Part | Main way | Also danced |
+| --- | --- | --- |
+| Follower goes to the next partner | Back, turning right under the arm: over 30 films | Forward, in every Polish film where it could be read and in most American films of ’t Smidje. Shown with the arm up and no spin: HaoeHXMoQFo, zTX9Dryr8Tg, t6rea4u0VoM, FW2GOkw_JIY, 32-TIgnOPgQ. About as often the arm stays low: xKdBNCp4HN8, -aujWAO2pXI, XQ6X1PHeROs, Y-l1aiev5Dg, GHfUd5g0fqE, TFUt-w_ImsE, mFRJSdAwdkQ. With a free turn, mostly in America: bb9EUmeQFpI, SFkKwFUHWlA, aw-nh1OeDLM and t-UQUwO9UrE (one group). The way people go is the same |
+| Swapping sides | Arms low, the follower turns once to the left | Under a raised arm, in about half of the Polish films: HaoeHXMoQFo, FW2GOkw_JIY, t6rea4u0VoM, Fulq1drR3os. Not a setting: it has no name and does not go with one |
+| Together and apart | Side steps | Jumps with both feet: HaoeHXMoQFo, mFRJSdAwdkQ, -aujWAO2pXI, t6rea4u0VoM, FW2GOkw_JIY. Seen only where followers go forward, but others there step. Not a setting |
 
 Left out: a hop on every fourth walking step (two films from the United States, and one of a dance with another name); how far the leader travels in the change, which is a matter of degree; the “doublée” in 64 counts (two groups near Toulouse); walking back without turning, kicks, an extra turn in the walk and keeping the same partner (one or two films each).
 
 ## Cercle circassien
 
-| Part | Usual way | Other ways | Films of the other ways |
-| --- | --- | --- | --- |
-| Counts 17 to 32 | Followers in and out, then leaders | The same, and leaders clap while followers are in | 2iy4JFDDkq8, VC7QJpfULYY, BbLJ4z5EiE4, QYYZ5OOQGPs, mynokfoyN94, wlmOdlliZpc |
-| | | Chain, “Cercle circassien en chaîne” or “mixer” | qhDQH_a4G0k, OPgbUo8oqtk, fk6JPvgXItY, 3kvR8FCqEe0, fSc-Fq0XO00, 5F2dDERz32o |
-| Out of the swing | The couple opens | Follower turns right under the arm, once and a quarter | X8iQtOlS8YI, AUg1sRcbhy8, C3wV6z0kIlE; in Wt01Pncqy_w to the left |
-| End of the promenade | The couple opens | Follower turns right under the arm | wlmOdlliZpc, nR6vI9e-LIE, kY6u9qbUVlw, LLb-_a-k-e0, nzjWd73VHLQ |
+One setting: **Cercle circassien en chaîne**, also “mixer”, with a chain on counts 17 to 32 instead of going in and out: qhDQH_a4G0k, OPgbUo8oqtk, fk6JPvgXItY, 3kvR8FCqEe0, fSc-Fq0XO00, 5F2dDERz32o.
+
+Seen in films, but ornaments rather than another dance, so not settings:
+
+- Leaders clap while followers are in: 2iy4JFDDkq8, VC7QJpfULYY, BbLJ4z5EiE4, QYYZ5OOQGPs, mynokfoyN94, wlmOdlliZpc.
+- The follower turns right under the arm out of the swing: X8iQtOlS8YI, AUg1sRcbhy8, C3wV6z0kIlE; in Wt01Pncqy_w to the left.
+- The follower turns right under the arm at the end of the promenade: wlmOdlliZpc, nR6vI9e-LIE, kY6u9qbUVlw, LLb-_a-k-e0, nzjWd73VHLQ.
 
 In the chain, partners pass by the right hand, turn the next dancer by the left, pass again, turn the dancer on the other side, touch right palms in passing and swing with the dancer they turned first. In the films this takes about 18 counts, and the swing still ends on time. Each boundary is good to about one count. Hands, sides and the next partner agree in four films (qhD…, fk6…, 3kv…, fSc…).
 

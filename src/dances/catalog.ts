@@ -10,8 +10,8 @@ import { madisonDance } from './madison.ts';
 import { balLimousineDance } from './bal-limousine.ts';
 import { gavotteDance } from './gavotte.ts';
 import type { Dance } from '../model.ts';
-import { onwardTurn, chapelloiseFrame, type PartnerChange } from './chapelloise.ts';
-import { cercleFrame, chainTurn, type CercleWays } from './cercle.ts';
+import { onwardTurn, chapelloiseFrame } from './chapelloise.ts';
+import { cercleFrame, chainTurn } from './cercle.ts';
 import { anDroFrame, hanterDroFrame, chainContacts, chainGroup } from './chains.ts';
 
 const structureNote = 'Dance phrases in musical beats; not the structure of a particular recording.';
@@ -42,21 +42,12 @@ const catalog: Dance[] = [
     note: '32 counts · Four counts per phrase · New partner each cycle.',
     sources: '<a href="https://www.dansetrad.fr/fiches/fiches_pdf/Chapelloise.pdf" target="_blank" rel="noreferrer">Steps: Olivier Pécheux</a> · Walking on counts; lateral polka on 1 &amp; 2, 3 &amp; 4; exchanges on three steps, then settle. Distance and the split of partner progression are schematic. Raised curve = underarm passage.',
     frame: chapelloiseFrame,
-    options: [
-      { key: 'partner', label: 'Follower goes', usual: 'Back', name: 'Belgijka', ways: [{ value: 'arm', label: 'On, under the arm' }, { value: 'run', label: 'On, arms low' }, { value: 'turn', label: 'On, turning' }] },
-      { key: 'swap', label: 'Swap under a raised arm', ways: [{ value: 'arm', label: 'Raised arm' }] },
-      { key: 'spring', label: 'Jump together and apart', ways: [{ value: 'jump', label: 'Jump' }] },
-    ],
-    vary: chosen => {
-      const change = (chosen.get('partner') ?? 'back') as PartnerChange, ways = { change, arch: chosen.has('swap'), jump: chosen.has('spring') };
-      const spring = [0, 2];
-      return {
-        frame: (time, cycle, pairs) => chapelloiseFrame(time, cycle, pairs, ways),
-        structure: { phrase: chapelloisePhrase(ways), note: structureNote },
-        ...ways.jump && { phraseContacts: [[0,1,2,3],[0,1,2,3],[0,1,2,3],[0,1,2,3],spring,[0,1,2],spring,[0,1,2]] },
-        ...change !== 'back' && { progression: -1, cycleTurn: onwardTurn, description: 'Couples in a circle: walk, turn, exchange sides, then the follower goes on to the partner in front.' },
-      };
-    },
+    options: [{ key: 'partner', label: 'Belgijka: follower goes forward', ways: [{ value: 'forward', label: 'Forward' }] }],
+    vary: () => ({
+      frame: (time, cycle, pairs) => chapelloiseFrame(time, cycle, pairs, true),
+      structure: { phrase: chapelloisePhrase(true), note: structureNote },
+      progression: -1, cycleTurn: onwardTurn, description: 'Couples in a circle: walk, turn, exchange sides, then the follower goes on to the partner in front.',
+    }),
   },
   {
     id: 'cercle', category: 'circle', title: 'Cercle circassien', aliases: ['Circassian Circle', 'Tovercirkel', 'Circolo circassiano', 'Circolo circasso'], versions: ['Cercle circassien en chaîne'], origin: 'Britain; collected in Northumberland, England', description: 'A circle advances and retreats, followers then leaders approach, new partners swing and promenade.', duration: 16,
@@ -70,29 +61,22 @@ const catalog: Dance[] = [
     phrases: ['All in','All out','All in','All out','Followers in','Followers out','Leaders in + turn','Meet next partner','Swing','Swing','Swing','Swing','Promenade','Promenade','Promenade','Open the circle'],
     guides: '<circle class="guide" r="170"/>',
     note: '64 counts · Four counts per phrase · New partner each cycle.',
-    sources: '<a href="https://dansetrad.fr/fiches/fiches_pdf/Cercle_circassien.pdf" target="_blank" rel="noreferrer">Steps: Olivier Pécheux</a> · Four-step walking variant. Swing with the neighbour on the left; promenade anticlockwise, follower outside. Travel distance and number of swing turns are schematic. <a href="https://www.accrofolk.net/danses-folks/cercle-circassien" target="_blank" rel="noreferrer">Swing hold: AccroFolk</a> · Right hand on the partner’s right shoulder, left hand at the waist, right sides together. Promenade hold from both sources: the leader’s right hand on the follower’s lower back, her left hand on his shoulder, outer arms free; the butterfly hold is omitted. The chain, the claps and the turn under the arm follow films; the order and hands of the chain were followed in six of them.',
+    sources: '<a href="https://dansetrad.fr/fiches/fiches_pdf/Cercle_circassien.pdf" target="_blank" rel="noreferrer">Steps: Olivier Pécheux</a> · Four-step walking variant. Swing with the neighbour on the left; promenade anticlockwise, follower outside. Travel distance and number of swing turns are schematic. <a href="https://www.accrofolk.net/danses-folks/cercle-circassien" target="_blank" rel="noreferrer">Swing hold: AccroFolk</a> · Right hand on the partner’s right shoulder, left hand at the waist, right sides together. Promenade hold from both sources: the leader’s right hand on the follower’s lower back, her left hand on his shoulder, outer arms free; the butterfly hold is omitted. The chain follows six films.',
     frame: cercleFrame,
-    options: [
-      { key: 'middle', label: 'Middle', usual: 'In and out', ways: [{ value: 'clap', label: 'In and out, claps' }, { value: 'chain', label: 'Chain' }] },
-      { key: 'opening', label: 'Swing ends under the arm', ways: [{ value: 'arm', label: 'Under the arm' }] },
-      { key: 'ending', label: 'Promenade ends under the arm', ways: [{ value: 'arm', label: 'Under the arm' }] },
-    ],
-    vary: chosen => {
-      const middle = chosen.get('middle') as CercleWays['middle'], ways: CercleWays = { ...middle && { middle }, unwind: chosen.has('opening'), underarm: chosen.has('ending') };
-      return {
-        frame: (time, cycle, pairs) => cercleFrame(time, cycle, pairs, ways),
-        structure: { phrase: cerclePhrase(ways), note: structureNote },
-        ...middle === 'chain' && { progression: 1, cycleTurn: chainTurn,
-          description: 'A circle advances and retreats, a chain leads to new partners, who swing and promenade.',
-          sections: [
-            {name:'Circle',start:0,duration:4,detail:'Four steps in, four out, twice.'},
-            {name:'Chain',start:4,duration:4.5,detail:'Pass your partner, turn the next dancer, pass your partner, turn the dancer on the other side; touch right palms with your partner in passing and go on.'},
-            {name:'Swing',start:8.5,duration:3.5,detail:'Fourteen counts rotating with the dancer you turned first, right foot supporting, left foot pushing.'},
-            {name:'Promenade',start:12,duration:4,detail:'Sixteen walking counts anticlockwise; open into a circle on the last two.'},
-          ],
-          phrases: ['All in','All out','All in','All out','Pass · turn the next','Turn','Pass back · turn','Turn · palms','Go on · swing','Swing','Swing','Swing','Promenade','Promenade','Promenade','Open the circle'] },
-      };
-    },
+    options: [{ key: 'middle', label: 'En chaîne: partners change in a chain', ways: [{ value: 'chain', label: 'Chain' }] }],
+    vary: () => ({
+      frame: (time, cycle, pairs) => cercleFrame(time, cycle, pairs, true),
+      structure: { phrase: cerclePhrase(true), note: structureNote },
+      progression: 1, cycleTurn: chainTurn,
+      description: 'A circle advances and retreats, a chain leads to new partners, who swing and promenade.',
+      sections: [
+        {name:'Circle',start:0,duration:4,detail:'Four steps in, four out, twice.'},
+        {name:'Chain',start:4,duration:4.5,detail:'Pass your partner, turn the next dancer, pass your partner, turn the dancer on the other side; touch right palms with your partner in passing and go on.'},
+        {name:'Swing',start:8.5,duration:3.5,detail:'Fourteen counts rotating with the dancer you turned first, right foot supporting, left foot pushing.'},
+        {name:'Promenade',start:12,duration:4,detail:'Sixteen walking counts anticlockwise; open into a circle on the last two.'},
+      ],
+      phrases: ['All in','All out','All in','All out','Pass · turn the next','Turn','Pass back · turn','Turn · palms','Go on · swing','Swing','Swing','Swing','Promenade','Promenade','Promenade','Open the circle'],
+    }),
   },
   noirmoutierDance,
   ...coupleDances,

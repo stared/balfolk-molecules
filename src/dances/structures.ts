@@ -47,16 +47,15 @@ const mazurkaHalf = (first: Foot, other: Foot, turn: string) => sequence(`${firs
     detail: `Take three small steps starting on the ${first.toLowerCase()} foot, ${turn}.`,
   });
 /** Parts as in `CercleWays`. */
-export const cerclePhrase = ({ middle, underarm = false, unwind = false }: { middle?: 'chain' | 'clap'; underarm?: boolean; unwind?: boolean } = {}): Phrase => cycle(repeat(2,circle),
-  ...middle === 'chain' ? [sequence('Chain',
+export const cerclePhrase = (chain = false): Phrase => cycle(repeat(2,circle),
+  ...chain ? [sequence('Chain',
     action('Pass',2,'Pass your partner, right hands.'),action('Turn',5,'Go round the next dancer by the left hand, back the way you came.'),
     action('Pass',3,'Pass your partner again.'),action('Turn',5,'Turn the dancer on the other side by the left hand.'),
     action('Palms',2,'Touch right palms with your partner in passing.'),action('Go on',1,'Into the swing with the dancer you turned first.'))]
-  : [sequence('Followers',action('In',4,middle ? 'Leaders clap on each count.' : undefined),action('Out',4,middle ? 'Leaders clap on each count.' : undefined)),
+  : [sequence('Followers',action('In',4),action('Out',4)),
     sequence('Leaders',action('In',4,'Turn left at the end.'),action('Meet',4,'Approach the partner originally on your left.'))],
-  sequence('Partners',action('Swing',middle === 'chain' ? 14 : 16,'Right foot supports; left pushes. Number of revolutions is illustrative.'),
-    ...underarm ? [action('Promenade',12,unwind ? 'The follower turns right under the raised arm, then both walk on around the circle.' : 'Walk together around the circle.'),action('Turn in',4,'The follower turns right under the raised arm into the circle; the leader turns left.')]
-      : [action('Promenade',14,unwind ? 'The follower turns right under the raised arm, then both walk on around the circle.' : 'Walk together around the circle.'),action('Open',2,'Re-form the circle, facing inward.')]));
+  sequence('Partners',action('Swing',chain ? 14 : 16,'Right foot supports; left pushes. Number of revolutions is illustrative.'),
+    action('Promenade',14,'Walk together around the circle.'),action('Open',2,'Re-form the circle, facing inward.')));
 /** The couple dances in the ways that `CoupleWay` names. */
 export const couplePhrase = (kind: 'waltz' | 'schottische' | 'mazurka', way?: 'straight' | 'arm' | 'three'): Phrase => {
   if (kind === 'waltz') {
@@ -124,19 +123,14 @@ const inPlace = action('In place',4,'Step on the spot facing your partner, arms 
 const across = sequence('Across',action('Swap',4,'Change places with the other neighbour on three steps. Leaders pass through the middle.'),inPlace);
 const back = sequence('Back',action('Swap',4,'Change back. Followers pass through the middle.'),inPlace);
 
-const partnerChanges = {
-  back: [action('Pass',3,'Follower turns under the arm to the partner behind on three steps.'),action('Settle',1)],
-  run: [action('Run on',4,'Follower runs along the outside to the partner in front.')],
-  turn: [action('Turn on',4,'Follower lets go and turns right once on the way to the partner in front.')],
-  arm: [action('Run on',4,'Follower passes under the arm and runs on to the partner in front.')],
-};
-const jump = (name: string) => action(name,2,'Jump, both feet together, and hold.');
-export const chapelloisePhrase = ({ change = 'back', arch = false, jump: jumping = false }: { change?: keyof typeof partnerChanges; arch?: boolean; jump?: boolean } = {}) => cycle(
+/** In the Belgijka the follower goes `onward` to the partner in front. */
+export const chapelloisePhrase = (onward = false) => cycle(
     chapelloiseWalk('Outward','anticlockwise'),chapelloiseWalk('Return','clockwise'),
-    sequence('Swap sides',...jumping ? [jump('Together'),jump('Apart')] : [spring('Together','Right','Left'),spring('Apart','Left','Right')],
-      action('Cross',3,`Follower crosses in front${arch ? ' under the raised arm, turning to the partner,' : ''} on three steps.`),action('Settle',1)),
-    sequence('Change partners',...jumping ? [jump('Together'),jump('Apart')] : [spring('Together','Left','Right'),spring('Apart','Right','Left')],
-      ...partnerChanges[change]));
+    sequence('Swap sides',spring('Together','Right','Left'),spring('Apart','Left','Right'),
+      action('Cross',3,'Follower crosses in front on three steps.'),action('Settle',1)),
+    sequence('Change partners',spring('Together','Left','Right'),spring('Apart','Right','Left'),
+      ...onward ? [action('Run on',4,'Follower passes under the arm and runs on to the partner in front.')]
+        : [action('Pass',3,'Follower turns under the arm to the partner behind on three steps.'),action('Settle',1)]));
 
 export const gavottePhrase = (onward: boolean): Phrase => cycle(repeat(4, sequence('Basic step',
   sequence('Along',
