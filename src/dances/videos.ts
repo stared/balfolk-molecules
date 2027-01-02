@@ -123,3 +123,14 @@ export const stepGuides: Partial<Record<string, StepGuide>> = {
   'bal-limousine': { title: 'English step notes', author: 'Suzanne Davoust', url: 'https://www.evansvillefolkdancers.com/resources/Notes/B/Bal%20Limousine.pdf' },
   cercle: pecheux('French guide to figure counts', 'Cercle_circassien.pdf'),
 };
+
+/** English Wikipedia, only where an article is about this very dance. Left out on 2 January 2027:
+ * Madison (the American line dance has other steps), Bourrée, Gavotte and Branle (whole families).
+ * The other dances have no article. */
+export const wikipediaArticles: Partial<Record<string, string>> = {
+  'an-dro': 'An dro',
+  chapelloise: 'Chapelloise',
+  waltz: 'Waltz',
+  schottische: 'Schottische',
+  mazurka: 'Mazurka',
+};

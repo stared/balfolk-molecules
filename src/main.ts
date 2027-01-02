@@ -13,7 +13,7 @@ import { danceOpened, initAnalytics } from './analytics.ts';
 import { renderFloor } from './ui/dance-floor.ts';
 import { PointerGaze } from './ui/gaze.ts';
 import { itemAt } from './utils/indexed.ts';
-import { stepGuides, teachingVideos } from './dances/videos.ts';
+import { stepGuides, teachingVideos, wikipediaArticles } from './dances/videos.ts';
 import { dances } from './dances/catalog.ts';
 import { defaultPairCount, maxPairCount } from './dances/chapelloise.ts';
 import { BourreeChaos } from './dances/bourree-chaos.ts';
@@ -227,15 +227,17 @@ function setupVideos() {
   const guide = stepGuides[dance.id];
   const rows = videos.map(({ title, url, channel }) => learningLink(title, url, channel, 'youtube'));
   if (guide) rows.push(learningLink(guide.title, guide.url, guide.author, 'document'));
+  const article = wikipediaArticles[dance.id];
+  if (article) rows.push(learningLink(article, `https://en.wikipedia.org/wiki/${article.replaceAll(' ', '_')}`, 'Wikipedia', 'wikipedia'));
   $('#learning-links').replaceChildren(...rows);
 }
-function learningLink(title: string, url: string, credit: string, type: 'youtube' | 'document') {
+function learningLink(title: string, url: string, credit: string, type: 'youtube' | 'document' | 'wikipedia') {
   const row = document.createElement('li');
   const link = document.createElement('a');
   link.href = url;
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
-  const format = type === 'youtube' ? 'YouTube' : new URL(url).pathname.endsWith('.pdf') ? 'PDF' : 'Web page';
+  const format = type === 'youtube' ? 'YouTube' : type === 'wikipedia' ? 'Wikipedia' : new URL(url).pathname.endsWith('.pdf') ? 'PDF' : 'Web page';
   link.setAttribute('aria-label', title + ', ' + format);
   const icon = $<HTMLTemplateElement>('#' + type + '-icon');
   const lastWord = title.lastIndexOf(' ') + 1;
