@@ -4,9 +4,9 @@ import type { Dancer, HandReach } from '../model.ts';
 import type { LiveFrame } from '../model.ts';
 
 const turn=(a:number,b:number,u:number)=>a+(((b-a)%360+540)%360-180)*u;
-const outside=(d:Dancer):Dancer=>{
-  const angle=Math.atan2(d.y,d.x);
-  return {...d,x:360*Math.cos(angle),y:360*Math.sin(angle)};
+const outside=(d:Dancer,{middle={x:0,y:0},view=1}:LiveFrame):Dancer=>{
+  const angle=Math.atan2(d.y-middle.y,d.x-middle.x);
+  return {...d,x:middle.x+360*view*Math.cos(angle),y:middle.y+360*view*Math.sin(angle)};
 };
 
 /** A stopped dance, a walk to new places, then a new first count. */
@@ -28,8 +28,8 @@ export class FormationChange {
     let longest=0;
     for(const id of this.ids) {
       const a=this.starts.get(id),b=this.ends.get(id);
-      if(!a&&b)this.starts.set(id,outside(b));
-      if(!b&&a)this.ends.set(id,outside(a));
+      if(!a&&b)this.starts.set(id,outside(b,from));
+      if(!b&&a)this.ends.set(id,outside(a,to));
       const start=this.starts.get(id),end=this.ends.get(id);
       if(start&&end)longest=Math.max(longest,Math.hypot(end.x-start.x,end.y-start.y));
     }
@@ -66,7 +66,9 @@ export class FormationChange {
     };
     add(this.from,1-blend(this.elapsed/350));
     add(this.to,blend((this.elapsed-(this.duration-650))/650));
+    // The floor of the new dance is drawn once everybody has arrived.
     const view=(this.from.view??1)+((this.to.view??1)-(this.from.view??1))*travel;
-    return {dancers,hands,weight:0,section:this.to.section,view,...(this.to.ring===undefined?{}:{ring:this.to.ring}),...(this.to.centres?{centres:this.to.centres}:{})};
+    const a=this.from.middle??{x:0,y:0},b=this.to.middle??{x:0,y:0},middle={x:a.x+(b.x-a.x)*travel,y:a.y+(b.y-a.y)*travel};
+    return {dancers,hands,weight:0,section:this.to.section,view,middle,centres:[]};
   }
 }

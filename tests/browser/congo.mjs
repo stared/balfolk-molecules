@@ -38,7 +38,7 @@ try {
     assert.ok(layout.bottom<=height,`Controls below viewport at ${width}×${height}`);
     for(const {cell,label} of layout.cells)assert.ok(label.left>=cell.left-0.6&&label.right<=cell.right+0.6);
     await page.locator('#settings-toggle').click();
-    const exit = page.locator('#congo-step-back');
+    const exit = page.locator('#dance-options [name=palms]');
     assert.ok(await exit.isVisible());
     assert.ok(!await exit.isChecked());
     const panel = await page.locator('#settings-panel').boundingBox();
@@ -47,8 +47,13 @@ try {
     const facing = () => page.locator('.dancer .body').first().getAttribute('transform');
     const beforeExit = await facing();
     await exit.check();
+    // Dancers turn into the other way, and back again, without a jump.
+    const settled = () => page.waitForTimeout(2200);
+    await settled();
     assert.notEqual(await facing(),beforeExit);
     await exit.uncheck();
+    await settled();
+    assert.equal(await facing(),beforeExit);
     await seek(page,15.7);
     const lifted = () => page.locator('#dancers ellipse').evaluateAll(nodes=>nodes.filter(n=>Number(n.getAttribute('opacity'))>0.2).length);
     assert.equal(await lifted(),2);
@@ -90,7 +95,7 @@ try {
       await page.locator('[data-dance="chapelloise"]').click();
       await page.waitForFunction(()=>document.querySelector('#dance-status').hidden);
       assert.equal(await page.locator('#pairs-control').isVisible(),true);
-      assert.equal(await page.locator('#congo-options').getAttribute('hidden'),'');
+      assert.equal(await page.locator('#dance-options [name=palms]').count(),0);
       assert.equal(await page.locator('#dancers .dancer').count(),24);
       await page.locator('[data-dance="congo-de-captieux"]').click();
       await page.waitForFunction(()=>document.querySelector('#dance-status').hidden);

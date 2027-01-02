@@ -65,12 +65,14 @@ export function noirmoutierFrame(time: number, cycle = 0, count = usualLine * 2)
     for (let i = 0; i < line; i++) {
       const slot = front * line + i;
       dancers.push({ id: nameOf(front, i), slot, front: front as 0 | 1,
-        x: (i - (line - 1) / 2) * 58, y: direction * (72 - pose.depth),
+        x: (i - (usualLine - 1) / 2) * 58, y: direction * (72 - pose.depth),
         angle: front * 180 + pose.angle, weight: pose.weight, sink: pose.sink });
       if (i < line - 1) hands.push({ dancers: [slot, slot + 1], reach: pose.reach });
     }
   }
-  return { dancers, hands, weight: dancers[0]!.weight!, section: Math.floor((beat % 32) / 8) };
+  // The lines grow at one end, and the view follows.
+  const middle = { x: (line - usualLine) / 2 * 58, y: 0 };
+  return { dancers, hands, weight: dancers[0]!.weight!, section: Math.floor((beat % 32) / 8), middle, centres: [middle] };
 }
 
 export const noirmoutierDance: Dance = {

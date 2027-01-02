@@ -16,8 +16,8 @@ test('bounce pairs return instead of passing, and decisions survive scrubbing',(
  const before=chaos.frame(4.7);const samples=calls;
  chaos.setProbability(0);assert.deepEqual(chaos.frame(4.7),before);assert.equal(calls,samples);
 });
-test('mixed bounces preserve identities and continuity across phrases and cycles',()=>{
- let sample=0;const chaos=new BourreeChaos(()=>++sample%2?0.1:0.9);chaos.setProbability(.5);
+for(const stay of [false,true])test(`mixed bounces preserve identities and continuity across phrases and cycles${stay?', in their own lines':''}`,()=>{
+ let sample=0;const chaos=new BourreeChaos(()=>++sample%2?0.1:0.9);chaos.setProbability(.5);chaos.stay=stay;
  for(let cycle=0;cycle<4;cycle++) {
   for(let boundary=1;boundary<=8;boundary++) {
    const before=chaos.frame(boundary-1e-7,cycle);

@@ -107,7 +107,10 @@ function handSwing(count: number): number {
   return 5 - (strong ? 26 : 15) * (0.5 + 0.5 * Math.cos(tau * swing));
 }
 
-export function balLimousineFrame(time: number, cycle = 0, pairCount: number = crossings): LiveFrame {
+/** Leaders who turn go out walking forward, round to the left, as the follower passes. */
+const leaderTurn = (local: number) => blend((local - 0.9) / 2.3);
+
+export function balLimousineFrame(time: number, cycle = 0, pairCount: number = crossings, leadersTurn = false): LiveFrame {
   if (!Number.isInteger(pairCount) || pairCount < 1 || pairCount > maxPairCount) throw new RangeError(`Bal limousine requires 1–${maxPairCount} pairs`);
   const count = Math.max(0, Math.min(64, time * 4));
   const spacing = tau / pairCount;
@@ -138,14 +141,15 @@ export function balLimousineFrame(time: number, cycle = 0, pairCount: number = c
     const radius = Math.hypot(place.x, place.y), around = at + Math.atan2(place.y, place.x) + (follower ? rock : 0);
     dancers.push({
       ...polar(radius, around),
-      angle: around * degrees - 90 - (follower ? 360 * spun : 0),
+      angle: around * degrees - 90 - 360 * (follower ? spun : leadersTurn ? passed + leaderTurn(local) : 0),
       weight, sink, bodyLean, slot: pair, id: String.fromCharCode(65 + identity), role: follower ? 'follower' : 'leader',
     });
   }
   if (local > 0) for (let pair = 0; pair < pairCount; pair++) {
     const follower = dancers[pair * 2 + 1]!, leader = dancers[mod(pair + passed) * 2]!;
     follower.gazeAngle = attention(local, 0.4) * look(follower, leader, 80);
-    leader.gazeAngle = attention(local, 0.7) * look(leader, follower, 60);
+    // In a turn the eyes go with the body.
+    if (!leadersTurn) leader.gazeAngle = attention(local, 0.7) * look(leader, follower, 60);
   }
 
   // The ring is joined only while it travels; nobody holds on in the crossings.
@@ -178,4 +182,6 @@ export const balLimousineDance: Dance = {
   note: '64 bars of three · Three steps in every bar · Eight new partners each cycle.',
   sources: `${link('https://www.youtube.com/watch?v=Lp4xyg7d26M', 'Lesson: Rafał Kwietniewski, Chata Numinosum')} · ${link('https://www.evansvillefolkdancers.com/resources/Notes/B/Bal%20Limousine.pdf', 'Step notes: Suzanne Davoust')} · ${link('https://www.youtube.com/watch?v=4N2DjVPLzzE', 'Film: Les Etournias')} · Counts are bars. The timing follows dancers tracked in the film and the lesson; the way across is drawn from the size of the ring. Many dancers step in place before crossing; here followers go left and right, as in the film. The notes also have leaders turn half left as they go in, with the right arm raised; here only their heads follow the partner. The arm swing is schematic.`,
   frame: balLimousineFrame,
+  options: [{ key: 'leader', label: 'Leaders turn too', ways: [{ value: 'turn', label: 'Turn' }] }],
+  vary: () => ({ frame: (time, cycle, pairs) => balLimousineFrame(time, cycle, pairs, true) }),
 };

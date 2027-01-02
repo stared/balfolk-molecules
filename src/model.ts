@@ -41,7 +41,10 @@ export interface LiveFrame { dancers: Dancer[]; hands: HandReach[]; weight: numb
   ring?: number;
   /** How much more floor to show than usual, for a large group. */
   view?: number;
-  /** Middle of each set, when there are several. */
+  /** Middle of the floor in view, when the group is not around the origin. People
+   * keep their places as others join; the view follows instead. */
+  middle?: Position;
+  /** Middles of the sets whose floor marks are drawn; one in the middle when omitted. */
   centres?: Position[] }
 /** How many people can dance, for dances that are not made of couples. */
 export interface GroupSize {
@@ -54,11 +57,29 @@ export interface GroupSize {
   /** Everyone moves round the middle of the floor, so the whole group may turn. */
   round?: boolean;
 }
+/** A part of a dance that is done in more ways than one, and can be switched on its own. */
+export interface DanceOption {
+  /** The part, such as `partner`; also used in the address. */
+  key: string;
+  /** With one other way, what that is, to tick; with more, the name of the part. */
+  label: string;
+  /** The usual way, by name, where there are several others to pick from. */
+  usual?: string;
+  /** What the dance is called when danced any of the other ways. */
+  name?: string;
+  /** The other ways; `value` stands in the address, as in `?partner=front`. */
+  ways: readonly { value: string; label: string }[];
+}
+/** The way chosen for each part that does not go the usual way. */
+export type Chosen = ReadonlyMap<string, string>;
 export interface Dance {
   id: string;
   title: string;
   category: 'chain' | 'circle' | 'couple' | 'set' | 'solo';
+  /** Other names of this very dance, the most used first; each needs a source (docs/dance-names.md). */
   aliases?: readonly string[];
+  /** Names of versions that differ in a part the settings switch. They are not names of the dance itself. */
+  versions?: readonly string[];
   origin?: string;
   materials?: readonly { name: string; url: string }[];
   description: string;
@@ -98,5 +119,9 @@ export interface Dance {
   progression?: number;
   /** Radians the whole ring turns in one cycle; by default half a place back. */
   cycleTurn?: (pairs: number) => number;
+  /** Parts that can be danced another way, each on its own. */
+  options?: readonly DanceOption[];
+  /** What changes in the dance when danced the chosen ways. */
+  vary?(chosen: Chosen): Partial<Dance>;
   frame(time: number, cycle: number, count?: number): LiveFrame;
 }

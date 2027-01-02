@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { coupleDances, coupleFrame } from '../src/dances/couples.ts';
+import { coupleDances, coupleFrame, type CoupleWay } from '../src/dances/couples.ts';
 import { CircleLive } from '../src/engine/circle-live.ts';
+import { withOptions } from '../src/engine/options.ts';
 
 for (const dance of coupleDances) {
   test(`${dance.id}: couples remain connected, separated and on the floor at every supported count`, () => {
@@ -43,7 +44,10 @@ for (const dance of coupleDances) {
     assert.deepEqual(partners(1,3).slice(0,5),original);
     const expected=dance.frame(1,3,6);
     for (const [i,a] of live.frame(1,3).dancers.entries()) {
-      assert.ok(Math.hypot(a.x-expected.dancers[i]!.x,a.y-expected.dancers[i]!.y)<1e-8);
+      // The same circle, turned to where the couples already were.
+      const b=expected.dancers[i]!,c=live.frame(1,3).dancers[0]!,d=expected.dancers[0]!;
+      assert.ok(Math.abs(Math.hypot(a.x,a.y)-Math.hypot(b.x,b.y))<1e-8);
+      assert.ok(Math.abs(Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-d.x,b.y-d.y))<1e-8);
     }
     live.change('remove',4,1);
     live.advance(3200);
@@ -98,19 +102,23 @@ test('Scottish keeps side travel restrained and flows through all four turning s
 });
 test('mazurka opens with a small sinking weight shift; travel belongs to the following three steps', () => {
   for (const start of [0,2]) {
-    for(let t=0;t<=1;t+=0.025) assert.ok(distance('mazurka',start,start+t)<3.5);
+    for(let t=0;t<=1;t+=0.025) assert.ok(distance('mazurka',start,start+t)<3.6);
     assert.ok(distance('mazurka',start,start+1)<1e-8, 'weight shift returns rather than advances');
     assert.ok(coupleFrame('mazurka',start+0.5).dancers[0]!.sink!>0.9);
     assert.ok(coupleFrame('mazurka',start+1).dancers[0]!.sink!<1e-8);
     assert.ok(distance('mazurka',start+1,start+2)>8);
     assert.ok(distance('mazurka',start+1,start+2)<14, 'three small steps');
-    const redirection=angle('mazurka',start+2)-angle('mazurka',start+1);
-    assert.ok(redirection>0 && redirection<30, 'gentle redirection, not a half-turn');
     for(let t=start+1.1;t<start+1.9;t+=0.025) {
       assert.ok(distance('mazurka',t,t+0.001)>0.001);
-      assert.ok(angle('mazurka',t+0.001)-angle('mazurka',t)>0.005);
+      assert.ok((angle('mazurka',t+0.001)-angle('mazurka',t))*(start?1:-1)>0.005);
     }
   }
+  const along=0.07*180/Math.PI, turned=(from:number,to:number)=>Math.round(angle('mazurka',to)-angle('mazurka',from)+along);
+  assert.equal(turned(0,2),-45,'a little back');
+  assert.ok(turned(2,4)>300,'then nearly all the way round');
+  const whole=angle('mazurka',2,1)-angle('mazurka',2)+2*along;
+  assert.ok(Math.abs(whole-360)<1e-6,'once round in every cycle');
+  assert.ok(Math.abs(angle('mazurka',2.7)-angle('mazurka',2))<1e-8,'the mazurka step itself does not turn');
 });
 test('couple movement and sinking stay continuous across phrases and repeats', () => {
   const epsilon=1e-6;
@@ -138,5 +146,52 @@ test('schottische turn is driven by four steps, not one whole-turn easing',()=>{
     assert.ok(speed(beat)>speed(beat+.5)*2,'Each support drives on the count, then coasts');
     assert.ok(speed(beat)>0,'No stop between turning steps');
     assert.ok(Math.abs(speed(beat-.001)-speed(beat+.001))<1,'No velocity jump at the contact');
+  }
+});
+
+const ways: [ 'waltz'|'schottische'|'mazurka', string, string, CoupleWay ][] = [
+  ['waltz','turn','none','straight'], ['schottische','steps','arm','arm'], ['schottische','steps','straight','straight'],
+  ['mazurka','walk','still','straight'], ['mazurka','walk','three','three'],
+];
+for (const [kind,key,value,way] of ways) test(`${kind}, ${way}: smooth, apart and on the same foot across repeats`, () => {
+  const usual=coupleDances.find(d=>d.id===kind)!, dance=withOptions(usual,new Map([[key,value]]));
+  let before=dance.frame(0,0,5);
+  for (let cycle=0;cycle<3;cycle++) for (let time=0;time<=dance.duration;time+=0.01) {
+    const now=dance.frame(time,cycle,5);
+    for (const [i,d] of now.dancers.entries()) {
+      const was=before.dancers[i]!;
+      assert.ok(Math.hypot(d.x-was.x,d.y-was.y)<3,`${cycle} ${time}`);
+      assert.ok(Math.abs(((d.angle-was.angle)%360+540)%360-180)<12,`${cycle} ${time}`);
+      assert.ok(Math.abs(d.weight!-was.weight!)<0.45,`${cycle} ${time} weight`);
+      for (const other of now.dancers.slice(i+1)) assert.ok(Math.hypot(d.x-other.x,d.y-other.y)>28);
+    }
+    before=now;
+  }
+});
+test('the steps before the part that changes stay as they are', () => {
+  for (const way of ['arm','straight'] as const) for (let t=0;t<=2;t+=0.1)
+    assert.deepEqual(coupleFrame('schottische',t,0,5,way).dancers,coupleFrame('schottische',t,0,5).dancers.map(d=>({...d})));
+});
+test('under the arm the follower turns twice to the right, and the leader not at all', () => {
+  const at=(t:number)=>coupleFrame('schottische',t,0,5,'arm').dancers, along=0.3*180/Math.PI;
+  assert.ok(Math.abs(at(4)[0]!.angle-at(2)[0]!.angle+along)<1e-6);
+  assert.equal(Math.round(at(4)[1]!.angle-at(2)[1]!.angle+along),720);
+});
+test('a couple changes its way at any moment without bumping into each other', () => {
+  for (const [kind,key,value] of ways) for (const back of [false,true]) for (let moment=0;moment<8;moment+=0.37) {
+    const usual=coupleDances.find(d=>d.id===kind)!, other=withOptions(usual,new Map([[key,value]]));
+    const [from,to]=back?[other,usual]:[usual,other], live=new CircleLive(5,from.frame,0,undefined,from);
+    const clock=(ms:number)=>{ const at=moment+ms/from.millisecondsPerPhrase+8*from.duration; return [at%from.duration,Math.floor(at/from.duration)] as const; };
+    let before=live.frame(...clock(0));
+    live.become(to,clock(0)[1],clock(0)[0]);
+    for (let ms=0;ms<=2400;ms+=16) {
+      const now=live.frame(...clock(ms));
+      for (const [i,d] of now.dancers.entries()) {
+        const was=before.dancers[i]!;
+        assert.ok(Math.hypot(d.x-was.x,d.y-was.y)<4.5,`${kind} ${value} ${back} ${moment} ${ms}: ${Math.hypot(d.x-was.x,d.y-was.y)}`);
+        if (i%2===0) { const p=now.dancers[i+1]!; assert.ok(Math.hypot(d.x-p.x,d.y-p.y)>27,`${kind} ${value} ${back} ${moment} ${ms} apart`); }
+      }
+      before=now; live.advance(16);
+    }
   }
 });

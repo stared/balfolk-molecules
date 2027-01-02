@@ -27,8 +27,11 @@ const heading = ([x, y]: Point) => Math.atan2(x, -y) * 180 / Math.PI;
 const lerpAngle = (a: number, b: number, t: number) => a + (mod(b - a + 180, 360) - 180) * t;
 const rowAngle = (slot: number) => itemAt(slots, slot)[1] < 0 ? 180 : 0;
 const corners = [0, 2, 3, 5];
+/** How far passing corner dancers turn to each other, in degrees. */
+const towardEachOther = 70;
 
-export function frame(time: number, cycle = 0): DanceFrame {
+/** `stay`: in the lines everybody goes forward and back in their own place, as some groups do. */
+export function frame(time: number, cycle = 0, stay = false): DanceFrame {
   time = Math.max(0, Math.min(duration, time));
   const section = time < 4 ? 0 : 1;
   const step = Math.min(3, Math.floor(time - section * 4));
@@ -42,24 +45,26 @@ export function frame(time: number, cycle = 0): DanceFrame {
     : `${['Approach', 'Meet · small step', 'Pass / back away', 'Turn / settle'][rhythm.step]} · crossing ${step + 1} / 4`;
   const dancers = slots.map((_, id) => {
     if (section === 0) {
-      const from = mod(id - cycle * 4 - step);
-      const to = mod(from - 1);
+      const from = stay ? id : mod(id - cycle * 4 - step);
+      const to = stay ? from : mod(from - 1);
       const depth = phraseTravel(t, [120, 85, 50, 85, 120]);
       const a: Point = [itemAt(slots, from)[0], Math.sign(itemAt(slots, from)[1]) * depth];
       const b: Point = [itemAt(slots, to)[0], Math.sign(itemAt(slots, to)[1]) * depth];
       const p = mix(a, b, transfer);
       // The end dancer pivots outside the chain while the other two make room.
-      if (from === 0 || from === 3) p[0] += Math.sign(a[0]) * 24 * Math.sin(transfer * Math.PI);
+      if (!stay && (from === 0 || from === 3)) p[0] += Math.sign(a[0]) * 24 * Math.sin(transfer * Math.PI);
       return { x: p[0], y: p[1], angle: lerpAngle(rowAngle(from), rowAngle(to), transfer), slot: transfer < 1 ? from : to, from };
     }
-    const slot = mod(id - (cycle + 1) * 4);
+    const slot = stay ? id : mod(id - (cycle + 1) * 4);
     const home = itemAt(slots, slot);
     let p: Point, angle: number;
     if (slot === 1 || slot === 4) {
-      const start = rotate(home, step * Math.PI / 2);
-      const end = rotate(home, (step + 1) * Math.PI / 2);
+      // Each turns left while still facing the other, and backs out to their own
+      // right: anticlockwise round the square, as read in six groups' films.
+      const start = rotate(home, -step * Math.PI / 2);
+      const end = rotate(home, -(step + 1) * Math.PI / 2);
       if (t < 0.25) p = mix(start, scale(start, 0.2), stepTravel(t * 4));
-      else if (t < 0.5) p = rotate(scale(start, 0.2), stepTravel((t - 0.25) * 4) * Math.PI / 2);
+      else if (t < 0.5) p = rotate(scale(start, 0.2), -stepTravel((t - 0.25) * 4) * Math.PI / 2);
       else p = scale(end, phraseTravel(t, [0.2, 0.2, 0.2, 0.93, 1]));
       angle = facing(p);
     } else {
@@ -77,13 +82,14 @@ export function frame(time: number, cycle = 0): DanceFrame {
       p[0] -= v[1] / length * passing;
       p[1] += v[0] / length * passing;
       const nextHeading = step === 3 ? rowAngle(slot) : heading([next[0] - end[0], next[1] - end[1]]);
-      // Corner dancers only ever turn to the right. They keep their line of
-      // travel through the meeting, then turn clockwise while passing until
-      // they face the next person to cross: a quarter-turn for those going
+      // Corner dancers turn left toward each other as they pass left shoulders, as
+      // read in four groups' films, then unwind clockwise until they face the next
+      // person to cross. Net, that is a quarter-turn to the right for those going
       // clockwise round the square, three quarters for the others.
       const incoming = heading(v);
       const turn = mod(nextHeading - incoming, 360);
-      angle = t < 0.5 ? incoming : incoming + turn * stepTravel((t - 0.5) * 2);
+      const unwind = blend((t - 0.52) / 0.48);
+      angle = incoming - towardEachOther * blend((t - 0.3) / 0.22) * (1 - unwind) + turn * unwind;
     }
     return { x: p[0], y: p[1], angle, slot };
   }).map((d, i) => {
@@ -98,12 +104,13 @@ export function frame(time: number, cycle = 0): DanceFrame {
     const oldKeys = new Set(before.map(key));
     const newKeys = new Set(after.map(key));
     const envelope = (step === 0 ? blend(t / 0.12) : 1) * (step === 3 ? 1 - blend((t - 0.88) / 0.12) : 1);
+    if (stay) for (const pair of pairs) hands.push({ dancers: pair, reach: envelope });
     // Keep the other two dancers connected; release before the end dancer
     // leaves, then reach toward the new neighbor as the new chain forms.
-    for (const pair of before) {
+    else for (const pair of before) {
       hands.push({ dancers: pair, reach: envelope * (newKeys.has(key(pair)) ? 1 : 1 - blend((t - 0.14) / 0.11)) });
     }
-    for (const pair of after) {
+    if (!stay) for (const pair of after) {
       if (!oldKeys.has(key(pair))) hands.push({ dancers: pair, reach: envelope * blend((t - 0.38) / 0.2) });
     }
   }

@@ -62,14 +62,15 @@ test('Tzadik travels anticlockwise, makes a complete clockwise turn with hands r
       assert.ok(Math.hypot(a.x-c.x,a.y-c.y)<1e-8,'Recover to supporting foot');
     }
   }
-  assert.ok(tzadikFrame(5.25).hands.every(h=>h.reach===0));
-  assert.ok(tzadikFrame(6).hands.every(h=>h.reach===1));
+  const reach=(beat:number)=>itemAt(tzadikFrame(beat/4).hands,0).reach;
+  for(const beat of [0,2,6,12,18,28,31,44,47])assert.equal(reach(beat),1,`Hands joined at ${beat}`);
+  for(const beat of [20.2,21,24,27,37,40])assert.equal(reach(beat),0,`Free from the turn until the sways, at ${beat}`);
   assert.equal(tzadikPhrases.length,12);assert.equal(drumulPhrases.length,16);
 });
 
 test('Drumul crosses and opens on opposite diagonals, twisting the hips more than the facing',()=>{
   for(const start of [32,36,40,48,52,56]) {
-    const pose=(beat:number)=>itemAt(drumulFrame(beat/4).dancers,0);
+    const pose=(beat:number)=>itemAt(drumulFrame(beat/4,0,10,false).dancers,0);
     const home=pose(start),cross=pose(start+1),recover=pose(start+2),open=pose(start+3),end=pose(start+4);
     const twist=(d:typeof home)=>d.angle-(Math.atan2(d.y,d.x)*180/Math.PI-90);
     const normalized=(angle:number)=>((angle+180)%360+360)%360-180;
@@ -112,4 +113,17 @@ test('Drumul has quiet holds, correct support and no jumps at all figure boundar
       }
     }
   }
+});
+
+test('Drumul leap: off the floor just before each crossing step, and nowhere else',()=>{
+  const pose=(beat:number)=>itemAt(drumulFrame(beat/4).dancers,0);
+  for(let beat=0;beat<64;beat+=0.05) {
+    const plain=itemAt(drumulFrame(beat/4,0,10,false).dancers,0),leap=pose(beat);
+    for(const part of ['x','y','angle','weight','stampLeft','stampRight'] as const)assert.equal(leap[part],plain[part]);
+    const nearest=Math.round(beat/4)*4,crossing=nearest>=32&&nearest%16<12&&nearest<64;
+    if(leap.elevation!>0)assert.ok(crossing&&beat-nearest>-0.46&&beat-nearest<0.16,`In the air at ${beat}`);
+    assert.ok(Math.abs(pose(beat+0.01).elevation!-leap.elevation!)<0.05);
+    assert.ok(Math.abs(pose(beat+0.01).hipAngle!-leap.hipAngle!)<2);
+  }
+  for(const beat of [32,36,40,48,52,56])assert.ok(pose(beat-0.12).elevation!>0.5);
 });

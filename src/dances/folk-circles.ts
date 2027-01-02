@@ -75,7 +75,7 @@ function stride(t:number):number {
   if(t>1-ramp)return 1-(1-t)**2/(2*ramp*(1-ramp));
   return (t-ramp/2)/(1-ramp);
 }
-function countedFrame(kind:'tzadik'|'drumul',time:number,cycle:number,count=circleGroup.usual) {
+function countedFrame(kind:'tzadik'|'drumul',time:number,cycle:number,count=circleGroup.usual,leaping=false) {
   const score=kind==='tzadik'?tzadik:drumul;
   const initial=kind==='tzadik'?{...start,facing:90}:start;
   const beat=Math.max(0,Math.min(score.length,time*4));
@@ -103,25 +103,32 @@ function countedFrame(kind:'tzadik'|'drumul',time:number,cycle:number,count=circ
   const stampPose=phase>=0.88?itemAt(score,(index+1)%score.length):b;
   const stampPhase=phase>=0.88?phase-1:phase;
   const stamp=stampPose.stamp===undefined?0:blend((stampPhase+0.12)/0.12)*(1-blend((stampPhase-0.18)/0.25));
+  // A spring onto the crossed right foot: off the floor just before the count, and
+  // until the next step the left shin flicks up behind, which turns the hips further.
+  const local=beat%4, crossing=leaping&&beat>=32&&beat<64&&beat%16<12, landsNext=leaping&&local>3.5&&beat>31&&beat<63&&(beat+0.5)%16<12;
+  const sinceCross=landsNext?local-4:local;
+  const elevation=crossing||landsNext?0.6*blend((sinceCross+0.45)/0.3)*(1-blend((sinceCross+0.1)/0.25)):0;
+  const flick=crossing?blend((local-0.05)/0.35)*(1-blend((local-0.6)/0.35)):0;
   const dancers:Dancer[]=Array.from({length:count},(_,i)=>{
     // Both selected variants form a closed ring with equal neighbour spacing.
     const spacing=2*Math.PI/count;
     const theta=Math.PI*1.15-i*spacing-travel/ring;
-    return {id:label(i),slot:i,x:radius*Math.cos(theta),y:radius*Math.sin(theta),angle:theta*180/Math.PI-90+facing,weight,bodyLean,hipAngle:kind==='drumul'?facing*1.5:0,
+    return {id:label(i),slot:i,x:radius*Math.cos(theta),y:radius*Math.sin(theta),angle:theta*180/Math.PI-90+facing,weight,bodyLean,hipAngle:kind==='drumul'?facing*1.5-14*flick:0,...leaping&&{elevation},
       stampLeft:stampPose.stamp===-1?stamp:0,stampRight:stampPose.stamp===1?stamp:0};
   });
   let reach=1;
   if(kind==='tzadik'&&beat>=16) {
     const local=(beat-16)%16;
-    reach=local<4?1-blend((local-3)/0.7):local<6?0:blend((local-6)/0.7);
+    // Let go for the turn and dance the crossing rocks alone; hands meet again in the sways.
+    reach=local<6?1-blend((local-3.4)/0.7):blend((local-11.3)/0.7);
   }
-  const shoulderHold=beat<16||beat>47?Math.max(0,Math.sin(facing*Math.PI/180)):0;
   const hands:HandReach[]=Array.from({length:count},(_,i)=>({dancers:[i,(i+1)%count],reach,
-    ...(kind==='tzadik'?{shoulderHold}:{}),
+    // Hands meet half way, each arm from its own shoulder.
+    ...(kind==='tzadik'?{shoulderHold:0}:{}),
   }));
   return {dancers,hands,weight,ring,section:kind==='tzadik'?(beat<16?0:1):(beat<32?0:1)};
 }
 export const tzadikFrame=(time:number,cycle=0,count?:number)=>countedFrame('tzadik',time,cycle,count);
-export const drumulFrame=(time:number,cycle=0,count?:number)=>countedFrame('drumul',time,cycle,count);
+export const drumulFrame=(time:number,cycle=0,count?:number,leaping=true)=>countedFrame('drumul',time,cycle,count,leaping);
 export const tzadikPhrases=['Walk R L R L','Sway R L R L','Walk R L R L','Sway R L R L',...repeat(['Forward · forward · backward · backward','Right turn · side · cross','Rock back · side · cross · back','Sway R L R L'],2)];
 export const drumulPhrases=[...repeat(['Right · close · right · close','Right · stamp · stamp · hold','Left · close · left · close','Left · stamp · stamp · hold'],2),...repeat(['Cross + twist · recover · open + twist · recover','Cross + twist · recover · open + twist · recover','Cross + twist · recover · open + twist · recover','Stamp · stamp · stamp · hold'],2)];

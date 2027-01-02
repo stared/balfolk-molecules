@@ -66,10 +66,11 @@ export class DancerAssignment {
     let dot=0,cross=0;
     this.slots=new Map();
     to.dancers.forEach((target,i)=>{
-      const id=itemAt(order,i),person=people.get(id);
-      if(!person)throw new Error('Missing chain participant');
+      const id=order[i]??this.identity(),person=people.get(id);
       this.used.add(id);
       this.slots.set(target.id,id);
+      // Still on the way in: they join from outside.
+      if(!person)return;
       dot+=target.x*person.x+target.y*person.y;
       cross+=target.x*person.y-target.y*person.x;
     });

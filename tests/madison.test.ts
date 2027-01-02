@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { madisonFrame as frame, madisonBigTurnFrame, madisonWindUp } from '../src/dances/madison.ts';
+import { madisonFrame as frame, madisonWindUp, type MadisonTurn } from '../src/dances/madison.ts';
 import { itemAt } from '../src/utils/indexed.ts';
 import type { Dancer, Position } from '../src/model.ts';
 
 const distance = (a: Position, b: Position) => Math.hypot(a.x - b.x, a.y - b.y);
 const turned = (from: number, to: number) => ((((to - from) % 360) + 540) % 360) - 180;
+const madisonBigTurnFrame = (time: number, cycle = 0) => frame(time, cycle, 12, { turn: -270 });
 const at = (count: number, cycle = 0) => frame(count / 4, cycle);
 /** Where a dancer is from home, in the axes they started the cycle with. */
 const moved = (count: number, cycle = 0) => {
@@ -16,8 +17,8 @@ const moved = (count: number, cycle = 0) => {
 
 test('nothing jumps: places and facing flow through the dance and into the next wall', () => {
   const step = 0.002;
-  for (const cycle of [0, 1, 3]) for (let time = step; time <= 4; time += step) {
-    const before = frame(time - step, cycle), after = time > 4 - step / 2 ? frame(0, cycle + 1) : frame(time, cycle);
+  for (const turn of [90, -90, -270] satisfies MadisonTurn[]) for (const rock of [false, true]) for (const cycle of [0, 3]) for (let time = step; time <= 4; time += step) {
+    const before = frame(time - step, cycle, 1, { turn, rock }), after = time > 4 - step / 2 ? frame(0, cycle + 1, 1, { turn, rock }) : frame(time, cycle, 1, { turn, rock });
     after.dancers.forEach((d, i) => {
       const was = itemAt(before.dancers, i);
       assert.ok(distance(d, was) < 1, `place at ${time}`);
@@ -39,10 +40,11 @@ test('sixteen counts: right, left, back, forward, each from the dancer\'s own fa
 test('the default quarter turn and optional big turn reach the same next wall', () => {
   for (const cycle of [0, 1, 2, 3]) {
     const start = itemAt(at(0, cycle).dancers, 0).angle;
-    let previous = start;
+    assert.ok(Math.abs(itemAt(at(14, cycle).dancers, 0).angle - (start - 45)) < 1e-6, 'opens to the left first');
+    let previous = start - 45;
     for (let i = 0; i <= 32; i++) {
       const pose = itemAt(at(14 + i / 16, cycle).dancers, 0);
-      assert.ok(pose.angle >= previous && pose.angle <= start + 90);
+      assert.ok(pose.angle >= previous - 1e-9 && pose.angle <= start + 90);
       assert.equal(pose.bodyLean!.x, 0);
       previous = pose.angle;
     }
@@ -104,4 +106,22 @@ test('twelve dancers in three lines move as one and never touch', () => {
     for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++)
       assert.ok(distance(itemAt(dancers, i), itemAt(dancers, j)) > 60, `${i} and ${j} at ${count}`);
   }
+});
+
+test('a quarter turn left faces the wall on the left, and four times bring the floor home', () => {
+  const facing = (time: number, cycle: number) => itemAt(frame(time, cycle, 1, { turn: -90 }).dancers, 0).angle;
+  for (const cycle of [0, 1, 2, 3]) {
+    assert.equal(turned(facing(0, cycle), facing(4, cycle)), -90);
+    for (let count = 14; count < 16; count += 0.05) assert.ok(facing((count + 0.05) / 4, cycle) <= facing(count / 4, cycle), 'Straight to the left, without winding up');
+  }
+});
+
+test('the rock: forward, a little back, forward again, and the left foot carries the turn', () => {
+  const pose = (count: number) => itemAt(frame(count / 4, 0, 1, { rock: true }).dancers, 0);
+  const forward = (count: number) => pose(0).y - pose(count).y;
+  assert.ok(Math.abs(forward(13)) < 1, 'Forward on thirteen');
+  assert.ok(forward(13.95) < -7 && forward(13.95) > -12, 'The weight goes back a little');
+  assert.ok(Math.abs(forward(15)) < 1, 'and forward again');
+  for (const [count, foot] of [[12.5, -1], [13.5, 1], [14.5, -1], [15.5, -1]] as const) assert.ok(pose(count).weight! * foot > 0.9);
+  for (let count = 12; count < 16; count += 0.1) assert.equal(pose(count).stampRight, 0);
 });

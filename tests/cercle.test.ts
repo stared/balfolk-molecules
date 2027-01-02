@@ -1,3 +1,4 @@
+import {stage} from '../src/engine/regrouping.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cercleFrame as frame } from '../src/dances/cercle.ts';
@@ -84,7 +85,7 @@ test('live Cercle supports repeated additions during later-cycle swings without 
     const before=live.frame(10,3);
     assert.ok(live.change(action,3,10));
     const after=new Map(live.frame(10,3).dancers.map(d=>[d.id,d]));
-    for(const d of before.dancers){const next=after.get(d.id);assert.ok(next && distance(d,next)<1e-8);}
+    for(const d of before.dancers){const next=after.get(d.id);assert.ok(next && (Math.abs(d.x)>stage.x+14 || Math.abs(d.y)>stage.y+14 || distance(d,next)<1e-8));}
     assert.equal(live.frame(10,3).section,2);
     live.advance(500);
   }
@@ -161,4 +162,45 @@ test('the promenade is walked arm behind the back and hand on the shoulder, then
   }
   drawn(0, 1).forEach((n, i) => assert.ok(Math.abs(n - before[i]!) < 4, 'into the next cycle'));
   assert.ok(frame(16, 0, 5).hands.every(hand => !hand.promenade) && frame(0, 1, 5).hands.every(hand => !hand.promenade));
+});
+
+test('the chain leads round both neighbours to the dancer met first, and everything else stays', () => {
+  const near=(a:Dancer,b:Dancer)=>Math.hypot(a.x-b.x,a.y-b.y);
+  for(let pairs=3;pairs<=12;pairs++) {
+    const at=(count:number,cycle=0)=>frame(count/4,cycle,pairs,{middle:'chain'}), mod=(n:number)=>(n+pairs)%pairs;
+    for(let count=0;count<=16;count++) at(count).dancers.forEach((d,i)=>assert.ok(near(d,frame(count/4,0,pairs).dancers[i]!)<1e-8));
+    // Partner, next, partner, the other side, partner (palms), then the swing.
+    for(const [count,follower] of [[17.5,0],[21.15,-1],[25,0],[29.1,1],[32.3,0],[35,-1]] as const) {
+      const {dancers,hands}=at(count),leader=dancers[0]!,other=mod(follower)*2+1;
+      dancers.forEach((d,i)=>{ if(i!==0&&i!==other)assert.ok(near(leader,d)>near(leader,dancers[other]!),`${pairs} pairs, count ${count}`); });
+      assert.ok(hands.some(h=>h.dancers[0]===0&&h.dancers[1]===other&&h.reach>0.9),`${pairs} pairs, count ${count}: hands`);
+    }
+    for(let cycle=0;cycle<2;cycle++) {
+      let before=at(0,cycle);
+      for(let count=0;count<=64;count+=0.05) {
+        const now=at(count,cycle);
+        now.dancers.forEach((d,i)=>{
+          assert.ok(angleDistance(d.angle,before.dancers[i]!.angle)<14);
+          for(let j=i+1;j<now.dancers.length;j++)assert.ok(near(d,now.dancers[j]!)>28,`${pairs} pairs at ${count}`);
+        });
+        before=now;
+      }
+      const next=at(0,cycle+1);
+      at(64,cycle).dancers.forEach((d,i)=>{assert.ok(near(d,next.dancers[i]!)<1e-8);assert.ok(angleDistance(d.angle,next.dancers[i]!.angle)<1e-6);});
+    }
+  }
+});
+
+test('under the arm the follower turns three quarters right into the circle', () => {
+  const at=(count:number)=>frame(count/4,0,5,{underarm:true}).dancers, usual=frame(16).dancers;
+  let turned=0,last=at(60)[3]!.angle;
+  for(let count=60;count<=64;count+=0.05){const now=at(count)[3]!.angle;turned+=((now-last)%360+540)%360-180;last=now;}
+  assert.ok(turned>200&&turned<270);
+  at(64).forEach((d,i)=>{assert.ok(distance(d,usual[i]!)<1e-8);assert.ok(angleDistance(d.angle,usual[i]!.angle)<1e-6);});
+});
+
+test('only leaders clap, on each count while followers are in', () => {
+  for(let time=0.02;time<16;time+=0.05)frame(time,0,5,{middle:'clap'}).dancers.forEach(d=>assert.equal(!!d.arms,d.role==='leader'&&time>4&&time<6));
+  const gap=(count:number)=>{const {left,right}=frame(count/4,0,5,{middle:'clap'}).dancers[0]!.arms!;return right.x-left.x;};
+  for(const count of [17,18,20,23]){assert.ok(gap(count)<7);assert.ok(gap(count+.5)>15||count===23);}
 });

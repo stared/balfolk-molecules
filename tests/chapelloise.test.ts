@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chapelloiseFrame, defaultPairCount, minPairCount, maxPairCount } from '../src/dances/chapelloise.ts';
+import { type ChapelloiseWays, chapelloiseFrame, defaultPairCount, minPairCount, maxPairCount } from '../src/dances/chapelloise.ts';
 const coupleCount = 4;
 const frame = (time: number, cycle = 0) => chapelloiseFrame(time, cycle, coupleCount);
+import { CircleLive } from '../src/engine/circle-live.ts';
+import { dances } from '../src/dances/catalog.ts';
+import { withOptions } from '../src/engine/options.ts';
 import { itemAt } from '../src/utils/indexed.ts';
 const distance = (a: {x:number;y:number}, b: {x:number;y:number}) => Math.hypot(a.x-b.x,a.y-b.y);
 
@@ -150,4 +153,95 @@ test('roles stay with identities across side exchanges and changing partners', (
     frame(time,cycle).dancers.forEach((d,i)=>assert.equal(d.role,i%2?'follower':'leader'));
   }
   assert.ok(distance(itemAt(frame(7).dancers,0),itemAt(frame(8).dancers,0))>50,'Leader also travels toward the next partner');
+});
+
+const chapelloise = dances.find(d => d.id === 'chapelloise')!;
+const onward = withOptions(chapelloise, new Map([['partner', 'run']]));
+
+test('with the partner in front, the dance is the same until the follower runs on', () => {
+  for (let pairs = 2; pairs <= maxPairCount; pairs++) {
+    for (let time = 0; time < 7; time += 0.05) assert.deepEqual(onward.frame(time, 0, pairs), chapelloiseFrame(time, 0, pairs));
+    const start = onward.frame(0, 0, pairs), end = onward.frame(8, 0, pairs), next = onward.frame(0, 1, pairs);
+    end.dancers.forEach((d, i) => assert.ok(distance(d, itemAt(next.dancers, i)) < 1e-8));
+    // The circle goes anticlockwise, so the leader in front stands one place less round.
+    assert.deepEqual(next.hands.map(hand => hand.dancers), Array.from({ length: pairs }, (_, i) => [(i + pairs - 1) % pairs * 2, i * 2 + 1]));
+    if (pairs > 2) for (let i = 0; i < pairs; i++) assert.ok(distance(itemAt(start.dancers, i * 2), itemAt(end.dancers, i * 2)) < 1e-8, 'Leaders end where they began');
+    for (let time = 7; time <= 8; time += 0.005) {
+      const { dancers } = onward.frame(time, 0, pairs);
+      dancers.forEach((d, i) => dancers.slice(i + 1).forEach(other => assert.ok(distance(d, other) > 28, `${pairs} pairs at ${time}`)));
+    }
+  }
+});
+
+test('switching the change of partner and back keeps partners together, without a jump', () => {
+  for (const time of [1.3, 5.2, 7.5]) {
+    const live = new CircleLive(5), tick = 1000 / 60, versions = [onward, chapelloise];
+    let cycle = 3, now = time;
+    for (const version of [...versions, ...versions]) {
+      const before = live.frame(now, cycle);
+      live.become(version, cycle, now);
+      const after = live.frame(now, cycle);
+      for (const d of before.dancers) assert.ok(distance(d, after.dancers.find(({ id }) => id === d.id)!) < 1e-6, `${time}: ${d.id} jumps`);
+      if (now < 7) assert.equal(live.moving, false, 'Nobody has to go anywhere before the change of partner');
+      let last = after;
+      for (let i = 0; i < 700; i++) {
+        live.advance(tick); now += tick / 2500; if (now >= 8) { now -= 8; cycle++; }
+        const state = live.frame(now, cycle), old = new Map(last.dancers.map(d => [d.id, d]));
+        for (const d of state.dancers) assert.ok(distance(d, old.get(d.id)!) < 8, `${time}: ${d.id} jumps later`);
+        last = state;
+      }
+    }
+  }
+});
+
+test('each way to dance a part leaves the others alone, and nothing jumps', () => {
+  const changes = ['back', 'run', 'turn', 'arm'] as const;
+  for (const change of changes) for (const arch of [false, true]) for (const jump of [false, true]) {
+    const ways = { change, arch, jump }, dance = (time: number, cycle = 0) => chapelloiseFrame(time, cycle, 5, ways);
+    for (let time = 0.005; time <= 8; time += 0.005) {
+      const before = dance(time - 0.005), now = dance(time), usual = chapelloiseFrame(time);
+      now.dancers.forEach((d, i) => {
+        const was = itemAt(before.dancers, i);
+        assert.ok(distance(d, was) < 3, `${change} ${time}`);
+        assert.ok(Math.abs((d.angle - was.angle + 540) % 360 - 180) < 12, `${change} ${time}: facing`);
+        assert.ok(Math.abs(d.weight! - was.weight!) < 0.2, `${change} ${time}: weight`);
+        assert.ok(Math.abs((d.elevation ?? 0) - (was.elevation ?? 0)) < 0.08);
+        now.dancers.slice(i + 1).forEach(other => assert.ok(distance(d, other) > 28, `${change} ${time}`));
+        if (time < 3.8) assert.equal(distance(d, itemAt(usual.dancers, i)), 0);
+      });
+      if (time > 5.05 && time < 5.5) assert.equal((now.hands[0]!.arch ?? 0) > 0, arch);
+    }
+    const end = dance(8), next = dance(0, 1);
+    end.dancers.forEach((d, i) => { assert.ok(distance(d, itemAt(next.dancers, i)) < 1e-8); assert.ok(Math.abs(Math.sin((d.angle - itemAt(next.dancers, i).angle) * Math.PI / 360)) < 1e-8); });
+  }
+});
+
+test('the jumps land together on the count, and hold', () => {
+  const at = (count: number) => itemAt(chapelloiseFrame(count / 4, 0, 5, { jump: true }).dancers, 0);
+  for (const landing of [16, 18, 24, 26]) {
+    assert.ok(at(landing - 0.25).elevation! > 0.5);
+    for (const after of [0, 0.5, 1, 1.4]) { assert.equal(at(landing + after).elevation, 0); assert.ok(Math.abs(at(landing + after).weight!) < 0.01); }
+    assert.ok(distance(at(landing + 0.1), at(landing + 1.4)) < 0.01, 'Hold after the jump');
+  }
+});
+
+test('followers turn only as far as in the films', () => {
+  /** Degrees clockwise of the line of dance, followed without wrapping. */
+  const turns = (ways: ChapelloiseWays, from: number, to: number) => {
+    let total = 0, last: number | undefined;
+    for (let count = from; count <= to; count += 0.02) {
+      const d = itemAt(chapelloiseFrame(count / 4, 0, 5, ways).dancers, 1), facing = d.angle - Math.atan2(d.y, d.x) * 180 / Math.PI;
+      if (last !== undefined) total += (facing - last + 540) % 360 - 180;
+      last = facing;
+    }
+    return Math.round(total);
+  };
+  assert.equal(turns({}, 20, 24), -360, 'Arms low: a full turn to the left');
+  assert.equal(turns({ arch: true }, 20, 24), 75, 'Under the arm: only to face the partner');
+  for (const arch of [false, true]) {
+    const from = arch ? 75 : 0;
+    assert.equal(turns({ arch, change: 'back' }, 28, 32), 360 - from);
+    assert.equal(turns({ arch, change: 'turn' }, 28, 32), 360 - from);
+    for (const change of ['arm', 'run'] as const) assert.equal(turns({ arch, change }, 28, 32), 0 - from, 'No spin');
+  }
 });

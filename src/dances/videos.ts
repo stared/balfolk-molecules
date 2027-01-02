@@ -64,7 +64,7 @@ export const teachingVideos: Record<string, TeachingVideo[]> = {
   ],
   waltz: [
     { title: 'French waltz lesson', url: 'https://www.youtube.com/watch?v=honwsw_O-Wg', channel: 'Tirn0' },
-    { title: 'Basic step to the left, in French', url: 'https://www.youtube.com/watch?v=uh8WkCXom88', channel: 'Odeya Danse' },
+    { title: 'Turning, and resting without a turn', url: 'https://www.youtube.com/watch?v=mlI6ZAPjZ0g', channel: 'Frisse Folk' },
     { title: 'Waltzing at Gennetines', url: 'https://www.youtube.com/watch?v=AOKnISKCA4I', channel: 'Thierry Dupont' },
     { title: 'Improvised to Naragonia, then a polka', url: 'https://www.youtube.com/watch?v=JDC6lzm6zR4', channel: 'Frisse Folk' },
   ],

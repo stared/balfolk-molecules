@@ -104,3 +104,23 @@ test('steps and cycles join without a jump', () => {
     });
   }
 });
+
+test('with the left foot forward on six, the line hardly goes back and gains more floor', () => {
+  const at = (count: number, onward: boolean) => gavotteFrame((count % 32) / 8, Math.floor(count / 32), 5, onward).dancers[1]!;
+  /** Speed ahead, where the dancer faces, in metres a count. */
+  const ahead = (count: number, onward = true) => {
+    const a = at(count - 0.05, onward), b = at(count + 0.05, onward), angle = at(count, onward).angle * Math.PI / 180;
+    return ((b.x - a.x) * Math.sin(angle) - (b.y - a.y) * Math.cos(angle)) / 6;
+  };
+  for (const start of [8, 16, 32]) {
+    for (let c = 0; c < 2; c += 0.1) assert.ok(Math.abs(ahead(start + c) - ahead(start + c, false)) < 0.05, 'Counts 1 to 3 are the same');
+    for (let c = 3; c < 5.5; c += 0.1) assert.ok(ahead(start + c) > -0.08, 'Settles over the right foot instead of rocking back');
+    assert.ok(ahead(start + 5.5) > 0.08 && ahead(start + 6) > 0.1, 'On again with the left and the right');
+    assert.ok(Math.abs(ahead(start + 7)) < 0.05, 'Almost still on 8');
+    assert.ok(Math.abs(Math.hypot(at(start, true).x, at(start, true).y) - Math.hypot(at(start + 8, true).x, at(start + 8, true).y)) < 0.5, 'The line stays on its circle');
+  }
+  for (let c = 0; c < 64; c += 0.02) {
+    const a = at(c, true), b = at(c + 0.02, true);
+    assert.ok(Math.hypot(a.x - b.x, a.y - b.y) < 1.2, `No jump at ${c}`);
+  }
+});

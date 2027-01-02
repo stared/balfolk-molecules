@@ -51,10 +51,12 @@ export function chainFrame(kind: ChainDance, time: number, cycle = 0, count = ch
     const theta=head-i*spacing;
     return {x:radius*Math.cos(theta),y:radius*Math.sin(theta),angle:theta*180/Math.PI-90,id:label(i),slot:i,weight};
   });
-  // Top-down projection only: An dro hands move forward then return, while
-  // Hanter-dro's bent armhold stays close. Height and elbow rolling are omitted.
-  const curl=kind==='an-dro'?(beat<2?blend(beat/2):1-blend((beat-2)/2)):0;
-  const arch=kind==='an-dro'?-4-24*curl:-8;
+  // Top-down projection only: An dro hands swing forward and stay there for most of
+  // the motif, with a small roll on each beat; Hanter-dro's bent armhold stays close.
+  // Around ONE An dro hands drop past the hips and a little behind them. Height is omitted.
+  const forward=blend(beat/0.85)*(1-blend((beat-3.05)/0.8));
+  const curl=kind==='an-dro'?forward*(0.8+0.2*Math.cos(2*Math.PI*(beat-0.9)/1.03)):0;
+  const arch=kind==='an-dro'?5-33*curl:-8;
   const hands:HandReach[]=Array.from({length:count-1},(_,i)=>({dancers:[i,i+1],reach:1,arch}));
   return {dancers,hands,weight,section:0};
 }

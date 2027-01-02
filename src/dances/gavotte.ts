@@ -1,6 +1,7 @@
 import type { Dance, Dancer, HandReach, LiveFrame } from '../model.ts';
 import { countedSupport } from '../engine/rhythm.ts';
 import { label } from '../utils/label.ts';
+import { gavottePhrase } from './structures.ts';
 
 // Gavotte de Grenoble, the slow balfolk form of the Gavotte de l'Aven. Short
 // lines hold forearms and go clockwise round the room, one step every eight
@@ -12,7 +13,7 @@ import { label } from '../utils/label.ts';
 // from 3 until nearly 6; the body floats over it on 4 while the free foot circles,
 // swings straight back, away from where it faces, through 5 and 6, comes a little
 // forward on 7, and hangs still on 8.
-// Films, numbers and the other way to dance 6:
+// Films, numbers and the other way to dance 6, which is a switch:
 // docs/gavotte-de-grenoble.md. 60 units are a metre.
 const metre = 60;
 export const stepCounts = 8;
@@ -42,6 +43,9 @@ const forwardSpeed: readonly Change[] = [
 ];
 /** Toward the leading end of the line, which never slides back. */
 const leftSpeed: readonly Change[] = [[-0.95, 1.3, 0.2], [1.6, 3, -0.15], [6, 1.2, -0.05]];
+/** As some teachers show it: left forward on 6. Counts 1 to 4 are the same; then the line
+ * comes almost to rest over the foot behind and goes on, so each step gains more floor. */
+const onwardSpeed: readonly Change[] = [[-0.95, 1.3, 0.53], [0.3, 1.9, -0.09], [1.6, 2.8, -0.53], [4.3, 1.5, 0.18], [6, 1.2, -0.09]];
 /** Distance gained by a unit change of speed that eases in over one unit. */
 const eased = (u: number) => u <= 0 ? 0 : u < 1 ? u ** 3 - u ** 4 / 2 : u - 0.5;
 /** Distance for a repeating speed, less its average: zero after every step. The
@@ -54,20 +58,20 @@ function swing(changes: readonly Change[], count: number): number {
 }
 const turn = tilt * Math.PI / 180;
 /** Metres forward in one step. Going left in proportion keeps the line on its circle. */
-const stride = 1.17;
+const stride = 1.17, onwardStride = 1.7;
 /** One step takes the middle of a line about 1.5 m along the room. */
 export const stepLength = stride / Math.sin(turn);
-const forward = (count: number) => stride * count / stepCounts + swing(forwardSpeed, count);
-const left = (count: number) => stride / Math.tan(turn) * count / stepCounts + swing(leftSpeed, count);
+const forward = (count: number, onward: boolean) => onward ? onwardStride * count / stepCounts + swing(onwardSpeed, count) : stride * count / stepCounts + swing(forwardSpeed, count);
+const left = (count: number, onward: boolean) => (onward ? onwardStride : stride) / Math.tan(turn) * count / stepCounts + swing(leftSpeed, count);
 /** Metres along the room. */
-const along = (count: number) => forward(count) * Math.sin(turn) + left(count) * Math.cos(turn);
+const along = (count: number, onward: boolean) => forward(count, onward) * Math.sin(turn) + left(count, onward) * Math.cos(turn);
 /** Metres toward the centre. */
-const inward = (count: number) => forward(count) * Math.cos(turn) - left(count) * Math.sin(turn);
+const inward = (count: number, onward: boolean) => forward(count, onward) * Math.cos(turn) - left(count, onward) * Math.sin(turn);
 
 /** More lines need a larger room, so that nobody has to hurry or squeeze in. */
 const roomFor = (lines: number) => radius * Math.max(1, lines / lineCount);
 
-export function gavotteFrame(time: number, cycle = 0, lines = lineCount): LiveFrame {
+export function gavotteFrame(time: number, cycle = 0, lines = lineCount, onward = false): LiveFrame {
   const ring = roomFor(lines);
   const count = (cycle * repeats + Math.max(0, Math.min(repeats, time))) * stepCounts;
   const support = (at: number) => countedSupport(at, contacts, stepCounts, 0.45, -1);
@@ -79,8 +83,8 @@ export function gavotteFrame(time: number, cycle = 0, lines = lineCount): LiveFr
     const middle = line * 2 * Math.PI / lines - 1.7;
     for (let place = 0; place < lineLength; place++) {
       const slot = dancers.length;
-      const around = middle + along(count) * metre / ring;
-      const depth = ring - inward(count) * metre;
+      const around = middle + along(count, onward) * metre / ring;
+      const depth = ring - inward(count, onward) * metre;
       const offset = length / 2 - place * spacing;
       const facing = around - Math.PI / 2 - turn, side = facing - Math.PI / 2;
       dancers.push({
@@ -97,7 +101,7 @@ export function gavotteFrame(time: number, cycle = 0, lines = lineCount): LiveFr
 const link = (url: string, text: string) => `<a href="${url}" target="_blank" rel="noreferrer">${text}</a>`;
 export const gavotteDance: Dance = {
   id: 'gavotte-de-grenoble', category: 'chain', title: 'Gavotte de Grenoble',
-  aliases: ['Gavotte caresse', 'Gavotte de l’Aven (slow balfolk form)'],
+  aliases: ['Gavotte caresse'],
   origin: 'Balfolk; slowed from the Gavotte de l’Aven of southern Finistère, Brittany',
   description: 'Short lines go clockwise round the room: three slow steps, a hang, then back and on.',
   group: { unit: 'line', usual: lineCount, min: 1, max: 8, round: true },
@@ -108,4 +112,9 @@ export const gavotteDance: Dance = {
   note: '1 2 3, hang · 5 6 7, hang · Lines of four, clockwise.',
   sources: `${link('https://www.accrofolk.net/danses-folks/gavotte', 'Steps: AccroFolk')} · ${link('https://de.wikibooks.org/wiki/Anleitung_bretonische_T%C3%A4nze/Gavotte_Caresse', 'Steps and hold: Wikibooks, Gavotte Caresse')} · ${link('https://www.youtube.com/watch?v=IzMT-x1cHJg', 'Film: Bagaretta')} · The movement follows dancers tracked in thirteen films. On 6 they step back, as drawn; written steps and some teachers put the left foot forward there. The circle of the free foot and the forearm hold are not drawn. The size of the room and the distance between lines are schematic.`,
   frame: gavotteFrame,
+  options: [{ key: 'six', label: 'Left foot forward on six', ways: [{ value: 'forward', label: 'Forward' }] }],
+  vary: () => ({
+    frame: (time, cycle, lines) => gavotteFrame(time, cycle, lines, true),
+    structure: { phrase: gavottePhrase(true), note: 'One step is eight counts.' },
+  }),
 };

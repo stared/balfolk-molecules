@@ -38,7 +38,7 @@ test('edge dancers meet with a small second step', () => {
   }
 });
 
-test('edge dancers only turn to the right during the crossings', () => {
+test('edge dancers turn to each other as they pass, then right to the next person', () => {
   const turned = (from: number, to: number) => ((to - from + 540) % 360) - 180;
   for (let cycle = 0; cycle < 3; cycle++) {
     const edges = frame(4, cycle).dancers.map((d, i) => d.slot !== 1 && d.slot !== 4 ? i : -1).filter(i => i >= 0);
@@ -47,8 +47,9 @@ test('edge dancers only turn to the right during the crossings', () => {
       let total = 0;
       for (let time = 4.002; time <= 8; time += 0.002) {
         const delta = turned(itemAt(frame(time - 0.002, cycle).dancers, i).angle, itemAt(frame(time, cycle).dancers, i).angle);
-        assert.ok(delta > -1e-6, 'No anticlockwise rotation');
-        assert.ok(delta < 5, 'No jump in facing');
+        const local = time % 1;
+        if (local > 0.53 || local < 0.29) assert.ok(delta > -1e-6, 'Left only while meeting');
+        assert.ok(Math.abs(delta) < 5, 'No jump in facing');
         total += delta;
       }
       // Four right turns bring each dancer home facing their own line again.
@@ -139,4 +140,32 @@ test('line exchanges keep moving through every step instead of dwelling after la
       assert.ok(Math.abs(distance(d,first)-distance(first,second))<1e-7,'Both forward steps share the travel equally');
     });
   }
+});
+
+test('middle dancers turn left, facing each other, and back out to their own right', () => {
+  for (const stay of [false, true]) for (let cycle = 0; cycle < 3; cycle++) for (let step = 0; step < 4; step++) {
+    const at = (t: number) => frame(4 + step + t, cycle, stay).dancers.filter(d => d.slot === 1 || d.slot === 4);
+    at(0).forEach((d, i) => {
+      const end = itemAt(at(0.999999), i), a = d.angle * Math.PI / 180;
+      assert.ok((end.x - d.x) * Math.cos(a) + (end.y - d.y) * Math.sin(a) > 100, 'To their own right');
+      assert.ok(Math.abs(((end.angle - d.angle + 540) % 360) - 180 + 90) < 0.01, 'A quarter turn left');
+      for (let t = 0.05; t < 1; t += 0.05) {
+        const pose = itemAt(at(t), i), face = pose.angle * Math.PI / 180;
+        assert.ok(Math.abs(-pose.x * Math.sin(face) + pose.y * Math.cos(face) - Math.hypot(pose.x, pose.y)) < 1e-6, 'Always facing the other');
+      }
+    });
+  }
+});
+
+test('staying in their own lines, people go forward and back, and every cycle is the same', () => {
+  for (let time = 0; time <= 8; time += 0.005) {
+    const { dancers } = frame(time, 2, true);
+    dancers.forEach((d, i) => {
+      if (time < 4) assert.ok(d.x === itemAt(frame(0, 0, true).dancers, i).x && d.angle === (i < 3 ? 180 : 0));
+      assert.ok(distance(d, itemAt(frame(time, 0, true).dancers, i)) < 1e-9);
+      dancers.slice(i + 1).forEach(other => assert.ok(distance(d, other) > 28, `Bodies apart at ${time}`));
+    });
+  }
+  frame(4 - 1e-7, 0, true).dancers.forEach((d, i) => assert.ok(distance(d, itemAt(frame(4, 0, true).dancers, i)) < 0.001));
+  frame(8, 0, true).dancers.forEach((d, i) => assert.ok(distance(d, itemAt(frame(0, 1, true).dancers, i)) < 1e-7));
 });

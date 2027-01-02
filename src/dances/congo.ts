@@ -208,7 +208,7 @@ const figures = [
   ['Diagonal','Followers cross first. Leaders walk straight back down the sides.'],
   ['Cross','Leaders cross back. Followers turn along the outside.'],
   ['Lean','Leaders lean towards each other, right sides together. Followers walk round behind their partners.'],
-  ['Reunite','Followers come round into the middle, take their partner’s hands and jump home.'],
+  ['Reunite','Followers come round into the middle, take hold of their partner and jump home with the partner’s lift.'],
 ] as const;
 const sections = ['Partners','Opposites','Outward','Return'].map((name,i) => ({
   name, start:i*4, duration:4, detail:figures.slice(i*4,i*4+4).map(([title])=>title).join(', '),
@@ -225,7 +225,7 @@ const phrase: Phrase = {
   })),
 };
 export const congoDance: Dance = inSets({
-  id:'congo-de-captieux', title:'Congo de Captieux', aliases:['Congo'], origin:'Captieux, Gascony, France',
+  id:'congo-de-captieux', title:'Congo de Captieux', origin:'Captieux, Gascony, France',
   category:'set', group:setGroup(215,275), roles:true, duration:16, millisecondsPerPhrase:2000, contacts:congoContacts,
   description:'Two couples exchange places, chase their opposite dancers and find their way back to their partners.',
   sections, phrases:figures.map(([,detail])=>detail),
@@ -234,4 +234,6 @@ export const congoDance: Dance = inSets({
   note:'Two facing couples, 64 beats.',
   sources:'<a href="https://www.dansetrad.fr/fiches/fiches_pdf/Congo_de_Captieux.pdf">Notation by Olivier Pécheux</a> <a href="https://www.youtube.com/watch?v=821fuchnscU">J-M Bonin demonstration</a> <a href="https://www.youtube.com/watch?v=M0vr8fQoyCQ">Frisse Folk demonstration</a> <a href="https://www.youtube.com/watch?v=ZHovppdfZBk">Gennetines workshop</a>',
   frame:congoFrame,
+  options:[{key:'palms',label:'Step back after palm touch',ways:[{value:'back',label:'Step back'}]}],
+  vary:()=>({frame:time=>congoVariantFrame(time,true)}),
 });
